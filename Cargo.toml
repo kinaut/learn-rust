@@ -5,7 +5,6 @@ edition = "2024"
 rust-version = "1.85"
 description = "Interactive terminal-based Rust learning platform (TUI) with real rustc feedback (English & Turkish)"
 repository = "https://github.com/kinaut/learn-rust"
-homepage = "https://github.com/kinaut/learn-rust"
 license = "MIT"
 readme = "README.md"
 keywords = ["rust", "education", "tui", "interactive", "tutorial"]
