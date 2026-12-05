@@ -1,0 +1,135 @@
+# Lesson 7 — Control Flow: Decisions and Loops
+# Source: The Rust Programming Language — Chapter 3.5 "Control Flow"
+
+baslik = "Control Flow (if and Loops)"
+
+[[adim]]
+tur = "anlatim"
+baslik = "How Does a Computer Decide? (if / else)"
+metin = """
+So far our programs have run straight from top to bottom. Real programs need to branch based on conditions: *"If the password matches, log in; otherwise show an error."*
+
+In Rust, we branch with `if`, `else if`, and `else`:
+
+  let temp = 28;
+  if temp > 25 {
+      println!("It's hot!");
+  } else if temp >= 15 {
+      println!("It's mild.");
+  } else {
+      println!("It's cool.");
+  }
+
+Comparison operators (each returns a `bool`): `==` (equal to — watch out: single `=` assigns, double `==` compares!), `!=` (not equal), `>`, `<`, `>=`, `<=`. Also, `count = count + 1;` can be shortened to `count += 1;`!
+
+Two key Rust rules from the book:
+  1. The condition after `if` **must be a `bool` (`true` or `false`)**! Unlike C or Python, `if temp` is rejected — write `if temp > 0` explicitly.
+  2. `if` is an **expression** in Rust! You can even use it right inside a `let`:
+     `let status = if score >= 50 { "Pass" } else { "Fail" };`
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Write the condition"
+gorev = """
+`speed` is set to `110`. Complete the `if` line (including the opening `{`) so `"Speed limit exceeded!"` is printed whenever `speed > 90`!
+"""
+kod = """
+fn main() {
+    let speed = 110;
+>>    if 
+        println!("Speed limit exceeded!");
+    }
+}
+"""
+beklenen_cikti = "Speed limit exceeded!"
+basari = """
+Great! With `if speed > 90 {`, the CPU evaluated `110 > 90` as `true` and ran the warning inside the braces.
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `bool`"
+neden = """
+You put an integer after `if`, but Rust only accepts a `bool` (`true` / `false`) comparison!
+"""
+cozum = """
+Use a comparison operator and opening brace: `if speed > 90 {`
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Repeating Work: loop, while, and for"
+metin = """
+To process 10,000 invoices, we don't write 10,000 lines — we use a loop! Rust has 3 kinds of loops:
+
+  1. `loop`: Repeats forever until you exit with `break;`. You can even return a value out of a `loop` with `break value;` (`let x = loop { break 50; };`).
+  2. `while cond { ... }`: Repeats as long as `cond` stays `true`.
+  3. `for` (Rust's safest and most popular loop!): Iterates cleanly over a numeric range (`1..=3`) or an array (`for score in grades`):
+
+     for n in 1..=3 {
+         println!("Step: {n}");
+     }
+
+  Here `1..=3` means "from 1 through **3 inclusive** (`=`)" (`1..4` excludes 4 and also yields 1, 2, 3). Because `for` eliminates off-by-one and bounds bugs, it is the #1 choice in Rust!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Count with a for loop"
+gorev = """
+Complete the `for` header so it visits every number from `1` through `4` inclusive (`1..=4`). The loop will sum them into `total` and print `Total: 10`!
+"""
+kod = """
+fn main() {
+    let mut total = 0;
+>>    for n in 
+        total = total + n;
+    }
+    println!("Total: {total}");
+}
+"""
+beklenen_cikti = "Total: 10"
+basari = """
+Awesome! `for n in 1..=4 {` (or `1..5`) gave `n` the values 1, 2, 3, and 4 in turn; `1 + 2 + 3 + 4 = 10`!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Return a value from loop with break!"
+gorev = """
+In the `loop` below, `counter` increments by `1` each turn. When `counter == 5`, exit the loop with `break` and return `counter * 10` (`50`) into `result`!
+"""
+kod = """
+fn main() {
+    let mut counter = 0;
+    let result = loop {
+        counter += 1;
+        if counter == 5 {
+>>            
+        }
+    };
+    println!("Loop result: {result}");
+}
+"""
+beklenen_cikti = "Loop result: 50"
+basari = """
+Nice! `break counter * 10;` stopped the loop right on time and handed `50` directly to `let result`!
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Check yourself"
+soru = "What does the Rust compiler do when you write `if number { ... }` where `number` is an `i32`?"
+secenekler = [
+  "Treats any non-zero number as `true` automatically",
+  "Resets the number to zero",
+  "Raises `E0308` mismatched types, because `if` conditions must be an explicit `bool` like `number != 0`",
+]
+dogru = 3
+aciklama = """
+Correct! Rust never silently converts numbers into `true`/`false`. It always requires an explicit `bool` expression like `if number != 0`.
+"""
+[adim.yanlis]
+1 = "C, Python, and JavaScript do that, but Rust rejects implicit truthiness to avoid subtle bugs."
+2 = "`if` only checks a condition; it never modifies the variable."

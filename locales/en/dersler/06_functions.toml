@@ -1,0 +1,160 @@
+# Lesson 6 — Functions, Parameters, and Return Values
+# Source: The Rust Programming Language — Chapter 3.3 "Functions"
+
+baslik = "Functions"
+
+[[adim]]
+tur = "anlatim"
+baslik = "What are Functions and Parameters for?"
+metin = """
+Think of a coffee maker: you put in water and beans, press a button, and it runs its internal steps to hand you coffee. You don't reinvent the process every morning!
+
+In programming, we package reusable work into a **function** (`fn`). By convention, Rust function and variable names use lowercase letters with underscores (`snake_case`), like `calculate_total`.
+
+To pass inputs into a function, we declare **parameters** inside `(...)`. Rust's rule is strict: **every parameter MUST declare its type!**
+
+  fn greet(name: &str, age: u32) {
+      println!("Hello {name}, age: {age}");
+  }
+
+That way both the compiler and human readers know at a glance what inputs the function expects.
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Crucial Distinction: Statements vs. Expressions"
+metin = """
+The Rust Book highlights a distinction that makes Rust wonderfully clean:
+
+  • **Statement:** Performs an action and does **not** return a value. Ends with a semicolon (`;`). For example `let x = 6;` is a statement.
+  • **Expression:** Evaluates to a **resulting value**! For example `5 + 6` evaluates to `11`.
+
+Watch how this works with function return values:
+  1. After `(...)`, write `->` followed by the return type.
+  2. Put the final expression on the last line **WITHOUT a trailing semicolon (`;`)**!
+
+  fn square(n: i32) -> i32 {
+      n * n   // <-- Notice: NO semicolon! This expression is the return value.
+  }
+
+If you accidentally add `;` (`n * n;`), you turn it into a statement returning the empty unit type `()`, and the compiler immediately complains (`expected i32, found ()`)! (You can also write `return n * n;`, though omitting `;` on the final line is idiomatic Rust.)
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Catch the semicolon trap!"
+gorev = """
+The `double` function below wants to multiply its `i32` input by `2` and return it (`-> i32`). Someone accidentally put a semicolon (`;`) at the end of line 2!
+
+1. Press `[Enter]` first to see how the compiler catches this famous mistake.
+2. Read the reason, then fix the line so the program prints `Result: 14`!
+"""
+kod = """
+fn double(x: i32) -> i32 {
+>>    x * 2;
+}
+
+fn main() {
+    let result = double(7);
+    println!("Result: {result}");
+}
+"""
+beklenen_cikti = "Result: 14"
+basari = """
+Awesome! Removing the trailing `;` turned `x * 2` from a statement into a value-producing expression that returned `14` to `main`. You've mastered one of the most common Rust patterns!
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "found `()`"
+neden = """
+Look how clearly the Compiler Message box explains it:
+  • `implicitly returns () as its body has no tail or return expression` → Because there is no trailing expression, the function implicitly returns the empty unit value `()`.
+  • `expected i32, found ()` → You promised `-> i32`, yet the `;` discarded the number!
+"""
+cozum = """
+Delete the trailing `;` on `x * 2;` so it reads `x * 2`. (Notice `help: remove this semicolon to return this value` in the Compiler Message box!)
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Complete your own function signature"
+gorev = """
+Now complete the first line (signature) of `add`:
+Give it two `i32` parameters named `a: i32` and `b: i32`, return `-> i32`, and open the body with `{` at the end of the line!
+"""
+kod = """
+>>fn add(
+    a + b
+}
+
+fn main() {
+    let total = add(12, 8);
+    println!("Total: {total}");
+}
+"""
+beklenen_cikti = "Total: 20"
+basari = """
+Congrats! You combined typed parameters (`a: i32, b: i32`), return type (`-> i32`), and opening brace `{` in one shot!
+"""
+
+[[adim.hata]]
+desen = "expected `{`"
+neden = """
+You wrote the function signature, but forgot the opening curly brace `{` at the end of the line!
+"""
+cozum = """
+Add `{` at the end of the line: `fn add(a: i32, b: i32) -> i32 {`
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `()`"
+neden = """
+The function body returns the integer `a + b`, but because `-> i32` was omitted from the signature, the compiler expected empty `()`!
+"""
+cozum = """
+Add the return type after `)`: `fn add(a: i32, b: i32) -> i32 {`
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Compute and call a function!"
+gorev = """
+`perimeter(short_side: u32, long_side: u32) -> u32` already adds the two sides into `side_sum`.
+
+1. On the first `▸` line, return twice `side_sum` as an expression (no semicolon),
+2. On the second `▸` line inside `main`, call `perimeter` with `4` and `6` and assign the result to `p`!
+"""
+kod = """
+fn perimeter(short_side: u32, long_side: u32) -> u32 {
+    let side_sum = short_side + long_side;
+>>    
+}
+
+fn main() {
+>>    let p = 
+    println!("Perimeter: {p}");
+}
+"""
+beklenen_cikti = "Perimeter: 20"
+basari = """
+Great! You returned a final expression from a multi-line function and called it with arguments from `main`!
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Check yourself"
+soru = "In a Rust function that returns a number (e.g. `-> i32`), what is the difference between `a + b` and `a + b;` on the final line?"
+secenekler = [
+  "`a + b` is an expression that returns the sum; `a + b;` becomes a statement returning `()` because of the `;`",
+  "No difference — both return the sum",
+  "`a + b` is a compile error because every line must end with `;`",
+]
+dogru = 1
+aciklama = """
+Exactly! Without `;`, the final line is an expression whose value is returned; with `;`, the value is discarded and the function returns empty `()`.
+"""
+[adim.yanlis]
+2 = "As we just saw, adding `;` caused `E0308` because the function returned `()` instead of `i32`!"
+3 = "Regular statements end with `;`, but the final return expression of a block or function intentionally omits `;`."

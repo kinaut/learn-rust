@@ -1,0 +1,140 @@
+# Lesson 0 — The Computer: Presence and Absence
+# Source: The Rust Programming Language — "Introduction" & "Hello, World! / Compiling and Running"
+
+baslik = "The Computer: Presence and Absence"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Welcome"
+metin = """
+We are not going to make you memorize cryptic code and say "ignore this for now, you'll get it later." Not a single parenthesis or punctuation mark on your screen will be left unexplained.
+
+You will learn every topic through the same 4 steps:
+
+  1. First, we talk about WHAT a concept does, WHERE it is used in the real world, and WHY it exists.
+  2. Next, it's your turn: you WRITE the code or command yourself.
+  3. If an error happens, we won't just hand you a copy-paste fix — first you understand WHY the error occurred.
+  4. Once the reason clicks, you press `[Tab]` to reveal WAYS to solve it.
+
+If you ever forget a concept, you don't have to leave your lesson: just type it into the top-right search bar (`/` or `Ctrl+F`), and we'll queue a quick review right after your current step.
+
+Before writing our first line of code, let's start with the most fundamental question: what does a computer actually know? (Press [Enter] to continue.)
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Presence (1) and Absence (0)"
+metin = """
+Think of a light switch in your room. It has no in-between state: the light is either ON or OFF.
+
+Inside a computer's processor and memory, there are billions of microscopic copies of that light switch called `transistors`. Each one is a tiny gate that either lets electricity flow or stops it:
+
+  • Electricity PRESENT  →  we represent this with `1`.
+  • Electricity ABSENT   →  we represent this with `0`.
+
+That smallest piece of information — a single "on or off?" answer — is called a `bit`.
+
+The photos on your phone, the music you listen to, the games you play, and the very sentences you are reading right now... in the physical world, they are all rows of billions of electrical presences (`1`) and absences (`0`).
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Check yourself"
+soru = "Physically, how many different states can a single `bit` represent?"
+secenekler = ["Only 1 state", "2 states (presence or absence)", "10 states (0 through 9)"]
+dogru = 2
+aciklama = """
+Spot on! A single bit is either `1` (electricity present) or `0` (electricity absent). The entire magic of computing comes from combining these two simple states billions of times per second.
+"""
+[adim.yanlis]
+1 = "If it only had one state, it could never change and could carry no information. Think of a light switch: on and off makes how many states?"
+3 = "Digits 0 through 9 are the base-10 system humans use with ten fingers. An electrical switch inside a computer only has on and off."
+
+[[adim]]
+tur = "anlatim"
+baslik = "How do letters and numbers come from 1s and 0s?"
+metin = """
+With a single light switch you can only say "yes" or "no." Put 8 light switches side by side, though, and you get 256 different combinations!
+
+Eight bits side by side make a `byte`. Years ago, engineers agreed on a shared convention for what each 1-0 pattern means. For example:
+
+  • `01000001`  →  read as a number, it means `65`; read as text, it means the capital letter `'A'`!
+
+Here is the crucial secret: the computer doesn't know what "the letter A" is; it only stores those 8 switches' on/off pattern. What gives that pattern meaning ("this is a number" vs. "this is a letter") is **the program we write**. (Later, in the "Data Types" lesson, you'll see why telling Rust whether data is a number or text makes total sense!)
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "How do a computer's parts work together?"
+metin = """
+Writing a program means directing the hardware components inside your computer. Let's meet them like a kitchen crew:
+
+  • Processor (`CPU`) — The Head Chef (Brain). Adds numbers, compares values, and makes "if this, then that" decisions. Blazingly fast, yet takes zero initiative: without a recipe, it does nothing.
+
+  • Memory (`RAM`) — The Kitchen Counter / Workbench. All live numbers, text, and variables the CPU is working on right now sit here. Super fast, yet **temporary**: when power goes off or the program exits, everything on the counter vanishes.
+
+  • Storage (`SSD / Disk`) — The Pantry. Slower than the counter, yet **permanent**. Saved files remain here even when power is cut.
+
+  • Input / Output (`Keyboard, Screen, Network`) — The service windows for talking to the outside world.
+
+While learning Rust, our eyes will stay on the workbench — `RAM`. Because a fast, crash-free program depends on how cleanly it manages what gets placed on that bench (PRESENCE) and when it gets cleared away (ABSENCE).
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Check yourself"
+soru = "Where does a running program place temporary numbers and text so the CPU can work on them?"
+secenekler = ["Storage (SSD / Pantry)", "Inside the keyboard", "Memory (RAM / Workbench)"]
+dogru = 3
+aciklama = """
+Correct! The CPU places all active data in RAM (the workbench) for instant access. When power goes off or the program closes, that temporary data in RAM disappears.
+"""
+[adim.yanlis]
+1 = "The SSD is the permanent pantry for saved files; it is far too slow for live data the CPU reads and updates millions of times a second. Which part is our fast workbench?"
+2 = "The keyboard is just an input door sending your keystrokes in; it doesn't store program data."
+
+[[adim]]
+tur = "anlatim"
+baslik = "What is the real purpose of programming?"
+metin = """
+Imagine placing the world's fastest CPU, largest RAM, and brightest monitor on your desk — with zero software on it.
+
+You press a key and... total nothingness. The CPU doesn't know what to calculate, RAM doesn't know what to hold, and the screen doesn't know which pixel to light up.
+
+`Programming` isn't really about "typing code." Programming is **the craft of turning a problem into clear, step-by-step instructions that hardware without a mind of its own can follow:**
+  1. Take data from the keyboard and place it in a box in RAM.
+  2. Have the CPU inspect and transform that data.
+  3. Send the result to the screen, and clear the finished box from RAM.
+
+`Code` is simply the tool we use to write those instructions down. Once you see the purpose, lines of code stop looking like foreign symbols and start reading like clear commands to hardware.
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "The Compiler (`rustc`): Translator and Guardian"
+metin = """
+There is one small hurdle: the CPU only understands machine code made of `1`s and `0`s, while humans can't write millions of 1s and 0s by hand.
+
+That's why human-readable languages like **Rust** were invented. We write in Rust; then a special program called a `compiler` translates our code into machine code (an executable file — `.exe` on Windows). Rust's compiler is called `rustc`.
+
+The Rust Book highlights two major strengths:
+  1. Rust is an **ahead-of-time compiled** language: you compile your program once on your machine, and if you hand the resulting executable to a friend on the same operating system, it runs directly — even if they don't have Rust installed!
+  2. `rustc` doesn't just translate; it inspects your code for memory and safety bugs before it ever runs. If it spots danger, it refuses to build and explains why. The compiler isn't a grumpy teacher — it's your co-pilot keeping your program from crashing in the real world.
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Check yourself"
+soru = "In practice, what does it mean that Rust is an 'ahead-of-time compiled' language?"
+secenekler = [
+  "Once compiled, the resulting executable can run directly on other computers with the same OS even without Rust installed",
+  "The CPU reads our human-readable source text directly without compiling",
+  "The program only runs while connected to the internet",
+]
+dogru = 1
+aciklama = """
+Bullseye! `rustc` translates your source code directly into native machine code as a standalone executable, making it both fast and portable without extra runtime installations.
+"""
+[adim.yanlis]
+2 = "CPUs cannot read human languages directly; they only execute 1s and 0s. `rustc` performs that translation ahead of time."
+3 = "A compiled Rust binary needs no internet connection at all; it runs locally as native machine code."

@@ -1,0 +1,129 @@
+# Lesson 20 — Modules (mod, pub, use) and Cargo
+# Source: The Rust Programming Language — Chapter 7 "Managing Growing Projects with Packages, Crates, and Modules"
+
+baslik = "Modules (mod, pub, use) and Cargo"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Organizing Growing Projects: mod, pub, and use"
+metin = """
+Once a single `main.rs` grows past a few hundred lines, keeping everything in one room gets messy. Chapter 7 shows how to organize code cleanly:
+
+  1. **`mod`** (*module*): Groups related functions and structs into a namespace (either inline `mod kitchen { ... }` or in a separate `kitchen.rs` file!).
+  2. **Private by Default and `pub`** (*public*): Just like variables are immutable by default, everything inside a module is **PRIVATE** by default! Mark items (and struct fields!) you want to expose outside with **`pub`**.
+  3. **`use`**: Brings long paths (`kitchen::drinks::make_coffee()`) into scope as short names: `use kitchen::drinks::make_coffee;`
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Expose a private function (E0603)"
+gorev = """
+`main` wants to call `math::square`, yet `square` inside `mod math` is missing `pub` so the compiler raises `E0603`!
+
+1. Press `[Enter]` first to see `function square is private`,
+2. Then add `pub` on the `▸` line to expose the function!
+"""
+kod = """
+mod math {
+>>    fn square(x: i32) -> i32 {
+        x * x
+    }
+}
+
+fn main() {
+    let result = math::square(6);
+    println!("6 squared: {result}");
+}
+"""
+beklenen_cikti = "6 squared: 36"
+basari = """
+Awesome! Writing `pub fn square` exposed just the door you wanted while keeping the module's internals safely encapsulated.
+"""
+
+[[adim.hata]]
+kod = "E0603"
+neden = """
+The compiler says `function square is private`!
+Items inside a `mod` block are private by default and cannot be called from outside (`main`).
+"""
+cozum = """
+Add `pub` in front of `fn square`:
+  `pub fn square(x: i32) -> i32 {`
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Bring a nested item into scope with use!"
+gorev = """
+We don't want to write the full path `tools::text::banner` every time.
+
+On the `▸` line, write `use tools::text::banner;` so `main` can call `banner(...)` directly!
+"""
+kod = """
+mod tools {
+    pub mod text {
+        pub fn banner(title: &str) {
+            println!("=== {title} ===");
+        }
+    }
+}
+
+>>
+
+fn main() {
+    banner("RUST PROJECT");
+}
+"""
+beklenen_cikti = "=== RUST PROJECT ==="
+basari = """
+Great! `use` lets you import deeply nested items into clean, readable short names!
+"""
+
+[[adim.hata]]
+kod = "E0425"
+desen = "banner"
+neden = """
+`main` calls `banner(...)`, but it hasn't been imported from `tools::text` with `use` yet!
+"""
+cozum = """
+Write `use tools::text::banner;` on the `▸` line.
+"""
+
+[[adim.hata]]
+kod = "E0432"
+neden = """
+There is a typo in your `use` import path (`unresolved import`).
+"""
+cozum = """
+Check the exact module and function names: `use tools::text::banner;`
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Starting Your Own Real Rust Project (Cargo Cheat Sheet)"
+metin = """
+Before heading into the final challenges, keep these everyday Cargo commands in your pocket:
+
+  • `cargo new my_app`  →  Creates a fresh project folder with `Cargo.toml` and `src/main.rs`.
+  • `cargo check`  →  Rapidly checks for compile errors without producing a binary (your most frequent command!).
+  • `cargo run`  →  Compiles and runs your project.
+  • `cargo test`  →  Runs all your `#[test]` checks.
+  • `cargo build --release`  →  Produces a fully optimized release binary!
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Check yourself"
+soru = "What is the default visibility of a `struct` or `fn` defined inside a `mod` block?"
+secenekler = [
+  "Public everywhere; you write `private` to hide it",
+  "Private by default; you add `pub` to expose it outside the module",
+  "Visible only with `cargo build --release`",
+]
+dogru = 2
+aciklama = """
+Correct! Just as variables are immutable by default, module items are private by default; you add `pub` only to what you intentionally expose. Ready for the final challenges!
+"""
+[adim.yanlis]
+1 = "Rust doesn't even have a `private` keyword — items are already private unless marked `pub`!"
+3 = "`--release` only controls optimization level, never module visibility."

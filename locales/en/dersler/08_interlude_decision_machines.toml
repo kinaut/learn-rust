@@ -1,0 +1,132 @@
+# Interlude 2 (Lesson 8) — Workshop: Decision-Making Functions and Loops
+# Combines:
+#   • Lesson 3 (mut counter & const) + Lesson 4 (Array [i32; 5], bool)
+#   • Lesson 6 (Function parameters & expression returns ->)
+#   • Lesson 7 (for loops & if/else expressions)
+
+baslik = "Interlude: Decision Machines"
+ara_ders = true
+
+[[adim]]
+tur = "anlatim"
+baslik = "Functions + Arrays + Loops + Conditions Together! 🧩"
+metin = """
+In Lesson 6 you learned how functions accept parameters and return a final expression (`->`); in Lesson 7 you learned `if` branching and `for` loops.
+
+Now let's fuse four lessons (`mut`/`const` + `Array` + `Function` + `for`/`if`) into one working machine! Almost every real-world computation function follows this exact skeleton:
+  1. Accepts a data array (`fn analyze(data: [i32; 4]) -> u32`),
+  2. Sets up a mutable accumulator (`let mut count = 0;`),
+  3. Loops over every element with `for` and checks conditions with `if`,
+  4. Returns the final result **without a semicolon**!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Exam Analyzer: Array + for + if + Function Return"
+gorev = """
+`count_passing` takes 5 exam scores (`[i32; 5]`) and returns how many are greater than or equal to `PASS_MARK` (`60`)!
+
+Complete both `▸` lines:
+  1. On the `if` line, check whether `score` is greater than or equal to `PASS_MARK` (`score >= PASS_MARK`),
+  2. On the final `▸` line of the function, return `passed_count` *(remember Lesson 6's semicolon rule!)*
+"""
+kod = """
+const PASS_MARK: i32 = 60;
+
+fn count_passing(scores: [i32; 5]) -> u32 {
+    let mut passed_count: u32 = 0;
+    for score in scores {
+>>        if 
+            passed_count = passed_count + 1;
+        }
+    }
+>>    
+}
+
+fn main() {
+    let class = [45, 80, 60, 30, 95];
+    let result = count_passing(class);
+    println!("Passing students: {result}");
+}
+"""
+beklenen_cikti = "Passing students: 3"
+basari = """
+Awesome! `80`, `60`, and `95` cleared the bar, the counter reached `3`, and the expression `passed_count` returned it cleanly to `main`!
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "found `()`"
+neden = """
+Either you haven't returned `passed_count` on the final line yet, or you added a trailing semicolon (`;`)!
+Remember (Lesson 6): the function promised `-> u32`; adding `;` turns it into a statement returning empty `()`!
+"""
+cozum = """
+Press `↓` to move to the final `▸` line of the function and write `passed_count` WITHOUT a semicolon!
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `bool`"
+neden = """
+The `if` condition must produce a `bool` (`true` or `false`) comparison!
+"""
+cozum = """
+Complete the first `▸` line as `if score >= PASS_MARK {` (`>=` means greater than or equal to).
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Returning an if/else Expression Directly!"
+gorev = """
+Watch how clean Rust becomes when Lesson 6 (Expressions) meets Lesson 7 (`if / else`)!
+
+Because `if / else` is itself a value-producing **expression**, a function can return it directly without creating any extra `let` variable!
+
+Complete `shipping_cost`: if `cart_total >= 500`, shipping is `0`, otherwise (`else`) return `45`! *(Don't put `;` after the number so it produces a value!)*
+"""
+kod = """
+fn shipping_cost(cart_total: i32) -> i32 {
+    if cart_total >= 500 {
+        0
+    } else {
+>>        
+    }
+}
+
+fn main() {
+    let cost1 = shipping_cost(600);
+    let cost2 = shipping_cost(250);
+    println!("Shipping for 600: {cost1}, Shipping for 250: {cost2}");
+}
+"""
+beklenen_cikti = "Shipping for 600: 0, Shipping for 250: 45"
+basari = """
+True idiomatic Rust! With `0` in the `if` branch and `45` (no semicolon) in `else`, the whole `if/else` evaluates to a single `i32` and returns it directly!
+"""
+
+[[adim.hata]]
+kod = "E0308"
+neden = """
+The `if` arm produces `0` (`i32`), while the `else` arm is empty or has a trailing `;` producing `()`! Both arms of an `if / else` expression must produce the **exact same type**.
+"""
+cozum = """
+On the `▸` line inside `else`, write just `45` with no semicolon!
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Integration Question"
+soru = "What happens when you compile `let msg = if degrees < 0 { \"Freezing\" } else { 15 };`?"
+secenekler = [
+  "Stores text if below zero, otherwise stores a number",
+  "Raises `E0308`: `if` and `else` arms cannot produce different types (`&str` and integer) because a variable must have one fixed type",
+  "Runs only the `else` branch",
+]
+dogru = 2
+aciklama = """
+Spot on! Static typing (Lesson 4) meets `if` expressions (Lesson 7): `msg` must have a single compile-time type, so both `if` and `else` arms must return matching types!
+"""
+[adim.yanlis]
+1 = "Rust is statically typed; one variable cannot switch between text and integer at runtime."
+3 = "Which branch runs is decided at runtime, yet the compiler checks type consistency across both branches at compile time."

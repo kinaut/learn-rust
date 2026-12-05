@@ -1,0 +1,171 @@
+# Lesson 22 — All Topics: Fill-in-the-Blanks Workshop
+# Clean muscle-memory warmup before the Capstone Project: fill 6 clear blanks (`___`).
+
+baslik = "✏️ Fill in the Blanks: All Topics"
+ara_ders = true
+
+[[adim]]
+tur = "anlatim"
+baslik = "Final Warmup: Complete the 6 Blanks! ✏️"
+metin = """
+In the Bug Hunt you fixed broken lines by reading compiler codes. Before the Capstone Project, let's build muscle memory by filling **6 key blanks (`___`)** in a clean architecture covering every topic!
+
+None of the blanks are riddles — the comment right above each `▸` line clearly tells you what belongs there:
+  • Constant keyword (`const`),
+  • Shared behavior contract keyword (`trait`),
+  • Read-only method borrow parameter (`&self`),
+  • `Option` absence variant (`None`),
+  • `Result` error propagation operator (`?`),
+  • Iterator summation method (`.sum()`).
+
+Move across all 6 lines with `↑` and `↓`, replace `___` with the right Rust piece, and run!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Fill All 6 Blanks (___) and Run the System!"
+gorev = """
+Replace `___` on each `▸` line with the keyword/symbol described in the comment above it (navigate with `↑` and `↓`):
+  `[1]` `const`   ·   `[2]` `trait`   ·   `[3]` `&self`   ·   `[4]` `None`   ·   `[5]` `?`   ·   `[6]` `.sum()`
+"""
+kod = """
+use std::collections::HashMap;
+use std::num::ParseIntError;
+
+mod greenhouse {
+    use super::*;
+    // [Blank 1] Replace ___ with `const` to define a constant:
+>>    pub ___ TARGET_HUMIDITY: u32 = 50;
+
+    // [Blank 2] Replace ___ with `trait` to define a shared behavior contract:
+>>    pub ___ Report {
+        fn status_text(&self) -> String;
+    }
+
+    pub enum Zone {
+        North,
+        South,
+    }
+
+    pub struct Sensor {
+        pub name: String,
+        pub zone: Zone,
+        pub humidity: u32,
+        pub alert: Option<String>,
+    }
+
+    impl Report for Sensor {
+        // [Blank 3] Replace ___ with `&self` to borrow the struct read-only:
+>>        fn status_text(___) -> String {
+            let zone_name = match self.zone {
+                Zone::North => "North",
+                Zone::South => "South",
+            };
+            let note = match &self.alert {
+                Some(msg) => msg.as_str(),
+                // [Blank 4] Replace ___ with `None` for the absence variant:
+>>                Option::___ => "Normal",
+            };
+            format!("{} [{zone_name}]: {}% ({note})", self.name, self.humidity)
+        }
+    }
+
+    pub fn read_humidity(raw: &str) -> Result<u32, ParseIntError> {
+        // [Blank 5] Replace ___ with `?` to unwrap Ok or return Err upward:
+>>        let val: u32 = raw.parse()___;
+        Ok(val)
+    }
+}
+
+use greenhouse::{Report, Sensor, Zone};
+
+fn main() {
+    let mut leads: HashMap<&str, &str> = HashMap::new();
+    leads.insert("North", "Engineer Maya");
+
+    let sensors = vec![
+        Sensor { name: String::from("S-1"), zone: Zone::North, humidity: greenhouse::read_humidity("60").unwrap(), alert: None },
+        Sensor { name: String::from("S-2"), zone: Zone::South, humidity: greenhouse::read_humidity("40").unwrap(), alert: Some(String::from("Water needed")) },
+    ];
+
+    for s in &sensors {
+        println!("{}", s.status_text());
+    }
+
+    let ok_humidity_sum: u32 = sensors
+        .iter()
+        .filter(|s| s.humidity >= greenhouse::TARGET_HUMIDITY)
+        // [Blank 6] Replace ___ with `.sum()` to add the numbers:
+>>        .map(|s| s.humidity)___;
+
+    assert_eq!(ok_humidity_sum, 60);
+    println!("Greenhouse check OK ({}) -> Qualified humidity sum: {ok_humidity_sum}", leads["North"]);
+}
+"""
+beklenen_cikti = "Qualified humidity sum: 60"
+basari = """
+Perfect! `const`, `trait`, `&self`, `None`, `?`, and `.sum()` all clicked right into place. Now you're ready for the **Capstone Project**! 🚀
+"""
+
+[[adim.hata]]
+desen = "pub ___ TARGET_HUMIDITY"
+neden = """
+`[Blank 1]` (`Line 1/6`) is still unfilled: the keyword for `TARGET_HUMIDITY` is missing!
+"""
+cozum = """
+On the 1st `▸` line, replace `___` with `const`: `pub const TARGET_HUMIDITY: u32 = 50;`
+"""
+
+[[adim.hata]]
+desen = "pub ___ Report"
+neden = """
+`[Blank 2]` (`Line 2/6`) is still unfilled: the keyword for the `Report` contract is missing!
+"""
+cozum = """
+On the 2nd `▸` line, replace `___` with `trait`: `pub trait Report {`
+"""
+
+[[adim.hata]]
+desen = "status_text(___)"
+neden = """
+`[Blank 3]` (`Line 3/6`) is still unfilled: `status_text` is missing its read-only borrow parameter!
+"""
+cozum = """
+On the 3rd `▸` line, replace `___` with `&self`: `fn status_text(&self) -> String {`
+"""
+
+[[adim.hata]]
+desen = "Option::___"
+neden = """
+`[Blank 4]` (`Line 4/6`) is still unfilled: the `Option` absence variant is missing!
+"""
+cozum = """
+On the 4th `▸` line, replace `___` with `None`: `Option::None => "Normal",` (or `None => "Normal",`).
+"""
+
+[[adim.hata]]
+desen = "raw.parse()___"
+neden = """
+`[Blank 5]` (`Line 5/6`) is still unfilled: the operator to unwrap `Result` / propagate `Err` is missing!
+"""
+cozum = """
+On the 5th `▸` line, replace `___` with `?`: `let val: u32 = raw.parse()?;`
+"""
+
+[[adim.hata]]
+desen = ".map(|s| s.humidity)___"
+neden = """
+`[Blank 6]` (`Line 6/6`) is still unfilled: the iterator method that totals the numbers is missing!
+"""
+cozum = """
+On the 6th `▸` line, replace `___` with `.sum()`: `.map(|s| s.humidity).sum();`
+"""
+
+[[adim.hata]]
+desen = "___"
+neden = """
+At least one `___` placeholder is still left in the code! Rust does not recognize `___` as a keyword or operator.
+"""
+cozum = """
+Check all 6 `▸` lines with `↑` and `↓` and replace every remaining `___` with the piece named in its comment (`const`, `trait`, `&self`, `None`, `?`, `.sum()`).
+"""

@@ -1,0 +1,132 @@
+# Lesson 1 — Terminal, Commands, and Flags
+# Source: The Rust Programming Language — "Installation" & "Hello, World!" (command line notes)
+
+baslik = "Terminal, Commands, and Flags"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Terminal: talking to your computer by typing"
+metin = """
+Most days we use computers by clicking windows and icons with a mouse. There is an older and far more powerful way to talk to a computer: commanding it by TYPING.
+
+The window where we do this is called a `terminal` (or console). The very app you are using right now runs inside a terminal!
+
+Why type instead of click?
+  • Written commands can be saved and repeated identically every time.
+  • Most developer tools (including the Rust compiler) have no buttons to click — they run from the terminal.
+  • Remote servers on the internet are usually accessed exclusively through a terminal.
+
+The Rust Book starts right in the terminal and assumes you know the basics. We're building that foundation right now.
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "The Prompt: \"I'm listening\""
+metin = """
+When you open a terminal, you see a symbol right in front of the blinking cursor. On Windows PowerShell it looks like:
+
+  PS C:\\Users\\you>
+
+On Linux or macOS it usually looks like:
+
+  $
+
+This is called the `prompt`. It is the terminal's way of saying "I'm ready — type a command."
+
+Important tip: In books and online guides, commands are written like `$ rustc main.rs`. You do NOT type the leading `$` — it just marks a terminal command. You only type `rustc main.rs` after it.
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Command, argument, and flag"
+metin = """
+Let's look at the first compile command from the book:
+
+  rustc main.rs
+
+This line has two parts:
+  • `rustc` → COMMAND. The name of the program to run ("Wake up, Rust compiler!").
+  • `main.rs` → ARGUMENT. Tells the command WHAT to work on ("compile this file").
+
+There is also a third kind of piece:
+
+  rustc --version
+
+  • `--version` → FLAG (option). Changes the command's BEHAVIOR. This flag tells the compiler: "don't compile anything — just tell me your version number."
+
+Flags usually start with two dashes (`--version`, `--help`) or a single-dash shortcut (`-V`, `-h`). Commands and flags are always in English worldwide, so we learn them in their exact real-world form.
+"""
+
+[[adim]]
+tur = "komut"
+baslik = "Your first command"
+gorev = """
+Now you will run a real command — it will ACTUALLY execute on your computer.
+
+Ask the Rust compiler which version is installed. The command is `rustc`, and the flag for version is `--version`.
+
+Type the command next to the prompt below and press [Enter].
+"""
+kabul = ["rustc --version", "rustc -V", "rustc -vV"]
+basari = """
+There is your computer's reply! `rustc 1.xx.x` is the installed compiler version, and the date and hash in parentheses show when and from which commit it was built.
+
+You just made that happen purely by TYPING — no clicking required.
+"""
+yanlis_neden = """
+Computers read commands literally and never guess. If the program name, the space, or the dashes in the flag aren't exact, the terminal either can't find the program or rejects the flag.
+"""
+yanlis_cozum = """
+Think of the command in three pieces: the command name (`rustc`), a single SPACE, and the double-dash flag (`--version`). Keep the two dashes together with no space between them.
+"""
+
+[[adim]]
+tur = "komut"
+baslik = "Meet Cargo"
+gorev = """
+Another essential tool is installed alongside Rust: `cargo`. The book introduces it as Rust's "build system and package manager." It creates projects, compiles and runs code, and downloads third-party libraries. Almost every real-world Rust project is managed with Cargo.
+
+Using the exact same pattern, ask `cargo` for its version.
+"""
+kabul = ["cargo --version", "cargo -V", "cargo -vV", "cargo version"]
+basari = """
+Notice that? The flag stayed the same, only the command changed. `--version` means the same thing across tons of command-line tools — learn a flag once, reuse it everywhere.
+"""
+yanlis_neden = """
+Use the same structure as the previous command, just with a different program name. If the terminal doesn't recognize the name or flag, it refuses to run it.
+"""
+yanlis_cozum = """
+Replace `rustc` from the previous step with `cargo`, keeping the `--version` flag the same.
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Check yourself"
+soru = "In `rustc --help`, what is `--help`?"
+secenekler = ["A command", "A filename (argument)", "A flag (option)"]
+dogru = 3
+aciklama = """
+Correct! `--help` is a flag that changes the command's behavior to: "Don't run normally — show me how to use you." `--help` will save you in almost every terminal tool you ever meet.
+"""
+[adim.yanlis]
+1 = "The command is the program name at the start of the line (`rustc`). What do we call the double-dash piece that modifies its behavior?"
+2 = "An argument is usually the target file like `main.rs`. Remember the special term for `--...` switches?"
+
+[[adim]]
+tur = "komut"
+baslik = "Ask the compiler about an error code (--explain)"
+gorev = """
+The Rust compiler has another awesome built-in feature: every error type has an ID starting with `E` (like `E0384`), and `--explain` asks the compiler to print its official manual entry!
+
+Run `rustc` with `--explain E0384` to open the compiler's built-in encyclopedia.
+"""
+kabul = ["rustc --explain E0384", "rustc --explain E0382", "rustc --explain E0308"]
+basari = """
+See that? Even completely offline, `rustc` ships with a rich encyclopedia explaining every error code with examples! In the next lesson, we write our very first Rust program.
+"""
+yanlis_neden = """
+The terminal expects the program name, flag, and error code separated by single spaces with exact capitalization (and watch the digit `0` in the error code!).
+"""
+yanlis_cozum = """
+Type `rustc --explain E0384` next to the prompt and press `[Enter]`.
+"""

@@ -1,0 +1,166 @@
+# Lesson 9 — Ownership: Stack, Heap, and Move
+# Source: The Rust Programming Language — Chapter 4.1 "What Is Ownership?"
+
+baslik = "Ownership"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Two Sides of Memory: Stack and Heap"
+metin = """
+In Lesson 0 we compared RAM to a workbench. Now that you know data types and functions, let's see its two distinct regions through two great analogies from the book:
+
+  1. The `Stack` — **A Stack of Plates**:
+     You always put a new plate on top and take from the top (*last in, first out*). No searching for space means blazing speed!
+     **Requirement:** Every value stored on the stack must have a known, fixed size at compile time (`i32`, `u32`, `f64`, `bool`, `char`, etc.).
+
+  2. The `Heap` — **A Restaurant Dining Room**:
+     Data whose size is unknown ahead of time or can grow/shrink later (like user-typed text) doesn't fit on the plate stack.
+     You ask the allocator for space; it finds an empty table, reserves it, and hands you a ticket with the table's address — a **`pointer`**. The ticket is tiny so it sits on the Stack, while the actual data lives on the Heap.
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "The 3 Golden Rules of Ownership and drop"
+metin = """
+Once you reserve a table at a restaurant, a critical question follows: **Who cleans it up when we're done?**
+  • In C/C++, the programmer frees memory manually: forget and memory leaks; free the same table twice (`double free`) and the program crashes or opens a security hole.
+  • In Java/Python/Go, a background "Garbage Collector" scans memory at runtime, which can introduce pauses.
+
+Rust solves this with zero runtime overhead using **3 Ownership Rules**:
+  1. Every value in Rust has an **`owner`**.
+  2. There can only be **one owner at a time**.
+  3. When the owner goes out of scope (`}`), the value is automatically **`dropped`** and its heap memory is freed immediately!
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "String::from and Why Moves Happen"
+metin = """
+String literals (`"hi"`) are hardcoded into the binary and cannot grow. For growable text living on the Heap, we use `String`:
+  `let s1 = String::from("hello");`  *(Here `::` scopes the `from` function under the `String` type.)*
+
+Watch closely! For simple numbers (`let x = 5; let y = x;`), `5` lives on the stack and is copied instantly — both `x` and `y` stay valid (`Copy` trait).
+
+What happens with `String`?
+  `let s1 = String::from("hello");`
+  `let s2 = s1;`
+
+If Rust silently deep-copied huge heap strings, programs would get slow. If it copied only the pointer and left both `s1` and `s2` valid, both would try to free the **same heap table** at `}` (`double free`)!
+
+Rust's brilliant answer: `let s2 = s1;` **MOVES** ownership from `s1` to `s2`, and **`s1` is immediately invalidated!** The exact same move happens when you pass a `String` by value to a function.
+*(Note: on a `mut` `String`, `.push_str("...")` appends text, and `.clone()` makes an explicit deep copy of heap data.)*
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Meet and fix the famous E0382 error!"
+gorev = """
+Below, `msg1` is assigned to `msg2` with `let msg2 = msg1;`, and then the program tries to print both.
+
+1. Press `[Enter]` before changing anything; read `E0382` and the reason in the Error Guide.
+2. Then press `[Tab]` to see solutions and fix the `▸` line so both messages print!
+"""
+kod = """
+fn main() {
+    let msg1 = String::from("hello");
+>>    let msg2 = msg1;
+    println!("1: {msg1}, 2: {msg2}");
+}
+"""
+beklenen_cikti = "1: hello, 2: hello"
+basari = """
+Awesome! Using `.clone()` (or `&msg1`) kept `msg1` valid. Next time you see `E0382`, instead of panicking, you'll think "Aha, ownership moved!"
+"""
+
+[[adim.hata]]
+kod = "E0382"
+neden = """
+The compiler says `borrow of moved value: msg1`!
+
+Look at how clearly the Compiler Message tells the story line by line:
+  • `move occurs because msg1 has type String, which does not implement the Copy trait` → `String` lives on the heap, so it isn't implicitly copied like integers.
+  • `value moved here` → Line 3 moved ownership to `msg2` (`msg1` is now invalid).
+  • `value borrowed here after move` → Line 4 tried to read the invalidated `msg1`!
+"""
+cozum = """
+Two clean fixes:
+  1. **Clone (`.clone()`):** `let msg2 = msg1.clone();` creates a second independent copy on the heap.
+  2. **Borrow (`&` — next lesson!):** `let msg2 = &msg1;` borrows the address without copying.
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "What happens when passing to a function?"
+gorev = """
+Just like assigning to another variable, passing a `String` directly to a function MOVES ownership into that function!
+
+Below, `print_name(name);` moves `name` into `print_name`, where it gets dropped. Fix the `▸` line with `.clone()` so `name` stays alive in `main` too!
+"""
+kod = """
+fn print_name(text: String) {
+    println!("Function received: {text}");
+}
+
+fn main() {
+    let name = String::from("Ferris");
+>>    print_name(name);
+    println!("Still in main: {name}");
+}
+"""
+beklenen_cikti = "Function received: Ferris\nStill in main: Ferris"
+basari = """
+Great! `print_name(name.clone());` sent a copy while keeping `name` safe in `main`. Is there an even faster way without cloning memory every time? That's exactly what we learn next!
+"""
+
+[[adim.hata]]
+kod = "E0382"
+neden = """
+Calling `print_name(name)` moved ownership of `name` into the `text` parameter! When `print_name`'s `}` closed, `text` was dropped — so by line 8, `name` no longer exists!
+"""
+cozum = """
+Since `print_name` takes an owned `String`, pass a clone: `print_name(name.clone());`
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Returning ownership (-> String)"
+gorev = """
+The book's "Ownership and Functions" section shows another pattern: a function can take ownership of a `String`, transform it, and **return ownership back (`-> String`)!**
+
+Below, `add_title` takes `mut name: String` and appends `" Master"`.
+1. On the first `▸` line, return `name` as an expression (no semicolon),
+2. On the second `▸` line inside `main`, call `add_title(player)` and shadow `let player = ...` with the returned `String`!
+"""
+kod = """
+fn add_title(mut name: String) -> String {
+    name.push_str(" Master");
+>>    
+}
+
+fn main() {
+    let player = String::from("Smith");
+>>    let player = 
+    println!("Final name: {player}");
+}
+"""
+beklenen_cikti = "Final name: Smith Master"
+basari = """
+Awesome! Ownership moved from `main` into `add_title`, the string grew in place, and the return expression handed ownership right back to `main`!
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Check yourself"
+soru = "When a `String` variable's enclosing `{ }` scope ends, how does Rust reclaim its heap memory?"
+secenekler = [
+  "Waits for the programmer to call `free(s)` manually",
+  "Never frees memory until the entire program exits",
+  "Automatically calls `drop` at the closing `}` and returns the heap memory immediately",
+]
+dogru = 3
+aciklama = """
+Correct! That's Ownership Rule #3: the compiler automatically inserts `drop` at the end of scope — no memory leaks and no garbage collector!
+"""
+[adim.yanlis]
+1 = "Calling `free` manually is C's approach; Rust inserts cleanup automatically at scope boundaries."
+2 = "Waiting until program exit would leak memory quickly; Rust frees it as soon as the `{ }` scope ends."

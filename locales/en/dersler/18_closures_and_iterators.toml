@@ -1,0 +1,163 @@
+# Lesson 18 — Closures (|x|), Iterators (iter), and Automated Tests
+# Source: The Rust Programming Language — Chapter 11 "Writing Automated Tests" & Chapter 13 "Iterators and Closures"
+
+baslik = "Closures, Iterators, and Tests"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Inline Anonymous Functions: Closures"
+metin = """
+Sometimes you only need a tiny one-line operation right where you are filtering or transforming a list. Instead of declaring a full `fn ...` elsewhere, Rust lets you write an inline anonymous function called a **closure**!
+
+Where a normal function writes `fn add_one(x: i32) -> i32 { x + 1 }`, a closure puts its parameters between vertical pipes **`| |`**:
+
+  let add_one = |x| x + 1;
+  println!("{}", add_one(5));   // prints 6!
+
+Two great perks of closures:
+  1. You usually don't have to write parameter types — the compiler infers them!
+  2. Closures can capture variables from their surrounding scope!
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Data Pipelines: Iterators"
+metin = """
+Modern Rust often replaces nested `for` loops with sleek assembly-line **Iterator** chains:
+
+  let nums = vec![1, 2, 3, 4, 5];
+  let total: i32 = nums
+      .iter()                 // 1. Yields references (&i32) one by one
+      .filter(|&&x| x > 2)    // 2. filter also passes a ref (&&x); keep > 2 (3, 4, 5)
+      .map(|x| x * 10)        // 3. Multiply each by 10 (30, 40, 50)
+      .sum();                 // 4. Add them all up (120)!
+
+Best part? As Chapter 13.4 demonstrates, the Rust compiler compiles iterator chains down to machine code just as fast as — or faster than — hand-written loops (**zero-cost abstraction**)!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Transform data with map and sum"
+gorev = """
+`prices` holds `[10, 20, 30]`. Add a `.map(|x| x * 2)` step to double every price before `.sum()` totals them!
+
+Write `.map(|x| x * 2)` on the empty `▸` line so the output is `New total: 120`!
+"""
+kod = """
+fn main() {
+    let prices = vec![10, 20, 30];
+    let new_total: i32 = prices
+        .iter()
+>>        
+        .sum();
+    println!("New total: {new_total}");
+}
+"""
+beklenen_cikti = "New total: 120"
+basari = """
+Awesome! `.iter()` -> `.map(|x| x * 2)` -> `.sum()` gave you a clean, blazingly fast functional Rust pipeline!
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Proving Your Code Works: Automated Tests and assert_eq!"
+metin = """
+Your program works today — but 3 months from now, when you add a new feature, how do you know you didn't break an old calculation?
+
+Chapter 11 introduces **Automated Tests**! In a real Cargo project, putting `#[test]` above a function and running `cargo test` verifies all your checks in seconds.
+
+At the heart of testing sits **`assert_eq!(left, right)`**:
+  • If both values are **equal**, it passes silently.
+  • If they **differ**, it panics immediately, printing both `left` and `right` so you spot the bug right away!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Catch and fix a buggy function with assert_eq!!"
+gorev = """
+`apply_discount` below is supposed to **subtract** the discount from the price, yet someone accidentally **added** it (`price + discount`)! The `assert_eq!` check below will catch it immediately.
+
+1. Press `[Enter]` first to see `assertion left == right failed` catch the logic bug!
+2. Then change `+` to `-` on the `▸` line to fix it!
+"""
+kod = """
+fn apply_discount(price: i32, discount: i32) -> i32 {
+>>    price + discount
+}
+
+fn main() {
+    assert_eq!(apply_discount(100, 20), 80);
+    println!("All assertions passed!");
+}
+"""
+beklenen_cikti = "All assertions passed!"
+cikti_neden = """
+Look at the output above: there were no syntax errors so the program compiled and ran, yet `assert_eq!` caught that `left: 120` (your function's result) did not equal `right: 80` (the expected answer)!
+"""
+cikti_cozum = """
+On the `▸` line inside `apply_discount`, change `price + discount` to `price - discount` and press `[Enter]` again!
+"""
+basari = """
+Real software engineering! `assert_eq!` caught `120 != 80`, and you fixed the bug cleanly!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Filter and collect into a new Vec!"
+gorev = """
+While `.sum()` adds numbers, **`.collect()`** gathers the remaining items into a brand-new `Vec`!
+
+To keep only grades `50` and above from `grades` (notice `.copied()` on the line above already turns each item into `i32`!), write `.filter(|&n| n >= 50)` (or `.filter(|n| *n >= 50)`) on the `▸` line!
+"""
+kod = """
+fn main() {
+    let grades = vec![35, 70, 40, 90, 50];
+    let passing: Vec<i32> = grades
+        .iter()
+        .copied()
+>>        
+        .collect();
+
+    assert_eq!(passing, vec![70, 90, 50]);
+    println!("Passing grade count: {}", passing.len());
+}
+"""
+beklenen_cikti = "Passing grade count: 3"
+basari = """
+Perfect! `.iter().copied().filter(|&n| n >= 50).collect()` built a filtered vector and verified it with `assert_eq!`!
+"""
+
+[[adim.hata]]
+kod = "E0308"
+neden = """
+Because `.copied()` on the line above already converted items to `i32`, `.filter` passes a single reference (`&n`), not a double reference (`&&n`)!
+"""
+cozum = """
+Write `.filter(|&n| n >= 50)` (or `.filter(|n| *n >= 50)`) on the `▸` line.
+"""
+
+[[adim.hata]]
+kod = "E0277"
+neden = """
+`.filter` passes each item by reference (`&i32`), which can't be compared directly to `50` without `&n` or `*n` (or you may have called `.copied()` a second time).
+"""
+cozum = """
+Write `.filter(|&n| n >= 50)` or `.filter(|n| *n >= 50)` on the `▸` line.
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Check yourself"
+soru = "What does `|num| num * 3` represent in Rust?"
+secenekler = [
+  "An absolute value operation",
+  "A comment line",
+  "A closure (anonymous function) that takes `num` and returns `num * 3`",
+]
+dogru = 3
+aciklama = """
+Correct! The pipes `|...|` hold the closure's parameters, and the expression after them is the returned result.
+"""
+[adim.yanlis]
+1 = "Absolute value in Rust is `.abs()` (like `(-5_i32).abs()`); `|x|` is closure parameter syntax."
+2 = "Comments in Rust start with `//`."

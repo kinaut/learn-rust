@@ -1,0 +1,178 @@
+# Lesson 17 — Generics (<T>), Traits, and Lifetimes ('a)
+# Source: The Rust Programming Language — Chapter 10 "Generic Types, Traits, and Lifetimes"
+
+baslik = "Generics, Traits, and Lifetimes"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Avoiding Repetition: Generic Types (<T>)"
+metin = """
+You've actually been using generics all along! The `<T>` in `Option<T>`, `Vec<T>`, and `Result<T, E>` stands for a **Generic Type**.
+
+Suppose we design a `Boxed` struct to hold a value. Instead of writing `IntBox`, `StringBox`, and `BoolBox` separately, we use a type placeholder `<T>`:
+
+  struct Boxed<T> {
+      content: T,
+  }
+
+  let int_box = Boxed { content: 5 };          // Here T becomes i32!
+  let text_box = Boxed { content: "Hello" };   // Here T becomes &str!
+
+**Amazing performance fact from the book:** At compile time, Rust generates specialized machine code for each concrete type you use (*monomorphization*). Generics have **zero runtime cost** — just as fast as hand-writing every type separately!
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Shared Behavior Contracts: Traits"
+metin = """
+Suppose you have a `NewsArticle` struct and a `SocialPost` struct. Their fields are totally different, yet you want both to support being **summarized**.
+
+A shared behavior contract across different types is called a **`trait`** (similar to interfaces in other languages):
+
+  trait Summary {
+      fn summarize(&self) -> String;   // <-- Signature only: every implementing type MUST provide this!
+  }
+
+Then implement that contract for any type using `impl TraitName for TypeName`:
+
+  impl Summary for SocialPost {
+      fn summarize(&self) -> String {
+          format!("@{}: {}", self.author, self.text) // format! builds a String instead of printing
+      }
+  }
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Implement a trait for a struct!"
+gorev = """
+The `Speak` trait above requires a `fn sound(&self) -> &str;` method.
+
+`impl Speak for Cat` is open below, yet its body is empty — causing `E0046`!
+1. Press `[Enter]` first to see the error,
+2. Then add `fn sound(&self) -> &str { "Meow!" }` on the `▸` line to fulfill the contract!
+"""
+kod = """
+trait Speak {
+    fn sound(&self) -> &str;
+}
+
+struct Cat; // Unit struct with no fields
+
+impl Speak for Cat {
+>>    
+}
+
+fn main() {
+    let whiskers = Cat;
+    println!("Cat says: {}", whiskers.sound());
+}
+"""
+beklenen_cikti = "Cat says: Meow!"
+basari = """
+Awesome! Implementing the required method gave `Cat` the `Speak` capability! (In fact, `Copy`, `Clone`, and `Drop` that you met earlier are all built-in Rust traits too!)
+"""
+
+[[adim.hata]]
+kod = "E0046"
+neden = """
+The compiler says `not all trait items implemented, missing: sound`!
+You promised `impl Speak for Cat`, yet haven't written the required `sound` method inside the block.
+"""
+cozum = """
+On the `▸` line inside `impl Speak for Cat {`, write:
+  `fn sound(&self) -> &str { "Meow!" }`
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Lifetimes ('a): Preventing Dangling References"
+metin = """
+Let's demystify **`'a` (lifetimes)** — their real purpose is surprisingly simple!
+
+Suppose a function takes two string references (`x: &str` and `y: &str`) and returns a reference to the longer one:
+  `fn longest<'a>(x: &'a str, y: &'a str) -> &'a str`
+
+Why does `'a` exist here?
+Looking only at the signature, the compiler can't tell whether the returned reference comes from `x` or `y`! What if `y` lived in a shorter scope and gets dropped (`dangling reference`)?
+
+The **`'a`** annotation does NOT extend or slow down anything at runtime; it simply states a guarantee to the compiler:
+*"The returned reference stays valid for at least **the shorter of the two input lifetimes `x` and `y`**!"* The compiler then verifies that at every call site with 100% certainty.
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Add a lifetime annotation ('a)"
+gorev = """
+`first_of` takes two `&str` references and returns the first. Because two references come in and one goes out, the compiler asks for a lifetime annotation (`E0106`)!
+
+1. Press `[Enter]` first to inspect `E0106`,
+2. Then update the signature to `fn first_of<'a>(a: &'a str, b: &'a str) -> &'a str {`!
+"""
+kod = """
+>>fn first_of(a: &str, b: &str) -> &str {
+    let _ = b;
+    a
+}
+
+fn main() {
+    let chosen = first_of("Rust", "C++");
+    println!("Chosen: {chosen}");
+}
+"""
+beklenen_cikti = "Chosen: Rust"
+basari = """
+Congrats! You just understood and wrote `'a` lifetime annotations — a topic that intimidates many learners!
+"""
+
+[[adim.hata]]
+kod = "E0106"
+neden = """
+The compiler says `missing lifetime specifier`!
+Two references (`a` and `b`) enter the function and one reference leaves; the compiler needs `<'a>` to know how their lifetimes connect.
+"""
+cozum = """
+Add `<'a>` after the function name and annotate the references (just as `help:` shows in the Compiler Message box):
+  `fn first_of<'a>(a: &'a str, b: &'a str) -> &'a str {`
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Define a Generic Struct (struct Package<T>)!"
+gorev = """
+Let's use a generic `<T>` so a single `Package` struct can hold either an integer (`100`) or text (`"Gift"`)!
+
+On the first `▸` line, open `struct Package<T> {`, and on the second `▸` line define the field `value: T,`!
+"""
+kod = """
+>>
+>>    
+}
+
+fn main() {
+    let num_pkg = Package { value: 100 };
+    let text_pkg = Package { value: "Gift" };
+    println!("Number: {}, Text: {}", num_pkg.value, text_pkg.value);
+}
+"""
+beklenen_cikti = "Number: 100, Text: Gift"
+basari = """
+Awesome! One `struct Package<T>` handled two completely different types with zero repetition and zero runtime overhead!
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Check yourself"
+soru = "Do lifetime annotations (`'a`) extend how long a variable lives in memory at runtime?"
+secenekler = [
+  "No; `'a` changes nothing at runtime — it only describes how reference lifetimes relate so the compiler can verify safety",
+  "Yes, it prevents the variable from ever being dropped",
+  "It moves the variable from the stack to the heap",
+]
+dogru = 1
+aciklama = """
+Exactly! One of the book's biggest takeaways: lifetimes never change how long values live — they simply help the compiler check that references never outlive their data.
+"""
+[adim.yanlis]
+2 = "Normal `{ }` scope rules still control when values are dropped; `'a` never extends lifetimes."
+3 = "Lifetimes are purely compile-time checks; they do not move data at runtime."

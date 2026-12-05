@@ -1,0 +1,173 @@
+# Lesson 12 — Structs and Methods (impl)
+# Source: The Rust Programming Language — Chapter 5 "Using Structs to Structure Related Data"
+
+baslik = "Structs and Methods"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Designing Your Own Data Type: struct"
+metin = """
+So far we've used numbers, strings, and tuples separately. In real applications (like an online store or a game), we want to group related data under **named fields** inside one meaningful package.
+
+In Rust, we define our own custom data type with **`struct`**:
+
+  struct User {
+      name: String,
+      active: bool,
+      sign_in_count: u32,
+  }
+
+With tuples (`.0`, `.1`) it's easy to forget what each position means; in a `struct`, every field has a clear name! Create an instance and access fields with dot (`.`) notation:
+
+  let member = User {
+      name: String::from("Alex"),
+      active: true,
+      sign_in_count: 1,
+  };
+  println!("Member: {}", member.name);
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Use the Rectangle struct"
+gorev = """
+The book's favorite example `Rectangle` is defined above!
+
+Inside `main`, `rect` is a `Rectangle` instance. On the `▸` line, multiply `rect.width` and `rect.height` and assign to `area` so the program prints `Area: 50`!
+"""
+kod = """
+struct Rectangle {
+    width: u32,
+    height: u32,
+}
+
+fn main() {
+    let rect = Rectangle {
+        width: 10,
+        height: 5,
+    };
+>>    let area = 
+    println!("Area: {area}");
+}
+"""
+beklenen_cikti = "Area: 50"
+basari = """
+Awesome! `rect.width * rect.height;` accessed named fields cleanly with `.`. (Misspell a field and `E0609: no field ... on type Rectangle` immediately reminds you!)
+"""
+
+[[adim.hata]]
+kod = "E0609"
+neden = """
+The compiler says `no field ... on type Rectangle` — the field name after `.` doesn't exist on `Rectangle`!
+"""
+cozum = """
+Check the field names in `struct Rectangle` at the top: `rect.width` and `rect.height`, multiplied with `*`.
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Giving Structs Capabilities: impl and Methods (&self)"
+metin = """
+We just computed a rectangle's area from the outside. Wouldn't it be cleaner if "calculating area" were a built-in ability of `Rectangle` itself?
+
+Functions attached directly to a `struct` are called **methods**, written inside an **`impl`** (*implementation*) block:
+
+  impl Rectangle {
+      fn area(&self) -> u32 {
+          self.width * self.height
+      }
+  }
+
+That **`&self`** is an old friend! It **borrows** the instance the method was called on (`rect.area()` borrows `rect`; `&self` is shorthand for `self: &Rectangle`):
+  • Use **`&self`** when only reading,
+  • Use **`&mut self`** when modifying a field!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Write a method on a struct"
+gorev = """
+We are writing an `increment` method on `Counter` that adds 1 to `value`.
+
+Notice `self.value += 1;` **mutates** the struct! Should `fn increment(...)` take `&self` or `&mut self`? Complete the `▸` line (don't forget the opening `{` at the end)!
+"""
+kod = """
+struct Counter {
+    value: u32,
+}
+
+impl Counter {
+>>    fn increment(
+        self.value += 1;
+    }
+}
+
+fn main() {
+    let mut c = Counter { value: 0 };
+    c.increment();
+    c.increment();
+    println!("Counter: {}", c.value);
+}
+"""
+beklenen_cikti = "Counter: 2"
+basari = """
+Spot on! With `fn increment(&mut self) {`, Rust mutably borrows `c` on each call and safely increments it to 2!
+"""
+
+[[adim.hata]]
+kod = "E0594"
+neden = """
+`&self` borrows the struct read-only, so mutating `self.value += 1;` was rejected (`cannot assign to self.value, which is behind a & reference`).
+"""
+cozum = """
+Change `&self` to `&mut self` so mutation is allowed: `fn increment(&mut self) {`
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Associated Functions (Constructors: ::square)"
+gorev = """
+Chapter 5.3 introduces another super common pattern: functions inside `impl` that do **not** take `&self`! They are called on the type itself with `::` (just like `String::from`) and are often used as constructors!
+
+Complete `fn square(size: u32) -> Self` on `Rectangle` (`Self` is an alias for the `Rectangle` type this `impl` belongs to):
+  • On the first `▸` line, return `Self { width: size, height: size }`,
+  • On the second `▸` line inside `main`, call `Rectangle::square(6)` to create `sq`!
+"""
+kod = """
+struct Rectangle {
+    width: u32,
+    height: u32,
+}
+
+impl Rectangle {
+    fn square(size: u32) -> Self {
+>>        
+    }
+}
+
+fn main() {
+>>    let sq = 
+    println!("Square area: {}", sq.width * sq.height);
+}
+"""
+beklenen_cikti = "Square area: 36"
+basari = """
+Awesome! Now `String::from(...)` and `Vec::new()` hold zero mystery — they are simply associated constructor functions defined inside their `impl` blocks!
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Check yourself"
+soru = "Why do we usually write `&self` instead of plain `self` as the first parameter of a method inside `impl`?"
+secenekler = [
+  "To avoid moving/consuming ownership so we can keep using the struct after calling the method",
+  "Because plain `self` is illegal in Rust",
+  "Just because it is shorter to type",
+]
+dogru = 1
+aciklama = """
+Exactly! Plain `self` takes ownership and drops the struct when the method finishes. `&self` only borrows it, so you can call methods as many times as you like.
+"""
+[adim.yanlis]
+2 = "Plain `self` is legal and occasionally used when transforming and consuming a value; in 95% of cases we want `&self` or `&mut self`."
+3 = "`&self` is actually one character longer than `self` — the real reason is ownership!"

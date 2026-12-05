@@ -1,0 +1,223 @@
+# Lesson 23 — Capstone Project: End-to-End Shipping & Order Engine
+# Brings together EVERY concept from Lessons 00..22 in one realistic Rust program
+# and accepts 15+ valid Rust coding styles!
+
+baslik = "🏆 Capstone Project: Order Engine"
+ara_ders = true
+
+[[adim]]
+tur = "anlatim"
+baslik = "Welcome to the Grand Finale: Everything in One Program! 🏆"
+metin = """
+You started from the presence (`1`) and absence (`0`) of electricity — and now you're at the summit!
+
+You hunted compiler error codes in the Bug Hunt and placed key keywords in Fill in the Blanks. Now bring every piece together in the **Shipping & Order Engine**!
+
+**Flexible Coding Styles Supported:**
+In real life, every Rust developer writes solutions slightly differently! You aren't locked into one rigid template:
+  • Use `.iter().filter(...).map(...).sum()`, `.filter_map(...)`, `.fold(...)`, or a single-line `{ let mut t = 0; for o in &list { ... } t };` `for` block,
+  • Use `amount_text.parse()?`, turbofish `parse::<u32>()?`, or `match`,
+  • Return `Ok(active_total)` or `return Ok(active_total);` — as long as your Rust logic is valid and passes the assertions, **every valid approach is accepted!**
+
+*(Tip: Move between the 6 `▸` lines with `↑`/`↓`, scroll the full file with `Alt+↑`/`Alt+↓`, and reset anytime with `Ctrl+R`.)*
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Complete the End-to-End Shipping & Order Engine (6 Lines)"
+gorev = """
+Follow comments `[1]` .. `[6]` to complete the 6 `▸` lines in your own style:
+  `[1]` Define a `u32` constant named `EXTRA_FEE` with value `25` (`const` / `pub const`).
+  `[2]` Handle `Status::InTransit(city)` returning a `String` (e.g. `Status::InTransit(city) => format!("{} -> In transit ({city})", self.code),`).
+  `[3]` Add `'a` lifetime annotations to `find_city` (the returned `Option<&'a str>` ties to `map`).
+  `[4]` Parse `amount_text` into a `u32` named `amount` using `?` (or `match`).
+  `[5]` Compute the sum of **`final_amount()`** for all **active** (`o.is_active()`) orders in `list` into `active_total`.
+  `[6]` Return `active_total` wrapped in `Ok(...)`.
+"""
+kod = """
+use std::collections::HashMap;
+use std::num::ParseIntError;
+
+mod logistics {
+    use super::*;
+    // [1] Define a u32 constant named EXTRA_FEE with value 25:
+>>    
+
+    pub trait Reportable {
+        fn summary(&self) -> String;
+    }
+
+    pub enum Status {
+        Preparing,
+        InTransit(String),
+        Canceled,
+    }
+
+    pub struct Order {
+        pub code: String,
+        pub amount: u32,
+        pub status: Status,
+    }
+
+    impl Order {
+        pub fn is_active(&self) -> bool {
+            // matches! returns true if self.status does not match Status::Canceled
+            !matches!(self.status, Status::Canceled)
+        }
+
+        pub fn final_amount(&self) -> u32 {
+            self.amount + EXTRA_FEE
+        }
+    }
+
+    impl Reportable for Order {
+        fn summary(&self) -> String {
+            match &self.status {
+                Status::Preparing => format!("{} -> Preparing", self.code),
+                // [2] Handle the Status::InTransit variant:
+>>                
+                Status::Canceled => format!("{} -> Canceled", self.code),
+            }
+        }
+    }
+
+    // [3] Add lifetime ('a) annotations to fix the signature:
+>>    pub fn find_city(map: &HashMap<&str, &str>, zip: &str) -> Option<&str> {
+        map.get(zip).copied()
+    }
+
+    pub fn create_order(code: &str, amount_text: &str, status: Status) -> Result<Order, ParseIntError> {
+        // [4] Parse amount_text into u32 (e.g. let amount: u32 = amount_text.parse()?;):
+>>        let amount: u32 = 
+        Ok(Order {
+            code: String::from(code),
+            amount,
+            status,
+        })
+    }
+}
+
+use logistics::{Order, Reportable, Status};
+
+fn pipeline() -> Result<u32, ParseIntError> {
+    let mut cities: HashMap<&str, &str> = HashMap::new();
+    cities.insert("10001", "New York");
+    cities.insert("94107", "San Francisco");
+
+    let dest = match logistics::find_city(&cities, "10001") {
+        Some(city) => String::from(city),
+        None => String::from("Unknown"),
+    };
+
+    let mut list: Vec<Order> = Vec::new();
+    list.push(logistics::create_order("ORD-1", "175", Status::InTransit(dest))?);
+    list.push(logistics::create_order("ORD-2", "500", Status::Canceled)?);
+    list.push(logistics::create_order("ORD-3", "75", Status::Preparing)?);
+
+    for o in &list {
+        println!("{}", o.summary());
+    }
+
+    // [5] Sum final_amount() of active orders (e.g. list.iter().filter(|o| o.is_active()).map(|o| o.final_amount()).sum();):
+>>    let active_total: u32 = 
+
+    // [6] Return active_total wrapped in Ok(...):
+>>    
+}
+
+fn main() {
+    assert!(logistics::create_order("TEST", "invalid", Status::Canceled).is_err());
+    let revenue = pipeline().expect("Order pipeline should succeed");
+    // ORD-1 (175 + 25 = 200) + ORD-3 (75 + 25 = 100) = 300 (ORD-2 is Canceled!)
+    assert_eq!(revenue, 300);
+    println!("Active order revenue verified: ${revenue}");
+}
+"""
+beklenen_cikti = "Active order revenue verified: $300"
+basari = """
+INCREDIBLE ACHIEVEMENT! 🦀🏆🎉
+
+With your own hands, you combined modules (`mod`/`pub`/`use`), constants (`const`), structs, enums, `Option`, `Result`/`?`, references and lifetimes (`'a`), traits, `HashMap`, `Vec`, closures, and iterator pipelines into one working Rust system!
+
+You didn't memorize Rust — you learned it **by doing**, understanding the Why and How every step of the way. Go build awesome things!
+"""
+
+[[adim.hata]]
+desen = "expected expression"
+neden = """
+One of the `let ... = ` assignments on line `[4]` or `[5]` is still unfinished! The compiler expects an expression after `=`.
+"""
+cozum = """
+Complete `[4]` with `let amount: u32 = amount_text.parse()?;` and `[5]` with `let active_total: u32 = list.iter().filter(|o| o.is_active()).map(|o| o.final_amount()).sum();` (or your own loop/iterator style).
+"""
+
+[[adim.hata]]
+kod = "E0106"
+neden = """
+On editable line `[3]`, `find_city` takes both `map` and `zip` references and returns `Option<&str>`.
+The compiler needs `'a` to confirm that the returned city string lives as long as `map`!
+"""
+cozum = """
+Update line `[3]` with lifetime annotations:
+  `pub fn find_city<'a>(map: &'a HashMap<&str, &str>, zip: &str) -> Option<&'a str> {`
+"""
+
+[[adim.hata]]
+kod = "E0425"
+desen = "EXTRA_FEE"
+neden = """
+`EXTRA_FEE` hasn't been defined on editable line `[1]` yet, so `final_amount` cannot find it!
+"""
+cozum = """
+On top line `[1]`, write `pub const EXTRA_FEE: u32 = 25;` (or `const EXTRA_FEE: u32 = 25;`).
+"""
+
+[[adim.hata]]
+kod = "E0004"
+neden = """
+On editable line `[2]`, `match &self.status` hasn't handled `Status::InTransit` yet!
+"""
+cozum = """
+Add the missing arm on line `[2]`:
+  `Status::InTransit(city) => format!("{} -> In transit ({city})", self.code),`
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `String`"
+neden = """
+On line `[2]`, `summary(&self) -> String` expects an owned `String`, not a `&str` or `println!` (`()`)!
+"""
+cozum = """
+Return a `String` using `format!(...)` on line `[2]`:
+  `Status::InTransit(city) => format!("{} -> In transit ({city})", self.code),`
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `u32`, found `Result"
+neden = """
+On line `[4]`, `amount_text.parse()` returns a `Result`, not a plain `u32` — you forgot the trailing `?`!
+"""
+cozum = """
+Add `?` at the end on line `[4]`: `let amount: u32 = amount_text.parse()?;`
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `Result"
+neden = """
+On line `[6]`, `pipeline` promises `Result<u32, ParseIntError>`, yet the final line didn't wrap and return the total in `Ok(...)`!
+"""
+cozum = """
+On bottom line `[6]`, write `Ok(active_total)` (or `return Ok(active_total);`)!
+"""
+
+[[adim.hata]]
+kod = "E0277"
+neden = """
+On line `[5]`, `.sum()` cannot sum `&Order` structs directly — map each order to its `u32` total with `.map(|o| o.final_amount())` first!
+"""
+cozum = """
+On line `[5]`, write: `let active_total: u32 = list.iter().filter(|o| o.is_active()).map(|o| o.final_amount()).sum();`
+"""

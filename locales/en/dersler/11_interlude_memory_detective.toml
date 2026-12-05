@@ -1,0 +1,132 @@
+# Interlude 3 (Lesson 11) — Workshop: Memory Detective
+# Combines:
+#   • Functions (Lesson 6) + Loops & Conditions (Lesson 7)
+#   • Ownership & Move (Lesson 9)
+#   • References (&, &mut) & String Slices (&str) (Lesson 10)
+
+baslik = "Interlude: Memory Detective"
+ara_ders = true
+
+[[adim]]
+tur = "anlatim"
+baslik = "What Happens When Loops and Functions Meet Ownership? 🧩"
+metin = """
+Ownership and references are easy to follow in one-liners; real mastery starts when they interact with **`for` loops, `if` conditions, and multiple functions**!
+
+In real Rust projects, ask one of three questions for every function parameter:
+  1. **"Am I only reading?"** → Don't take ownership! Accept **`&str`** (or a reference like `&i32`).
+  2. **"Am I modifying/growing existing data in place?"** → Accept **`&mut String`**!
+  3. **"Am I taking permanent ownership or consuming it?"** → Only then accept an owned **`String`**!
+
+Now you'll catch and fix two of the most famous ownership-interaction errors beginners meet in real projects!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Ownership Lost Inside a Loop! (for + fn + &mut)"
+gorev = """
+We are building a server logger: we loop over `incoming` entries and append errors to `report` (`String`).
+
+However, `append_line` was written to take **ownership** (`report: String`)! On the first iteration, `report` moves into the function and is dropped — so on the second iteration, the compiler raises the classic `"value moved here, in previous iteration of loop"` (`E0382`)!
+
+1. Press `[Enter]` first to see this famous loop-ownership error!
+2. Then update both `▸` lines to use `&mut` so `report` grows in place across the loop!
+"""
+kod = """
+>>fn append_line(mut report: String, entry: &str) {
+    report.push_str(entry);
+    report.push_str(" | ");
+}
+
+fn main() {
+    let incoming = ["OK", "ERR: Disk full", "ERR: Network down"];
+    let mut report = String::from("Report -> ");
+
+    for entry in incoming {
+        if entry != "OK" {
+>>            append_line(report, entry);
+        }
+    }
+    println!("{report}");
+}
+"""
+beklenen_cikti = "Report -> ERR: Disk full | ERR: Network down | "
+basari = """
+Bravo! Switching to `fn append_line(report: &mut String, entry: &str)` and `append_line(&mut report, entry);` lets each loop iteration borrow and grow the same `report` while `main` keeps ownership!
+"""
+
+[[adim.hata]]
+kod = "E0382"
+neden = """
+Look at the Compiler Message: `value moved here, in previous iteration of loop`!
+
+On the first `"ERR: Disk full"` entry, `report` moved into `append_line` and was dropped when the function returned. On the next loop iteration, `report` no longer existed!
+"""
+cozum = """
+`append_line` should borrow `report` mutably (`&mut String`) instead of taking ownership (update both `▸` lines with `↑` and `↓`):
+  1. Line 1: `fn append_line(report: &mut String, entry: &str) {`
+  2. Line 12: `append_line(&mut report, entry);`
+"""
+
+[[adim.hata]]
+kod = "E0308"
+neden = """
+You updated only one of the two `▸` lines to `&mut`, so the signature and call site types don't match yet!
+"""
+cozum = """
+Make sure the top `▸` line is `fn append_line(report: &mut String, entry: &str) {` and the bottom `▸` line is `append_line(&mut report, entry);`.
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "No Mutating While a Reader Exists! (&str + push_str = E0502)"
+gorev = """
+Now let's watch the Borrow Checker's timing rule in action!
+`let tag = &text[0..4];` takes an **immutable read slice (`&str`)** of the first 4 bytes. Right below it, `text.push_str(...)` mutates `text`, and **after that** `tag` is printed!
+
+1. Press `[Enter]` first to inspect why `E0502` fires!
+2. The fix is super clean: finish using the read borrow `tag` **before** mutating `text`! Swap the order of the two `▸` lines to fix the code!
+"""
+kod = """
+fn main() {
+    let mut text = String::from("RUST Lang");
+    let tag: &str = &text[0..4];
+>>    text.push_str(" Rocks!");
+>>    println!("Tag: {tag}");
+    println!("Final: {text}");
+}
+"""
+beklenen_cikti = "Tag: RUST\nFinal: RUST Lang Rocks!"
+basari = """
+Perfect! Rust tracks the last point where `tag` is actually used (*Non-Lexical Lifetimes*). Once `println!("Tag: {tag}");` runs first, the read borrow ends immediately and `text.push_str(" Rocks!");` runs safely!
+"""
+
+[[adim.hata]]
+kod = "E0502"
+neden = """
+The compiler says `cannot borrow text as mutable because it is also borrowed as immutable`!
+
+Why? Because `tag` points into `"RUST Lang"` on the heap. Calling `text.push_str(...)` might move the growing string to a **larger heap allocation**, leaving `tag` pointing to freed memory! Rust caught that before the program ever ran.
+"""
+cozum = """
+Finish using the reader (`tag`) before mutating `text`! Put the two `▸` lines in this order:
+  1. First `▸` line: `println!("Tag: {tag}");`
+  2. Second `▸` line: `text.push_str(" Rocks!");`
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Integration Question"
+soru = "A function will never modify a string — it only checks its length and characters and returns `bool`. What is the most flexible, zero-copy parameter type?"
+secenekler = [
+  "`text: String` (taking ownership)",
+  "`text: &str` (string slice reference — accepts both `&String` and plain `\"text\"`)",
+  "`text: &mut String` (mutable reference)",
+]
+dogru = 2
+aciklama = """
+Spot on! `&str` avoids copying, doesn't take ownership, doesn't force callers to mark variables `mut`, and accepts both `&String` and string literals!
+"""
+[adim.yanlis]
+1 = "Taking `String` forces callers to either give up ownership or pay for `.clone()`."
+3 = "Asking for `&mut String` when you only read forces callers to declare variables `mut` unnecessarily."

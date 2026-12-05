@@ -1,0 +1,136 @@
+# Interlude 1 (Lesson 5) — Workshop: Memory Boxes, Shadowing, and Types
+# Combines:
+#   • Lesson 0 (Memory & Bits) + Lesson 2 (main, println!, ;)
+#   • Lesson 3 (let, mut, const, shadowing)
+#   • Lesson 4 (Integers, bool, Tuple, Array, 0-based indexing)
+
+baslik = "Interlude: Boxes and Types"
+ara_ders = true
+
+[[adim]]
+tur = "anlatim"
+baslik = "Welcome to Your First Integration Workshop! 🧩"
+metin = """
+We won't keep what you've learned locked in separate silos! In real programs, variables (`let` / `mut`), shadowing, data types (`u32`, `bool`), tuples, arrays, and `println!` **work side by side in the same code**.
+
+In this interlude, you'll combine Lessons 0, 2, 3, and 4 to solve two realistic mini-problems:
+  1. Unpack raw sensor data, convert its type with **shadowing**, and update a **`mut`** counter (two lessons' rules active at once!).
+  2. Pull values out of an **array of tuples** (`[(...); 3]`) using both array indexing (`[i]`) and tuple indexing (`.0`, `.1`) together!
+
+*(Tip: On multi-line exercises, you can press **`[Ctrl+R]`** anytime to reset the code back to its starting state.)*
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Sensor Packet: Shadowing + mut + Data Types"
+gorev = """
+A weather station sends a `packet` tuple `("Izmir", "28")` holding a city name and a temperature as text.
+
+Two mistakes from different lessons are planted in the code below:
+  • `total_readings` is incremented by `1`, yet `mut` is missing (`E0384`)!
+  • `temp` starts as `packet.1` (`"28"` text); on the second `▸` line we want to reuse the name `temp` as the integer `28`, but without `let` (shadowing) you hit a type mismatch!
+
+Press `[Enter]` first to see the compiler's feedback, then fix both `▸` lines with `↑` and `↓`!
+"""
+kod = """
+fn main() {
+    let packet = ("Izmir", "28");
+>>    let total_readings: u32 = 0;
+    let temp = packet.1;
+>>    temp = 28;
+    total_readings = total_readings + 1;
+    let is_hot: bool = temp > 25;
+    println!("{} ({} reading): {} degrees, hot: {}", packet.0, total_readings, temp, is_hot);
+}
+"""
+beklenen_cikti = "Izmir (1 reading): 28 degrees, hot: true"
+basari = """
+Awesome! In one program you combined tuple indexing (`packet.0`, `packet.1`), a `let mut` counter, `let temp = 28;` type-changing shadowing, and a `bool` comparison!
+"""
+
+[[adim.hata]]
+kod = "E0384"
+desen = "total_readings"
+neden = """
+`total_readings` was declared immutable, yet line 6 tries to increment it by `1`!
+"""
+cozum = """
+Press `↑` to move to the first `▸` line and make the counter mutable: `let mut total_readings: u32 = 0;`
+"""
+
+[[adim.hata]]
+kod = "E0384"
+neden = """
+You tried to reassign an immutable variable!
+"""
+cozum = """
+Update both `▸` lines using `↑` and `↓`:
+  1. Top `▸` line: `let mut total_readings: u32 = 0;`
+  2. Bottom `▸` line: `let temp = 28;`
+"""
+
+[[adim.hata]]
+kod = "E0308"
+neden = """
+The compiler checked types first and caught `expected &str, found integer` on `temp`!
+Because `temp` started as `"28"` (text), you cannot store `28` (a number) in the same box. You need a new variable binding with the same name for the new type.
+"""
+cozum = """
+1. On the second `▸` line, add `let` to shadow `temp` into an integer: `let temp = 28;`
+2. On the first `▸` line, also make `total_readings` mutable: `let mut total_readings: u32 = 0;`
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Nested Data: Tuples Inside an Array!"
+gorev = """
+Now let's combine both compound types from Lesson 4! `inventory` is an **array** (`[...]`), and each element is a **tuple** `(name, count)` (`(&str, u32)`)!
+
+Task: Pull the **second item's** (`"Shield"`) name into `item_name` and its count (`2`) into `count`!
+*(Hint: First pick the array slot with `inventory[...]`, then immediately add `.0` or `.1` for the tuple field!)*
+"""
+kod = """
+const MAX_SLOTS: usize = 3;
+
+fn main() {
+    let inventory: [(&str, u32); MAX_SLOTS] = [
+        ("Potion", 5),
+        ("Shield", 2),
+        ("Torch", 8),
+    ];
+>>    let item_name = 
+>>    let count = 
+    println!("Selected: {item_name} (x{count})");
+}
+"""
+beklenen_cikti = "Selected: Shield (x2)"
+cikti_neden = """
+Your code compiled, but printed a different item or count!
+Remember counting starts at `0`:
+  • `inventory[0]` → `("Potion", 5)`
+  • `inventory[1]` → `("Shield", 2)`  →  `.0` is the name (`"Shield"`), `.1` is the count (`2`)!
+"""
+cikti_cozum = """
+1. First `▸` line: `let item_name = inventory[1].0;`
+2. Second `▸` line: `let count = inventory[1].1;`
+"""
+basari = """
+Great! You indexed into a `const`-sized array of tuples with surgical precision using `inventory[1].0` and `inventory[1].1`!
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Integration Question"
+soru = "After `let mut x = \"10\";`, why can't we write `x = 10;` and instead write `let x = 10;`?"
+secenekler = [
+  "Because `mut` only works on numbers, not strings",
+  "Because a variable name holding text can never be reused in a program",
+  "Because `mut` allows changing a variable's value, not its type (`&str` -> `i32`); shadowing with `let` creates a new binding with the new type",
+]
+dogru = 3
+aciklama = """
+Spot on! That's the core interaction between Variables (Lesson 3) and Data Types (Lesson 4): `mut` updates a value while keeping its type fixed; changing the type requires shadowing with `let`!
+"""
+[adim.yanlis]
+1 = "`mut` works on any type (`x = \"20\";` would compile fine); the blocker is changing the type from text to integer."
+2 = "Shadowing (`let x = ...`) lets you safely reuse the exact same variable name with a new type."

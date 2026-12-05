@@ -1,0 +1,155 @@
+# Lesson 15 — Common Collections: Vec, String, and HashMap
+# Source: The Rust Programming Language — Chapter 8 "Common Collections"
+
+baslik = "Collections (Vec and HashMap)"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Growable Lists: Vectors (Vec<T>)"
+metin = """
+Arrays from Lesson 4 (`[1, 2, 3]`) have a fixed size — you can't add new items later. What if a shopping cart or message list needs to grow at runtime?
+
+Answer: **Vector (`Vec<T>`)**! Vectors store items side by side on the **Heap** and grow automatically:
+
+  let mut nums: Vec<i32> = Vec::new();   // Creates an empty vector
+  nums.push(10);                         // Appends an element
+
+Or use the handy **`vec!`** macro when you know starting items:
+  `let mut grades = vec![70, 85, 90];`
+  `grades.push(100);`
+
+**Safe Element Access (`.get()`):**
+  • `grades[0]` gives the element directly, yet out-of-bounds `grades[99]` panics!
+  • `grades.get(99)` returns an **`Option`**: `Some(&val)` if present, or `None` without crashing!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Push an element onto a vector"
+gorev = """
+`cart` starts as `vec!["Apple", "Bread"]` (notice `mut`!).
+
+On the empty `▸` line, use `.push(...)` to add `"Milk"` so the cart has `3` items and prints the new last item!
+"""
+kod = """
+fn main() {
+    let mut cart = vec!["Apple", "Bread"];
+>>    
+    println!("Item count: {}, Last added: {}", cart.len(), cart[2]);
+}
+"""
+beklenen_cikti = "Item count: 3, Last added: Milk"
+basari = """
+Awesome! `cart.push("Milk");` appended a new item on the heap. When `cart` leaves scope (`}`), all its items are freed automatically!
+"""
+
+[[adim.hata]]
+kod = "E0599"
+neden = """
+The compiler says `no method named ... found for struct Vec` — the method name after `cart.` doesn't exist on `Vec`!
+"""
+cozum = """
+To append a single element to a vector, call `push`: `cart.push("Milk");`
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "Vec"
+neden = """
+In Rust, `.append(...)` moves all elements from another `Vec`, not a single item!
+"""
+cozum = """
+Use `.push` instead of `.append` to add one item: `cart.push("Milk");`
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Key-Value Dictionary: HashMap<K, V>"
+metin = """
+Vectors look up items by numeric index (`0`, `1`, `2`). What if you want to look up scores or phone numbers **by name (key)**?
+
+Use **`HashMap<K, V>`**, imported from the standard library with `use std::collections::HashMap;`:
+
+  use std::collections::HashMap;
+
+  let mut scores = HashMap::new();
+  scores.insert("Blue Team", 10);
+  scores.insert("Red Team", 25);
+
+Looking up a key with `.get("Blue Team")` also returns a safe `Option` (`Some` if present, `None` if absent)!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Insert a key-value entry into a HashMap"
+gorev = """
+`stock` is a `HashMap` that already contains `"Pen" -> 12`.
+
+On the empty `▸` line, use `.insert(...)` to store key `"Notebook"` with value `30`!
+"""
+kod = """
+use std::collections::HashMap;
+
+fn main() {
+    let mut stock = HashMap::new();
+    stock.insert("Pen", 12);
+>>    
+
+    if let Some(count) = stock.get("Notebook") {
+        println!("Notebook stock: {count}");
+    }
+}
+"""
+beklenen_cikti = "Notebook stock: 30"
+basari = """
+Great! `stock.insert("Notebook", 30);` stored the pair, and `if let Some(count)` read it back safely!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Update vector elements in place with *"
+gorev = """
+A key pattern from Chapter 8.1: to modify numbers inside a vector while looping, iterate over `&mut scores`.
+Because each `score` is a `&mut i32` reference, put **`*`** (*dereference*) in front to update the underlying number: `*score += 10;`!
+
+Add `5` points to every grade in `grades` by writing `*score += 5;` on the `▸` line!
+"""
+kod = """
+fn main() {
+    let mut grades = vec![70, 80, 95];
+    for score in &mut grades {
+>>        
+    }
+    println!("Updated grades: {} - {} - {}", grades[0], grades[1], grades[2]);
+}
+"""
+beklenen_cikti = "Updated grades: 75 - 85 - 100"
+basari = """
+Awesome! `&mut grades` borrowed the vector mutably, and `*score += 5;` updated each element right in place!
+"""
+
+[[adim.hata]]
+kod = "E0368"
+neden = """
+`score` is a `&mut i32` reference — you cannot apply `+=` directly to a reference! Dereference it with `*` first to reach the integer.
+"""
+cozum = """
+Put an asterisk in front: `*score += 5;`
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Check yourself"
+soru = "On a 3-element vector `v`, what is the difference between `v[10]` and `v.get(10)`?"
+secenekler = [
+  "Both return `0`",
+  "`v[10]` panics and stops the program; `v.get(10)` returns `None` (`Option`) without crashing",
+  "`v.get(10)` automatically grows the vector to 10 elements",
+]
+dogru = 2
+aciklama = """
+Spot on! Whenever an index might be out of bounds (such as user input), `v.get(...)` prevents crashes and lets you handle `None` gracefully.
+"""
+[adim.yanlis]
+1 = "Rust never fabricates a fake `0` for out-of-bounds memory; it either panics safely or returns `None`."
+3 = "`.get()` is purely read-only and never resizes the vector."

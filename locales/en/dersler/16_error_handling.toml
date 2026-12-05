@@ -1,0 +1,171 @@
+# Lesson 16 — Error Handling: panic!, Result, and the ? Operator
+# Source: The Rust Programming Language — Chapter 9 "Error Handling"
+
+baslik = "Error Handling (Result and ?)"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Two Kinds of Errors: Unrecoverable (panic!) vs. Recoverable (Result)"
+metin = """
+Things don't always go smoothly in the real world: a file might be missing, the network might drop, or a user might type letters instead of numbers.
+
+Rust divides errors cleanly into **two groups**:
+
+  1. **Unrecoverable Errors (`panic!`):** Bugs where continuing is unsafe or impossible (like indexing element 99 of a 3-element array). Calling `panic!("Critical failure!");` cleans up memory safely and halts the program.
+
+  2. **Recoverable Errors (`Result<T, E>`):** Most failures shouldn't crash the app! If a file is missing, we can ask the user what to do. Instead of hidden exceptions, Rust uses the **`Result`** enum:
+
+     enum Result<T, E> {
+         Ok(T),    // SUCCESS: Holds the resulting value T!
+         Err(E),   // FAILURE: Holds the error reason E!
+     }
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Handle a Result with match"
+gorev = """
+`"42".parse::<i32>()` (`::<i32>` specifies the target number type) can fail (what if the text is `"apple"`?), so it returns `Result<i32, _>` instead of a bare number.
+
+The `Ok(num)` arm is ready; on the empty `▸` line, add `Err(err) => println!("Could not parse number: {err}"),` to complete the `match`!
+"""
+kod = """
+fn main() {
+    let input = "abc";
+    let result = input.parse::<i32>();
+
+    match result {
+        Ok(num) => println!("Parsed number: {num}"),
+>>        
+    }
+}
+"""
+beklenen_cikti = "Could not parse number:"
+alternatif_ciktilar = ["Error:", "Invalid", "Failed", "invalid digit"]
+basari = """
+Perfect! Even though `"abc"` couldn't become an integer, the program didn't crash — the `Err` arm handled it gracefully!
+"""
+
+[[adim.hata]]
+kod = "E0004"
+neden = """
+`Result` is an `enum` with two variants: `Ok` and `Err`. Because only `Ok` was written, the compiler refused to let `Err` go unhandled!
+"""
+cozum = """
+Add the `Err` arm on the `▸` line:
+  `Err(err) => println!("Could not parse number: {err}"),`
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Propagating Errors Cleanly: The ? Operator"
+metin = """
+Imagine calling 5 `Result`-returning operations in a row inside a function. Writing a full `match` for every single one would get verbose!
+
+Enter one of Rust's most beloved features — the **`?` (question mark) operator**:
+
+  fn parse_double(text: &str) -> Result<i32, std::num::ParseIntError> {
+      let num: i32 = text.parse()?;   // <-- Look at that trailing `?`!
+      Ok(num * 2)
+  }
+
+That single **`?`** does the work of an entire `match`:
+  • If the result is **`Ok(val)`**: it unwraps `val` into `num` and continues!
+  • If the result is **`Err(e)`**: it **immediately returns** `Err(e)` out of the function to the caller!
+
+*(Rule: `?` can only be used inside functions returning `Result` or `Option`; using it inside plain `fn main()` triggers `E0277`!)*
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Try the ? operator in action"
+gorev = """
+`compute` parses two strings into integers and adds them, returning `Result<i32, std::num::ParseIntError>`.
+
+`a` is already parsed with `?` (`let n1: i32 = a.parse()?;`). On the empty `▸` line, parse `b` into `n2: i32` using `?` the same way!
+"""
+kod = """
+use std::num::ParseIntError;
+
+fn compute(a: &str, b: &str) -> Result<i32, ParseIntError> {
+    let n1: i32 = a.parse()?;
+>>    
+    Ok(n1 + n2)
+}
+
+fn main() {
+    if let Ok(total) = compute("15", "27") {
+        println!("Total: {total}");
+    }
+}
+"""
+beklenen_cikti = "Total: 42"
+basari = """
+Awesome! `let n2: i32 = b.parse()?;` is both concise and 100% error-safe. Almost every real-world Rust codebase flows errors with `?`!
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "Result"
+neden = """
+`b.parse()` returns `Result<i32, ParseIntError>`, not a bare `i32` — you forgot the trailing `?` to unwrap the `Result`!
+"""
+cozum = """
+Add `?` at the end of `parse()`: `let n2: i32 = b.parse()?;`
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Write your own Result-returning validator!"
+gorev = """
+So far we consumed `Result` values from the standard library; now let's produce `Ok` and `Err` ourselves!
+
+In `check_age(age: i32) -> Result<i32, &'static str>` (`&'static str` means a fixed error string living for the whole program):
+  • `age < 18` already returns `Err("Minimum age is 18")`,
+  • On the `▸` line inside `else`, wrap valid `age` in `Ok(...)` and return it!
+"""
+kod = """
+fn check_age(age: i32) -> Result<i32, &'static str> {
+    if age < 18 {
+        Err("Minimum age is 18")
+    } else {
+>>        
+    }
+}
+
+fn main() {
+    assert_eq!(check_age(15), Err("Minimum age is 18"));
+    assert_eq!(check_age(22), Ok(22));
+    println!("Validator works flawlessly!");
+}
+"""
+beklenen_cikti = "Validator works flawlessly!"
+basari = """
+Great! Now you can both consume `Result` and produce your own `Ok` and `Err` outcomes!
+"""
+
+[[adim.hata]]
+kod = "E0308"
+neden = """
+The function promised `Result<i32, ...>`, yet the `else` branch returned a bare number or `()`. Wrap the valid age in `Ok(...)`!
+"""
+cozum = """
+On the `▸` line inside `else`, write `Ok(age)` with no semicolon.
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Check yourself"
+soru = "What does the `?` operator do when the called expression returns `Err(e)`?"
+secenekler = [
+  "Ignores the error and continues with `0`",
+  "Immediately returns `Err(e)` from the enclosing function to its caller",
+  "Always crashes the program with `panic!`",
+]
+dogru = 2
+aciklama = """
+Spot on! `?` unwraps `Ok` values and propagates `Err` values upward to the caller without swallowing them.
+"""
+[adim.yanlis]
+1 = "Rust never silently hides errors or invents a fake `0`; it propagates the error upward."
+3 = "`.unwrap()` and `.expect()` panic on `Err`; `?` does NOT panic — it returns `Err`!"

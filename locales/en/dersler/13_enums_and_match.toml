@@ -1,0 +1,177 @@
+# Lesson 13 — Enums, Option, and match
+# Source: The Rust Programming Language — Chapter 6 "Enums and Pattern Matching"
+
+baslik = "Enums, Option, and match"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Listing Possibilities: enum"
+metin = """
+A `struct` combines fields that exist *together* (a player has *both* a name *and* a score). What if something can only be **ONE of several possibilities** at a time (like a traffic light being Red, Yellow, OR Green)?
+
+For that we use an **`enum`** (*enumeration*):
+
+  enum TrafficLight {
+      Red,
+      Yellow,
+      Green,
+  }
+
+Access variants with `::`: `let light = TrafficLight::Green;`. Even better, Rust enum variants can carry data inside them: `Message::Text(String)` or `Message::Move(i32, i32)`!
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Presence and Absence in Code: Option<T>"
+metin = """
+Here is the crowning achievement of the **Presence and Absence** idea from Lesson 0!
+
+Many languages represent "no value" with `null`. The problem: if a programmer forgets a variable might be `null` and uses it normally, the program crashes at runtime! (Its inventor Tony Hoare called `null` his *"billion-dollar mistake."*)
+
+Rust has **NO `null`!** Instead, the standard library provides the **`Option<T>`** enum:
+
+  enum Option<T> {
+      Some(T),   // PRESENCE: Contains a value of type T! (e.g. Some(42))
+      None,      // ABSENCE: Contains no value!
+  }
+
+Why is this genius? Because `Option<i32>` and plain `i32` are different types! The compiler refuses to let you use the number inside an `Option` until you explicitly handle the `None` case. Forgetting is impossible!
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Handling Every Possibility: match"
+metin = """
+To safely unpack an `enum` or `Option`, use **`match`**. Think of a coin-sorting machine: a value drops in and runs the first matching arm:
+
+  match box_val {
+      Some(value) => println!("Found {value}!"),
+      None => println!("The box is empty!"),
+  }
+
+`match`'s superpower is **exhaustiveness**:
+If you forget to handle even a single variant (like writing `Some` without `None`), the compiler raises `E0004: non-exhaustive patterns` and asks: *"What should I do if the box is empty?"*
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Handle the missing case (E0004)!"
+gorev = """
+Below, `quotient` is an `Option<i32>` (`Some(10)`). The `match` handles `Some(num)`, but forgot `None`!
+
+1. Press `[Enter]` first to see `E0004` catch the missing case!
+2. Then add `None => println!("No value"),` on the empty `▸` line to run the program!
+"""
+kod = """
+fn main() {
+    let quotient: Option<i32> = Some(10);
+
+    match quotient {
+        Some(num) => println!("Value present: {num}"),
+>>        
+    }
+}
+"""
+beklenen_cikti = "Value present: 10"
+basari = """
+Perfect! Once both presence (`Some`) and absence (`None`) were handled, the compiler verified safety and ran your code!
+"""
+
+[[adim.hata]]
+kod = "E0004"
+neden = """
+The compiler says `non-exhaustive patterns: None not covered`!
+`quotient` is an `Option<i32>`, so it can be `Some` or `None` — you handled `Some` but left `None` uncovered!
+"""
+cozum = """
+Add the `None` arm on the `▸` line:
+  `None => println!("No value"),`
+*(Tip: the arrow is `=` followed by `>`: `=>`)*
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Match your own enum"
+gorev = """
+A game `Command` enum is defined below. `Stop` and `Jump` are handled; on the `▸` line, match `Command::Run(speed)` and print `"Speed: {speed}"`!
+"""
+kod = """
+enum Command {
+    Stop,
+    Jump,
+    Run(u32),
+}
+
+fn main() {
+    let action = Command::Run(25);
+    match action {
+        Command::Stop => println!("Stopped"),
+        Command::Jump => println!("Jumped"),
+>>        
+    }
+}
+"""
+beklenen_cikti = "Speed: 25"
+alternatif_ciktilar = ["Running: 25", "Run: 25", "25"]
+basari = """
+Awesome! You extracted the data (`25`) carried inside an enum variant with `Command::Run(speed) => ...`. (Tip: when you only care about one variant, Rust also offers the handy `if let Some(x) = val { ... }` shortcut!)
+"""
+
+[[adim.hata]]
+kod = "E0004"
+neden = """
+`Command` has 3 variants (`Stop`, `Jump`, `Run`), and `Run` isn't covered in the `match` yet!
+"""
+cozum = """
+Add the 3rd arm binding its inner number on the `▸` line:
+  `Command::Run(speed) => println!("Speed: {speed}"),`
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Safe Division: Returning Option<i32> and if let"
+gorev = """
+Dividing by `0` crashes a program! In Rust, we write `safe_divide(a: i32, b: i32) -> Option<i32>`:
+  • If `b == 0`, return `None` (absence),
+  • Otherwise, return `Some(a / b)` (presence)!
+
+1. On the first `▸` line, wrap the quotient in `Some(a / b)`,
+2. On the second `▸` line inside `main`, complete `if let Some(result) = safe_divide(20, 4) {` to handle only the `Some` case! *(Note: `assert_eq!(x, y);` is a built-in macro that verifies two values are equal.)*
+"""
+kod = """
+fn safe_divide(a: i32, b: i32) -> Option<i32> {
+    if b == 0 {
+        None
+    } else {
+>>        
+    }
+}
+
+fn main() {
+    assert_eq!(safe_divide(10, 0), None);
+>>    if let 
+        println!("Division result: {result}");
+    }
+}
+"""
+beklenen_cikti = "Division result: 5"
+basari = """
+Nice! You made division-by-zero crashes impossible with `Option<i32>` and used `if let Some(...)` cleanly!
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Check yourself"
+soru = "Why does Rust use `Option<T>` (`Some` / `None`) instead of `null`?"
+secenekler = [
+  "Because it uses less memory",
+  "Because it only works with numbers",
+  "To encode the possibility of absence (`None`) into the type system so the compiler forces you to handle it everywhere",
+]
+dogru = 3
+aciklama = """
+Spot on! With `Option<T>`, presence and absence never surprise you at runtime — the compiler checks both cases at compile time.
+"""
+[adim.yanlis]
+1 = "The goal isn't saving memory — it's eliminating null-reference crashes completely."
+2 = "`<T>` is generic: `Option<T>` can wrap numbers, strings, structs, or any type!"

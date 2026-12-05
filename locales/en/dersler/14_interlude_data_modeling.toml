@@ -1,0 +1,160 @@
+# Interlude 4 (Lesson 14) — Workshop: Smart Data Modeling
+# Combines:
+#   • Ownership & Borrowing (&self, &mut self, &Option) (Lessons 9–10)
+#   • Structs & impl Methods (Lesson 12)
+#   • Enums, Option<T>, match & if Conditions (Lessons 7 & 13)
+
+baslik = "Interlude: Data Modeling"
+ara_ders = true
+
+[[adim]]
+tur = "anlatim"
+baslik = "When struct + enum + Option + Borrowing Unite! 🧩"
+metin = """
+Look at the heart of almost any real Rust application and you'll see this quartet dancing together:
+  1. A **`struct`** holding data (`Book`, `Order`, `Player`),
+  2. An **`Option<String>`** field or a status **`enum`** inside it,
+  3. **`impl`** methods (`&self` to read, `&mut self` to update),
+  4. **`match`** safely handling every possibility!
+
+**Key Interaction Trick (`&self` + `Option<String>`):**
+When a method takes `&self`, it only borrows the struct read-only. Writing `match self.borrower` and `Some(name)` tries to move the `String` out of `&self` — triggering `E0507`!
+The fix is tiny: write **`match &self.borrower`** so you borrow the inner `&String` instead of moving it out!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Library System: struct + Option<String> + &self + match"
+gorev = """
+`Book` has a field `borrower: Option<String>` (`None` when on the shelf, `Some(name)` when checked out).
+
+In `status_report(&self)`:
+  1. First write the `None` arm on the 2nd `▸` line to print `"{} -> On the shelf"` and press `[Enter]` to see the `E0507` borrowing error!
+  2. Then add `&` on the 1st `▸` line (`&self.borrower`) to borrow without moving!
+"""
+kod = """
+struct Book {
+    title: String,
+    borrower: Option<String>,
+}
+
+impl Book {
+    fn status_report(&self) {
+>>        match self.borrower {
+            Some(person) => println!("{} -> Borrowed by: {person}", self.title),
+>>            
+        }
+    }
+}
+
+fn main() {
+    let b1 = Book { title: String::from("The Alchemist"), borrower: None };
+    let b2 = Book { title: String::from("The Rust Book"), borrower: Some(String::from("Maya")) };
+    b1.status_report();
+    b2.status_report();
+}
+"""
+beklenen_cikti = "The Alchemist -> On the shelf"
+alternatif_ciktilar = ["The Alchemist: On shelf", "On the shelf", "Available"]
+basari = """
+Awesome! You fixed `E0507` with `match &self.borrower` and completed the `None` arm — `Option` + `struct` + `&self` working in harmony!
+"""
+
+[[adim.hata]]
+kod = "E0004"
+neden = """
+`Option<String>` has two variants: `Some` and `None`. The `None` arm on the 2nd `▸` line is missing!
+"""
+cozum = """
+On the 2nd `▸` line, add: `None => println!("{} -> On the shelf", self.title),`
+Then press `[Enter]` to observe the `E0507` ownership interaction!
+"""
+
+[[adim.hata]]
+kod = "E0507"
+neden = """
+Here is one of the most common real-world Rust errors: `cannot move out of self.borrower which is behind a shared reference`!
+
+`status_report(&self)` only **borrowed** the book (`&self`). You cannot move the owned `String` out of `self.borrower` through a read-only borrow!
+"""
+cozum = """
+Put `&` in front of `self.borrower` on the 1st `▸` line:
+  `match &self.borrower {`
+(Check `help: consider borrowing the Option's content` in the Compiler Message box!)
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Digital Wallet: struct + enum + &mut self + match + if"
+gorev = """
+Now let's combine four lessons in a single method!
+`Action` represents depositing (`Deposit(u32)`) or withdrawing (`Withdraw(u32)`). In `Wallet::apply(&mut self, action: Action)`, `Action::Deposit` is ready.
+
+On the empty `▸` line, add `Action::Withdraw(amount)`: only subtract `amount` (`self.balance -= amount;`) if `self.balance >= amount`!
+"""
+kod = """
+enum Action {
+    Deposit(u32),
+    Withdraw(u32),
+}
+
+struct Wallet {
+    balance: u32,
+}
+
+impl Wallet {
+    fn apply(&mut self, action: Action) {
+        match action {
+            Action::Deposit(amount) => self.balance += amount,
+>>            
+        }
+    }
+}
+
+fn main() {
+    let mut w = Wallet { balance: 100 };
+    w.apply(Action::Deposit(50));
+    w.apply(Action::Withdraw(40));
+    w.apply(Action::Withdraw(500)); // Insufficient balance — must not deduct!
+    println!("Current balance: {}", w.balance);
+}
+"""
+beklenen_cikti = "Current balance: 110"
+cikti_neden = """
+The program ran, but the balance wasn't `110`!
+`100 + 50 = 150`, withdrawing `40` leaves `110`, and attempting to withdraw `500` must be ignored because `self.balance >= amount` is false!
+"""
+cikti_cozum = """
+Write the arm with an `if` guard on the `▸` line:
+  `Action::Withdraw(amount) => if self.balance >= amount { self.balance -= amount; },`
+"""
+basari = """
+Hats off! You unpacked enum data (`Withdraw(amount)`), guarded the balance with `if`, and mutated the struct through `&mut self`!
+"""
+
+[[adim.hata]]
+kod = "E0004"
+neden = """
+`match action` handles `Action::Deposit`, yet `Action::Withdraw` is still missing!
+"""
+cozum = """
+Add the `Action::Withdraw(amount)` arm on the `▸` line:
+  `Action::Withdraw(amount) => if self.balance >= amount { self.balance -= amount; },`
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Integration Question"
+soru = "Inside a method taking `&self`, why do we write `match &self.field` instead of `match self.field` for an `Option<String>` field?"
+secenekler = [
+  "Because `&self` only borrows the struct; using `&` avoids moving the inner `String` out (`E0507`) and borrows it read-only instead",
+  "Because `Option` only works with references",
+  "To make compilation faster",
+]
+dogru = 1
+aciklama = """
+Exactly! That's the essential pattern where Ownership (Lesson 9), Borrowing (Lesson 10), Structs (Lesson 12), and Option/match (Lesson 13) all intersect!
+"""
+[adim.yanlis]
+2 = "`Option` works with owned values too (if `self` were owned, it could move); the key here is `&self`."
+3 = "It has nothing to do with compile speed — it is purely about ownership rules."

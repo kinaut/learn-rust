@@ -1,0 +1,551 @@
+# Glossary — Source for the top-right search bar (English)
+# When the user searches a concept, its `ozet` is inserted as a "Quick Review" step
+# right between the current step and the next step.
+
+[[terim]]
+ad = "Bit"
+diger = ["1 and 0", "presence", "absence", "binary"]
+ders = "The Computer: Presence and Absence"
+ozet = """
+Tiny switches inside a computer either let electricity flow or block it. Electricity PRESENT is `1`, ABSENT is `0`. That single piece of information is a `bit`. Everything in a computer is built from rows of bits; 8 bits together form a `byte`.
+"""
+
+[[terim]]
+ad = "Memory (RAM)"
+diger = ["ram", "memory", "workbench"]
+ders = "The Computer: Presence and Absence"
+ozet = """
+RAM is the computer's workbench. The CPU places everything it is actively working on here. It is blazingly fast but temporary: when power goes off, everything on the workbench disappears. Rust's superpower is managing when data is placed on and cleared from RAM.
+"""
+
+[[terim]]
+ad = "Processor (CPU)"
+diger = ["cpu", "processor", "brain"]
+ders = "The Computer: Presence and Absence"
+ozet = """
+The CPU is the computer's brain: it calculates, compares, and makes decisions. But it doesn't know what to do on its own — it strictly follows the step-by-step instructions your program gives it.
+"""
+
+[[terim]]
+ad = "Program"
+diger = ["programming", "software", "code"]
+ders = "The Computer: Presence and Absence"
+ozet = """
+A program is a step-by-step list of instructions given to hardware (CPU, RAM, screen...). Programming is the art of breaking a problem into small, crystal-clear steps a machine can execute; code is the language we write those steps in.
+"""
+
+[[terim]]
+ad = "Compiler (rustc)"
+diger = ["rustc", "compiler", "compile"]
+ders = "The Computer: Presence and Absence"
+ozet = """
+A compiler translates human-readable Rust code into the 1s and 0s the CPU understands. Rust's compiler is called `rustc`. It is also a strict safety inspector: if it spots a rule violation, it refuses to build and explains why.
+"""
+
+[[terim]]
+ad = "Terminal"
+diger = ["console", "shell", "powershell", "command line", "cli"]
+ders = "Terminal, Commands, and Flags"
+ozet = """
+The terminal is the window where you command your computer by TYPING instead of clicking. Most developer tools — including the Rust compiler — run from the terminal.
+"""
+
+[[terim]]
+ad = "Prompt"
+diger = ["prompt", "$", "PS>"]
+ders = "Terminal, Commands, and Flags"
+ozet = """
+The prompt is the symbol at the start of a terminal line like `$` or `PS C:\\...>`. It means "I'm ready, type a command." In guides, you do NOT type the leading `$` — only the command after it.
+"""
+
+[[terim]]
+ad = "Command and Argument"
+diger = ["command", "argument", "parameter"]
+ders = "Terminal, Commands, and Flags"
+ozet = """
+In `rustc main.rs`, `rustc` is the COMMAND (the program to run) and `main.rs` is the ARGUMENT (telling the command what to operate on).
+"""
+
+[[terim]]
+ad = "Flag (Option)"
+diger = ["flag", "--version", "--help", "--explain", "option"]
+ders = "Terminal, Commands, and Flags"
+ozet = """
+A flag modifies how a command BEHAVES. Flags usually start with two dashes (`--version`, `--help`) or a single dash shorthand (`-V`, `-h`):
+  • `--version` → "Tell me your version"
+  • `--help` → "Show me how to use you"
+  • `--explain E0384` → "Explain this error code" (specific to `rustc`)
+"""
+
+[[terim]]
+ad = "Cargo"
+diger = ["cargo", "package manager", "build system"]
+ders = "Terminal, Commands, and Flags"
+ozet = """
+Cargo is Rust's build system and package manager. It creates projects (`cargo new`), checks/compiles code (`cargo check`, `cargo build`), runs programs (`cargo run`), runs tests (`cargo test`), and manages dependencies.
+"""
+
+[[terim]]
+ad = "fn (function)"
+diger = ["fn", "function"]
+ders = "Anatomy of a Rust Program"
+ozet = """
+`fn` is short for function — a named bundle of instructions:
+
+  fn greet() {
+      // instructions go here
+  }
+"""
+
+[[terim]]
+ad = "main"
+diger = ["fn main", "main()", "entry point", "start"]
+ders = "Anatomy of a Rust Program"
+ozet = """
+`main` is special: it is ALWAYS the first function that runs in an executable Rust program. If a program has no `fn main()`, the compiler reports `E0601: main function not found`.
+"""
+
+[[terim]]
+ad = "Parentheses ()"
+diger = ["()", "parentheses", "parameters"]
+ders = "Anatomy of a Rust Program"
+ozet = """
+The `()` after a function name hold its input parameters. `main()` takes no parameters, so it is empty. Every opening parenthesis must be closed.
+"""
+
+[[terim]]
+ad = "Curly Braces { }"
+diger = ["{}", "{ }", "braces", "body", "scope", "block"]
+ders = "Anatomy of a Rust Program"
+ozet = """
+`{` and `}` surround the body of a function or block — like the walls of a room. Variables created inside a room are automatically cleaned up when the room closes at `}`.
+"""
+
+[[terim]]
+ad = "println!"
+diger = ["println", "print", "output"]
+ders = "Anatomy of a Rust Program"
+ozet = """
+`println!` prints a line of text to the screen:
+
+  println!("Hello");
+
+To print a variable, place its name inside curly braces: `println!("Value: {x}");`. The trailing `!` marks it as a macro; omitting it causes `E0423`.
+"""
+
+[[terim]]
+ad = "Macro (!)"
+diger = ["macro", "!", "exclamation"]
+ders = "Anatomy of a Rust Program"
+ozet = """
+A macro is a special construct that generates additional Rust code at compile time. Macro names always end with `!` (like `println!` or `vec!`).
+"""
+
+[[terim]]
+ad = "String literal"
+diger = ["string", "text", "quotes", "\"\""]
+ders = "Anatomy of a Rust Program"
+ozet = """
+Text inside double quotes is a string literal: `"Hello, world!"`. The quotes tell the compiler "treat this as literal text, not code." Every opening quote must have a closing quote.
+"""
+
+[[terim]]
+ad = "Semicolon ;"
+diger = [";", "semicolon"]
+ders = "Anatomy of a Rust Program"
+ozet = """
+A semicolon (`;`) marks the end of a statement — like a period at the end of a sentence. Most lines in Rust end with `;`, except the final return expression of a function/block.
+"""
+
+[[terim]]
+ad = "let (variable)"
+diger = ["let", "variable", "binding", "assignment"]
+ders = "Variables and Mutability"
+ozet = """
+`let` creates a value in memory and binds a name to it:
+
+  let x = 5;
+
+By default, variables in Rust are immutable (cannot be reassigned).
+"""
+
+[[terim]]
+ad = "mut (mutable)"
+diger = ["mut", "mutable", "immutable"]
+ders = "Variables and Mutability"
+ozet = """
+Variables in Rust are immutable by default. Add `mut` after `let` to allow changing the value later:
+
+  let mut x = 5;
+  x = 6; // allowed now
+
+Reassigning without `mut` triggers `E0384`.
+"""
+
+[[terim]]
+ad = "Shadowing"
+diger = ["shadowing", "let x = x"]
+ders = "Variables and Mutability"
+ozet = """
+Declaring a new variable with the same name using `let` creates a brand-new variable that shadows the previous one (and can even change its type!):
+
+  let spaces = "   ";
+  let spaces = spaces.len();
+"""
+
+[[terim]]
+ad = "E0384"
+diger = ["cannot assign twice", "immutable variable"]
+ders = "Variables and Mutability"
+ozet = """
+`error[E0384]: cannot assign twice to immutable variable`
+Triggered when reassigning a variable declared without `mut`. Fix it by adding `mut` (`let mut x`) or shadowing with a new `let`.
+"""
+
+[[terim]]
+ad = "E0425"
+diger = ["cannot find value"]
+ders = "Variables and Mutability"
+ozet = """
+`error[E0425]: cannot find value ... in this scope`
+Triggered when using a name that hasn't been declared or is misspelled. Check `let` declarations and exact spelling.
+"""
+
+[[terim]]
+ad = "E0601"
+diger = ["main function not found"]
+ders = "Anatomy of a Rust Program"
+ozet = """
+`error[E0601]: main function not found`
+Triggered when an executable Rust file has no `fn main()` entry point.
+"""
+
+[[terim]]
+ad = "Stack"
+diger = ["stack", "lifo"]
+ders = "Ownership"
+ozet = """
+The Stack works like a pile of plates (last in, first out) and is blazingly fast. Every value stored on the stack must have a known, fixed size at compile time (`i32`, `bool`, `char`, etc.).
+"""
+
+[[terim]]
+ad = "Heap"
+diger = ["heap", "allocation", "pointer"]
+ders = "Ownership"
+ozet = """
+The Heap stores data whose size is unknown at compile time or can grow/shrink at runtime (like `String` or `Vec`). The allocator reserves space and returns a pointer (address) stored on the stack.
+"""
+
+[[terim]]
+ad = "Ownership"
+diger = ["ownership", "owner", "drop"]
+ders = "Ownership"
+ozet = """
+Rust's 3 memory-safety rules (with no garbage collector):
+  1. Every value has an owner.
+  2. There can only be one owner at a time.
+  3. When the owner goes out of scope (`}`), the value is automatically dropped and freed.
+"""
+
+[[terim]]
+ad = "Move"
+diger = ["move", "ownership transfer"]
+ders = "Ownership"
+ozet = """
+Assigning a heap value like `String` to another variable (`let s2 = s1;`) or passing it to a function MOVES ownership and invalidates `s1`, preventing double-free bugs.
+"""
+
+[[terim]]
+ad = "clone()"
+diger = ["clone", "deep copy", "copy"]
+ders = "Ownership"
+ozet = """
+Calling `s1.clone()` creates an independent deep copy of heap data so both variables remain valid owners.
+"""
+
+[[terim]]
+ad = "Reference (&) and Borrowing"
+diger = ["&", "reference", "borrowing", "borrow"]
+ders = "References and Borrowing"
+ozet = """
+Putting `&` in front of a value (`&book`) borrows its address without transferring ownership. When the borrow ends, the data is NOT dropped because the original owner still owns it.
+"""
+
+[[terim]]
+ad = "Mutable Reference (&mut)"
+diger = ["&mut", "mutable reference"]
+ders = "References and Borrowing"
+ozet = """
+Use `&mut` to borrow a value with permission to modify it (`fn change(s: &mut String)`). To prevent data races, you can have AT MOST ONE active `&mut` reference to a value at a time (and no `&` readers at the same time).
+"""
+
+[[terim]]
+ad = "E0382"
+diger = ["borrow of moved value", "use of moved value"]
+ders = "Ownership"
+ozet = """
+`error[E0382]: borrow of moved value`
+Triggered when using a variable after its ownership was moved. Fix by borrowing with `&` or cloning with `.clone()`.
+"""
+
+[[terim]]
+ad = "E0596"
+diger = ["cannot borrow as mutable, as it is behind a `&` reference"]
+ders = "References and Borrowing"
+ozet = """
+`error[E0596]: cannot borrow ... as mutable`
+Triggered when attempting to mutate through an immutable variable or `&` reference. Use `let mut` / `&mut`.
+"""
+
+[[terim]]
+ad = "const (constant)"
+diger = ["const", "constant"]
+ders = "Variables and Mutability"
+ozet = """
+`const` defines a value that is always immutable, has an explicit type (`const MAX_SCORE: u32 = 100;`), and is known at compile time. Cannot be combined with `mut`.
+"""
+
+[[terim]]
+ad = "Integers (i32, u32, usize)"
+diger = ["i8", "i16", "i32", "i64", "isize", "u8", "u16", "u32", "u64", "usize", "integer", "number"]
+ders = "Data Types"
+ozet = """
+Whole numbers without a fractional part. Signed types (`i32`) hold negative and positive numbers; unsigned types (`u32`, `usize`) hold only zero and positive numbers. Default integer type is `i32`.
+"""
+
+[[terim]]
+ad = "f64, bool, and char"
+diger = ["f64", "f32", "float", "bool", "true", "false", "char", "character"]
+ders = "Data Types"
+ozet = """
+• `f64`: Floating-point decimal numbers (`3.14`).
+• `bool`: Logical `true` or `false`.
+• `char`: A single character in single quotes (`'a'`, `'🦀'`). Double quotes are for strings!
+"""
+
+[[terim]]
+ad = "Tuple and Array"
+diger = ["tuple", "array", "index"]
+ders = "Data Types"
+ozet = """
+• Tuple `("Alice", 25)`: Fixed-length group of DIFFERENT types, accessed via `.0`, `.1`.
+• Array `[10, 20, 30]`: Fixed-length sequence of the SAME type, accessed via `arr[0]` (0-based indexing).
+"""
+
+[[terim]]
+ad = "Expression and Statement"
+diger = ["expression", "statement", "->", "return"]
+ders = "Functions"
+ozet = """
+In Rust, the last line of a function WITHOUT a trailing `;` is an **expression** whose value is automatically returned (`a + b`). Adding `;` turns it into a **statement** returning empty `()`.
+"""
+
+[[terim]]
+ad = "if, loop, while, and for"
+diger = ["if", "else", "else if", "loop", "while", "for", "in", "for in", "break", "condition", "..", "..=", "range"]
+ders = "Control Flow (if and Loops)"
+ozet = """
+• `if cond { ... } else { ... }`: Condition must be a `bool`.
+• `loop`: Repeats until `break` (can return a value with `break val;`).
+• `while cond`: Repeats while `cond` is `true`.
+• `for x in 1..=5`: Safely iterates over a range or collection.
+"""
+
+[[terim]]
+ad = "String Slice (&str)"
+diger = ["&str", "slice", "string slice"]
+ders = "References and Borrowing"
+ozet = """
+`&str` is a lightweight read-only window into a string or part of a string (`&text[0..5]`) without taking ownership. Prefer `&str` for read-only string parameters.
+"""
+
+[[terim]]
+ad = "struct and impl (&self)"
+diger = ["struct", "impl", "self", "&self", "&mut self", "method"]
+ders = "Structs and Methods"
+ozet = """
+`struct` groups related named fields into a custom type. `impl TypeName { ... }` attaches methods to it: `&self` borrows read-only, `&mut self` borrows mutably.
+"""
+
+[[terim]]
+ad = "enum, Option, and match"
+diger = ["enum", "option", "some", "none", "null", "match", "if let"]
+ders = "Enums, Option, and match"
+ozet = """
+• `enum`: Lists the possible variants a value can be.
+• `Option<T>`: Rust has no `null`; presence is `Some(value)` and absence is `None`.
+• `match`: Exhaustive pattern matching — the compiler forces you to handle every variant.
+"""
+
+[[terim]]
+ad = "Vec<T> and HashMap<K, V>"
+diger = ["vec", "vec!", "vector", "push", "hashmap", "insert", "collection"]
+ders = "Collections (Vec and HashMap)"
+ozet = """
+• `Vec<T>`: Growable heap list (`let mut v = vec![1, 2]; v.push(3);`).
+• `HashMap<K, V>`: Key-value dictionary (`map.insert("apple", 5);`). Both provide safe `.get(...)` returning `Option`.
+"""
+
+[[terim]]
+ad = "panic!, Result<T, E>, and ?"
+diger = ["panic!", "panic", "result", "ok", "err", "?", "question mark", "unwrap", "expect"]
+ders = "Error Handling (Result and ?)"
+ozet = """
+• `panic!`: Cleanly aborts on unrecoverable bugs.
+• `Result<T, E>`: Recoverable operations return `Ok(value)` or `Err(reason)`.
+• `?` operator: Unwraps `Ok(value)`, or immediately returns `Err(reason)` to the caller!
+"""
+
+[[terim]]
+ad = "Generics (<T>) and trait"
+diger = ["generic", "<T>", "trait", "interface"]
+ders = "Generics, Traits, and Lifetimes"
+ozet = """
+• `<T>`: Lets one struct or function work with many types at zero runtime cost.
+• `trait`: Shared behavior contract implemented by types (`impl Trait for Type`).
+"""
+
+[[terim]]
+ad = "Lifetime ('a)"
+diger = ["'a", "lifetime", "dangling"]
+ders = "Generics, Traits, and Lifetimes"
+ozet = """
+Lifetime annotations like `'a` do not change how long values live at runtime; they describe how reference lifetimes relate so the compiler can prevent dangling references.
+"""
+
+[[terim]]
+ad = "Closure (|x|), iter(), and assert_eq!"
+diger = ["closure", "|x|", "iter", "map", "filter", "assert_eq!", "#[test]", "test"]
+ders = "Closures, Iterators, and Tests"
+ozet = """
+• `|x| x * 2`: Inline anonymous function (closure).
+• `.iter().filter(...).map(...)`: Zero-cost iterator processing pipeline.
+• `assert_eq!(a, b)`: Verifies two values are equal in automated tests.
+"""
+
+[[terim]]
+ad = "mod, pub, and use"
+diger = ["mod", "module", "pub", "public", "private", "use"]
+ders = "Modules (mod, pub, use) and Cargo"
+ozet = """
+• `mod`: Organizes code into namespaces/files.
+• `pub`: Module items are private by default; mark items `pub` to expose them.
+• `use`: Brings long module paths into scope as short names.
+"""
+
+[[terim]]
+ad = "E0004"
+diger = ["non-exhaustive patterns"]
+ders = "Enums, Option, and match"
+ozet = """
+`error[E0004]: non-exhaustive patterns`
+A `match` expression did not cover every possible variant (`None`, `Err`, or an enum case). Add the missing arm or `_ => ...`.
+"""
+
+[[terim]]
+ad = "E0106"
+diger = ["missing lifetime specifier"]
+ders = "Generics, Traits, and Lifetimes"
+ozet = """
+`error[E0106]: missing lifetime specifier`
+A function takes multiple references and returns a reference without specifying which input lifetime (`<'a>`) it ties to.
+"""
+
+[[terim]]
+ad = "E0603"
+diger = ["is private"]
+ders = "Modules (mod, pub, use) and Cargo"
+ozet = """
+`error[E0603]: function/struct ... is private`
+Triggered when accessing a private item inside another module. Add `pub` to expose it.
+"""
+
+[[terim]]
+ad = "E0507"
+diger = ["cannot move out of", "behind a shared reference"]
+ders = "Interlude: Data Modeling"
+ozet = """
+`error[E0507]: cannot move out of ... which is behind a shared reference`
+Triggered when moving a `String` or `Option<String>` out of a borrowed `&self`. Match on `&self.field` instead.
+"""
+
+[[terim]]
+ad = "Dereference Operator (*)"
+diger = ["*", "deref", "dereference"]
+ders = "Collections (Vec and HashMap)"
+ozet = """
+`*` follows a reference (`&i32` or `&mut i32`) to reach the underlying value — e.g. `*score += 5;`.
+"""
+
+[[terim]]
+ad = "Path Separator (::)"
+diger = ["::", "path", "associated function"]
+ders = "Modules (mod, pub, use) and Cargo"
+ozet = """
+`::` accesses an item inside a type, enum, or module: `String::from("hi")`, `Option::None`, `tools::text::banner`.
+"""
+
+[[terim]]
+ad = "Match Arrow (=>) and Brackets ([])"
+diger = ["=>", "[]", "brackets", "arm", "indexing"]
+ders = "Enums, Option, and match"
+ozet = """
+• `=>`: Separates a `match` pattern from its code (`Some(x) => println!("{x}"),`).
+• `[]`: Creates arrays (`[10, 20]`) or indexes/slices (`arr[0]`, `&text[0..2]`).
+"""
+
+[[terim]]
+ad = "parse() and format!"
+diger = ["parse", "format", "format!", "convert"]
+ders = "Error Handling (Result and ?)"
+ozet = """
+• `.parse()`: Converts text into a number and returns a `Result` (`let n: u32 = text.parse()?;`).
+• `format!`: Like `println!`, but returns a new `String` instead of printing (`format!("In transit: {city}")`).
+"""
+
+[[terim]]
+ad = "E0308"
+diger = ["mismatched types"]
+ders = "Data Types"
+ozet = """
+`error[E0308]: mismatched types`
+Expected type and found type don't match — e.g. passing text where a number is expected, or adding `;` to the last line of a `-> i32` function so it returns `()`.
+"""
+
+[[terim]]
+ad = "E0423"
+diger = ["expected function, found macro"]
+ders = "Anatomy of a Rust Program"
+ozet = """
+`error[E0423]: expected function, found macro`
+You forgot the `!` at the end of a macro name like `println!`.
+"""
+
+[[terim]]
+ad = "E0499 and E0502"
+diger = ["E0499", "E0502", "cannot borrow as mutable", "borrowing rules"]
+ders = "References and Borrowing"
+ozet = """
+• `E0499`: Two simultaneous `&mut` borrows of the same value.
+• `E0502`: A `&mut` borrow while a `&` read borrow is still active.
+"""
+
+[[terim]]
+ad = "E0277 and E0282"
+diger = ["E0277", "E0282", "trait bound", "type annotations needed"]
+ders = "Generics, Traits, and Lifetimes"
+ozet = """
+• `E0277`: A type does not implement a required trait (e.g. `f64 + integer`, or printing a non-`Display` type with `{}`).
+• `E0282`: Compiler needs a type annotation for `.parse()` or `.collect()`.
+"""
+
+[[terim]]
+ad = "E0368, E0412, E0432, E0433, and E0599"
+diger = ["E0368", "E0412", "E0432", "E0433", "E0599", "unresolved import", "no method named"]
+ders = "Modules (mod, pub, use) and Cargo"
+ozet = """
+• `E0368`: Cannot apply `+=` directly to `&mut` (`*score += 5;` needed).
+• `E0412` / `E0433`: Unknown type or module name (check capitalization: `String`, `Vec`).
+• `E0432`: Unresolved `use` import path.
+• `E0599`: Method not found on this type.
+"""

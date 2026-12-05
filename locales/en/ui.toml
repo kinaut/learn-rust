@@ -1,0 +1,102 @@
+# User interface strings (English)
+# Keys on the left must remain unchanged; only values on the right are localized.
+
+uygulama_adi = "Learn Rust by Doing"
+kucuk_ekran_uyari = "Window is too small! Please enlarge your terminal window to work comfortably."
+ilerleme_etiketi = "{tamam}/{toplam} ({yuzde}%)"
+yol_haritasi = "Your Roadmap"
+ders_sec_baslik = "Select Lesson (↑↓ and Enter)"
+ilgili_ders = "(Related lesson: {ders})"
+terminal_baslik = "Terminal"
+
+arama_baslik = "Search"
+arama_ipucu = "type a concept you forgot…"
+arama_sonuc_yok = "No concept matched that query."
+arama_eklendi = "⚡ Quick review for \"{terim}\" was queued right after this step."
+arama_zaten_var = "A quick review for \"{terim}\" is already waiting in the queue."
+kisa_tekrar = "Quick Review"
+
+gorev = "Your Task"
+kod_alani = "Code Area"
+kod_alani_coklu = "Code Area (▸ Line {aktif}/{toplam} — [↑↓] select line, [Alt+↑↓] scroll)"
+cikti = "Program Output"
+cikti_bekliyor_ipucu = "When your code is ready, press [Enter] to compile and run it."
+derleyici_mesaji = "Compiler Message (original)"
+hata_rehberi = "Error Guide"
+neden_baslik = "Why did this error happen?"
+cozum_baslik = "Ways to fix it (press [Tab] again to hide)"
+cozum_gizli = "Take a moment to absorb the reason above. When ready, press [Tab] to reveal solutions."
+tab_once_calistir = "Press [Enter] first to run your code; if an error appears, [Tab] will show solutions."
+kod_sifirlandi = "This step's code has been reset to its starting state."
+kod_kaydedildi = "💾 Code saved to: {yol}"
+kod_kayit_hatasi = "Could not save code to file: {hata}"
+rustc_acilis_uyarisi = "Warning: `rustc` was not found! Install Rust from https://rustup.rs to run code exercises."
+ilerleme_bozuk_yedek = "Saved progress file could not be read and was backed up to: {yol}"
+
+coklu_hata_notu = "(Note: The compiler reported {sayi} errors in total. Always start from the top error — fixing the first one often resolves the rest automatically!)"
+tek_hata_ilerleme = "🕵️ Sequential Bug Hunt: {kalan} errors remaining — to keep things clear, you are only seeing the FIRST error right now. Fix it and press [Enter] to reveal the next one!"
+
+derleniyor = "Compiling…"
+basarili = "Awesome! The program compiled and ran."
+esnek_basarili = "You wrote it a bit differently (printed \"{yazilan}\"; we asked for \"{beklenen}\"), but the logic is right — accepted!"
+cikti_beklenmedik = "The program ran, but the output wasn't what was expected."
+beklenen = "Expected output to include"
+devam_et = "Press [Enter] to continue to the next step."
+
+dogru_cevap = "Correct!"
+yanlis_cevap = "Not quite — let's look at why:"
+komut_istem = "$ "
+komut_calisti = "The command ran — here is the computer's reply:"
+
+tus_anlatim = "[Enter] next  [←] back  [Ctrl+L] lessons  [/] search  [q] quit"
+tus_secim = "[↑↓/1-9] choose  [Enter] answer  [←] back  [Ctrl+L] lessons  [/] search  [q] quit"
+tus_kod = "[Enter] run  [Tab] fix  [Ctrl+R] reset  [Ctrl+S] save  [Ctrl+L] lessons  [Ctrl+F] search  [Ctrl+Q] quit"
+tus_komut = "[Enter] run  [Tab] fix  [Ctrl+R] reset  [Ctrl+L] lessons  [Ctrl+F] search  [Ctrl+Q] quit"
+tus_arama = "[Enter] queue review  [↑↓] select  [Esc] close"
+tus_ders_sec = "[↑↓] select lesson  [Enter] jump  [Esc] cancel"
+tus_bitti = "[Enter] next step  [Ctrl+B / ←] back  [Ctrl+L] lessons  [Ctrl+F] search  [Ctrl+Q] quit"
+
+bitis = "Congratulations! You have completed all lessons and exercises! 🎉"
+
+sistem_rustc_yok = "Could not run `rustc` ({detay}). Is Rust installed? You can install it from https://rustup.rs."
+sistem_derleme_zaman_asimi = "Compilation or command did not finish within 15 seconds and was stopped for safety."
+sistem_dosya_hatasi = "Could not create temporary workspace file: {detay}"
+sistem_calistirma_hatasi = "Could not run program: {detay}"
+cikti_kisaltildi = "... (Output exceeded the 64 KB limit and was truncated.)"
+zaman_asimi_etiketi = "(Program did not finish within 5 seconds and was stopped — possible infinite loop.)"
+
+genel_neden_yok = """
+There is no step-specific note for this error, but we can read it together:
+In the Compiler Message box, the first number after `--> main.rs:` shows the line number, and the `^^^` carets point to the exact word or symbol where the compiler got stuck.
+"""
+genel_cozum_yok = """
+1. Look at the `help:` or `note:` lines at the bottom of the compiler message; Rust often shows exactly what to add or change with `+` signs.
+2. If the message starts with a code like `error[E0...]`, type that code into the top-right search bar (`Ctrl+F`) to pull up a quick review!
+"""
+cikti_neden_varsayilan = """
+The compiler found no syntax or rule errors — your code compiled and ran as a valid Rust program!
+However, computers print literally what you write, not what you meant. The produced output differs from what the task asked for.
+"""
+cikti_cozum_varsayilan = """
+Compare the text, numbers, and calculations requested in the Your Task box with what you wrote inside `println!` (or the editable line).
+"""
+cikti_bos_neden = """
+Your program had no syntax errors, so it compiled and ran — but it **printed nothing at all** (the output is completely empty)!
+Most likely you haven't filled in the `▸` line yet, didn't call `println!`, or your `if` condition / loop never ran.
+"""
+cikti_bos_cozum = """
+Write the statement that produces the requested output (`println!(...)` or the missing condition) on the `▸` line and press `[Enter]` again.
+"""
+zaman_asimi_neden = """
+Your program compiled and started running, but because it **did not finish within 5 seconds**, it was stopped automatically as a suspected infinite loop (`loop` / `while`)!
+"""
+zaman_asimi_cozum = """
+Make sure your loop condition eventually becomes `false`, or if you are using `loop`, that it exits with `break` once the target condition is met.
+"""
+calisma_hatasi_neden = """
+Your program compiled, but **panicked (`panic!`) or exited with a runtime error**!
+Look at the `panicked at` line in the output above: an `assert_eq!` check may have failed, an array index may be out of bounds, or a division by zero may have occurred.
+"""
+calisma_hatasi_cozum = """
+Inspect the line number and expected/actual (`left` / `right`) values in the panic message, then fix the calculation logic.
+"""

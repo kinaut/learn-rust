@@ -1,0 +1,185 @@
+# Lesson 3 — Variables, mut, Constants, and Shadowing
+# Source: The Rust Programming Language — Chapter 3.1 "Variables and Mutability"
+
+baslik = "Variables and Mutability"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Labeling boxes in memory: let"
+metin = """
+Imagine building a game: you need to remember the player's health, score, or name while the game runs. To do that, we reserve a spot in RAM (the workbench), put a value inside, and stick a **name** on it. That is a `variable`.
+
+In Rust, you create a variable with the `let` keyword:
+
+  let score = 100;
+
+Read it left to right:
+  • `let` → "I am creating a new name binding in memory."
+  • `score` → The label on the box (any meaningful name we choose).
+  • `= 100` → The starting value placed inside (`=` means "bind/assign the right value to the left name," not mathematical equality!).
+  • `;` → Statement complete.
+
+To print a variable's value, just place `{score}` inside `println!`:
+  `println!("Current score: {score}");`  →  prints `Current score: 100`!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Create your first variable"
+gorev = """
+Inside `main`, create a variable named `level` and set its value to `3`.
+
+The locked `println!` line below uses `{level}` to print the variable you create. (Try pressing `[Enter]` while it's still empty first to see what error occurs when a variable doesn't exist!)
+"""
+kod = """
+fn main() {
+>>    
+    println!("Player level: {level}");
+}
+"""
+beklenen_cikti = "Player level: 3"
+basari = """
+Great! `let level = 3;` created `3` in RAM, and `{level}` inside `println!` read that box and printed it to the screen.
+"""
+
+[[adim.hata]]
+kod = "E0425"
+neden = """
+The compiler says `cannot find value level in this scope`!
+
+Line 3's `println!` looked for a box labeled `level`, but none was created on the line above (or it was spelled differently). Rust never lets you read data that doesn't exist.
+"""
+cozum = """
+Before `println!`, declare a variable named `level` with `let` and assign `3` using `=`. Don't forget the trailing `;` and exact spelling `level`!
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Why are variables immutable by default?"
+metin = """
+Now for a signature Rust feature that surprises people coming from other languages — and makes Rust remarkably safe:
+When you write `let x = 5;`, you **cannot** later write `x = 6;`! Variables in Rust are **immutable** by default.
+
+Why? The book gives a realistic scenario:
+In a large program, one module assumes a setting (like a tax rate or screen width) never changes. If another part of the code accidentally mutates it, the first module silently computes wrong results — a bug that can take hours to track down!
+
+Rust's rule is crystal clear:
+  • If a value shouldn't change, write `let x = 5;`; the compiler guarantees nobody can mutate it.
+  • If a value genuinely needs to change over time (like a counter or player health), explicitly add **`mut`** (*mutable*):
+    `let mut hp = 100;`
+    `hp = 80;`  →  Now both the compiler and every human reader immediately know this value can change!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Experience immutability firsthand"
+gorev = """
+Below, `energy` starts at `50`, gets printed, and then we want to update it to `90` on the second `▸` line.
+
+1. First type `energy = 90;` on the empty `▸` line and press `[Enter]` to see `E0384`.
+2. Then press `↑` to move to line 2 (or use your preferred valid fix) so the program prints both `Start: 50` and `Energy: 90`!
+"""
+kod = """
+fn main() {
+>>    let energy = 50;
+    println!("Start: {energy}");
+>>    
+    println!("Energy: {energy}");
+}
+"""
+beklenen_cikti = "Start: 50\nEnergy: 90"
+basari = """
+Perfect! By writing `let mut energy = 50;` (or shadowing with a new `let`, which we'll learn next), you updated the value safely and intentionally.
+"""
+
+[[adim.hata]]
+kod = "E0384"
+neden = """
+The compiler says `cannot assign twice to immutable variable energy`!
+
+Look closely at the Compiler Message box:
+  • `first assignment to energy` → Shows the initial binding on line 2 using plain `let`.
+  • `cannot assign twice to immutable variable` → Explains why reassigning with `=` broke the immutability rule.
+"""
+cozum = """
+The Rust Book teaches 2 clean ways to fix this (move between the two `▸` lines with `↑` and `↓`):
+
+  1. Make it mutable (`mut`): Move up (`↑`) to line 2 and change `let energy = 50;` to `let mut energy = 50;`. (Notice `help: consider making this binding mutable`!)
+  2. Shadowing (covered next!): On line 4, write `let energy = 90;` instead of `energy = 90;` to create a new variable with the same name.
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Constants (const) and Shadowing"
+metin = """
+The book wraps up this chapter with two super useful concepts:
+
+**1. Constants (`const`):**
+For universal values that can never change (like max players in a game or seconds in an hour), use `const` instead of `let`:
+  `const MAX_PLAYERS: u32 = 4;`
+Constants cannot use `mut`, are named in `UPPER_SNAKE_CASE`, and ALWAYS declare their type explicitly (`: u32` = unsigned positive integer, covered in detail in the next lesson).
+
+**2. Shadowing:**
+You can declare a new variable with the same name by writing `let` again:
+  `let spaces = "   ";`          *(starts as text)*
+  `let spaces = spaces.len();`   *(now the number `3`! `.len()` returns the string's length.)*
+
+The big difference between `mut` and shadowing: `mut` lets you change a box's value, but **never its type** (you can't put a number into a text box). Shadowing opens a brand-new box with `let`, so you can reuse a clean name with a new type instead of inventing `spaces_str` and `spaces_num`!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Practice Shadowing and const"
+gorev = """
+Let's put both concepts together with your own hands:
+1. On the top `▸` line, define a **`const`** named `BONUS` of type `: usize` (positive integer) with value `10`.
+2. Inside `main`, `input` starts as `"   "` (3 spaces). On the lower `▸` line, use **shadowing** (`let input = ...`) to add `input.len()` and `BONUS` so the result is `13`!
+"""
+kod = """
+>>
+fn main() {
+    let input = "   ";
+>>    
+    println!("Value with bonus ({BONUS}): {input}");
+}
+"""
+beklenen_cikti = "Value with bonus (10): 13"
+basari = """
+Excellent! You declared a top-level `const` and shadowed a text variable into a numeric one with `let input = input.len() + BONUS;`!
+"""
+
+[[adim.hata]]
+desen = "missing type for `const`"
+neden = """
+You forgot to write the explicit type (`: usize`) on your `const`! Rust never infers types for constants.
+"""
+cozum = """
+Include the type on the first `▸` line: `const BONUS: usize = 10;`
+"""
+
+[[adim.hata]]
+kod = "E0425"
+desen = "BONUS"
+neden = """
+The `println!` line below looks for a constant named `BONUS`, but it hasn't been declared on the top `▸` line yet!
+"""
+cozum = """
+On the top `▸` line write `const BONUS: usize = 10;`, and on the lower `▸` line write `let input = input.len() + BONUS;`.
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Check yourself"
+soru = "You want to convert a text user input into a number, keep **the same variable name**, and leave it immutable. Which should you use?"
+secenekler = [
+  "Write `let mut input = ...` and later assign a number to `input = ...`",
+  "Use `const input = ...`",
+  "Write `let input = ...` again to shadow the previous variable",
+]
+dogru = 3
+aciklama = """
+Great catch! `mut` lets you update a value, NOT change its type (trying to assign a number to a text variable triggers `E0308`). Shadowing with `let` lets you change the type while keeping the new variable safely immutable!
+"""
+[adim.yanlis]
+1 = "Watch out for that classic trap! `let mut` lets you replace text with other text, but NOT with a number — Rust never changes a variable's type in place."
+2 = "`const` is only for compile-time constants; runtime user input cannot be a `const`."

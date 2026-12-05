@@ -1,0 +1,173 @@
+# Lesson 4 — Data Types
+# Source: The Rust Programming Language — Chapter 3.2 "Data Types"
+
+baslik = "Data Types"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Why does the computer need to know a value's 'type'?"
+metin = """
+Remember the `01000001` example from Lesson 0: read as a number, those 8 bits mean `65`; read as text, they mean `'A'`.
+
+To know how much RAM to reserve and how to interpret those 1s and 0s, every value in Rust has an exact **data type**. Rust is *statically typed*, meaning the compiler must know the type of every variable before the program runs.
+
+Most of the time, when you write `let x = 5;`, the compiler smartly infers "that's an integer." When needed, we can annotate the type explicitly with a colon (`:`):
+
+  `let age: u32 = 25;`  →  "`age` has type `u32` and holds `25`."
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Scalar Types: Numbers, Logic, and Characters"
+metin = """
+The book introduces 4 scalar types (each representing a single value):
+
+  1. Integers: Whole numbers with no fractional part. Two families:
+     • `i` (signed): Can be negative or positive (`i8`, `i32`, `i64`). The default integer type is `i32` (e.g. `-15`, `42`).
+     • `u` (unsigned): Zero and positive only (`u8`, `u32`, `usize`). Great for ages, counts, or lengths that can never be negative! The number (`32`) is how many bits it uses in memory.
+
+  2. Floating-Point Numbers: Numbers with decimal points (`3.14`). The default type is `f64`.
+
+  3. Booleans (`bool`): Presence and absence in purest form! Only two values exist: `true` or `false`. Used for conditions and decisions.
+
+  4. Characters (`char`): A single Unicode scalar value inside **single quotes**: `'a'`, `'Z'`, `'🦀'`.
+     *(Important distinction: single quotes `'a'` are one `char`; double quotes `"hello"` are a string slice whose type is written `&str` — we'll uncover the `&` secret in the Borrowing lesson!)*
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Fix the type mismatch (E0308)"
+gorev = """
+Below, `price` is explicitly typed as `: u32` (unsigned integer) but was given `"150"` (text!), and `on_sale` expects `: bool` but was given `"yes"`.
+
+Press `[Enter]` first to see how `E0308` explains the mismatch, then change `price` to the integer `150` and `on_sale` to `true`!
+"""
+kod = """
+fn main() {
+>>    let price: u32 = "150";
+>>    let on_sale: bool = "yes";
+    println!("Price: {price}, On sale: {on_sale}");
+}
+"""
+beklenen_cikti = "Price: 150, On sale: true"
+basari = """
+Awesome! Removing the quotes turned `"150"` into a real `u32` number, and `true` filled the `bool` slot. You just experienced Rust's strict type safety firsthand.
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `u32`"
+neden = """
+The compiler says `mismatched types`!
+Look at `expected u32, found &str` in the Compiler Message box:
+  • `expected u32` → Because `: u32` was written, Rust expected an unsigned integer.
+  • `found &str` → Because `"150"` has double quotes, Rust received text instead!
+"""
+cozum = """
+On the first `▸` line, remove the double quotes around `"150"` so it reads `let price: u32 = 150;`. Then on the second `▸` line set `on_sale` to `true;`.
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `bool`"
+neden = """
+`on_sale` is declared as `: bool` (true/false), but received a value of another type instead of `true` or `false`!
+"""
+cozum = """
+Change the second `▸` line to `let on_sale: bool = true;` (with no quotes around `true`!).
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Compound Types: Tuple and Array"
+metin = """
+Sometimes we want to group multiple values into one package. The book introduces two built-in compound types:
+
+  1. Tuple: Groups a fixed number of values of **different types** inside parentheses:
+     `let player: (&str, i32, f64) = ("Alice", 10, 98.5);`
+     Access fields with `.0`, `.1`, `.2` (computers always start counting at `0`!): `player.0` gives `"Alice"`.
+     You can also unpack a tuple into separate variables in one line (*destructuring*): `let (name, score, height) = player;`.
+
+  2. Array: Stores a fixed number of values of the **same type** inside square brackets; its explicit type is `[Type; Length]`:
+     `let days = ["Mon", "Tue", "Wed", "Thu", "Fri"];`
+     `let grades: [i32; 3] = [80, 90, 100];`
+     Access elements by index: `grades[0]` is `80`, `grades[1]` is `90`.
+
+*(Safety highlight from the book: if you accidentally try to read element 10 of a 3-element array, many older languages silently read random memory; Rust refuses and immediately stops the program safely!)*
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Pick the right element from an array"
+gorev = """
+The `colors` array holds three colors. Remembering that counting starts at `0`, complete the `▸` line so the program prints `"Selected color: Green"`!
+"""
+kod = """
+fn main() {
+    let colors = ["Red", "Green", "Blue"];
+>>    let selected = 
+    println!("Selected color: {selected}");
+}
+"""
+beklenen_cikti = "Selected color: Green"
+cikti_neden = """
+Your code ran, but it picked a different color! Remember computers start counting at `0`, not `1`:
+  • `colors[0]` → `"Red"` (1st element)
+  • `colors[1]` → `"Green"` (2nd element)
+  • `colors[2]` → `"Blue"` (3rd element)
+"""
+cikti_cozum = """
+Use index `1` for the 2nd element: `let selected = colors[1];`
+"""
+basari = """
+Spot on! `colors[0]` is Red, `colors[1]` is Green. Zero-based indexing is a universal convention across programming.
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Tuple destructuring and floating-point (f64) addition"
+gorev = """
+In Rust, you cannot add a floating-point number (`f64`) and an integer directly — both numbers must be floats (like `0.5`)!
+
+1. On the first `▸` line, destructure the `player` tuple into two variables named `name` and `speed`,
+2. On the second `▸` line, add `0.5` to `speed` (`f64`) to complete `new_speed`!
+"""
+kod = """
+fn main() {
+    let player: (&str, f64) = ("Bolt", 12.0);
+>>    
+>>    let new_speed = 
+    println!("{name} new speed: {new_speed}");
+}
+"""
+beklenen_cikti = "Bolt new speed: 12.5"
+basari = """
+Great! You destructured the tuple in one line (`let (name, speed) = player;`) and added two `f64` floats (`speed + 0.5;`) following Rust's type rules!
+"""
+
+[[adim.hata]]
+kod = "E0277"
+desen = "cannot add"
+neden = """
+You tried to add an integer to `speed` (`f64`)! Rust never converts number types implicitly; both sides must be floats.
+"""
+cozum = """
+On the second `▸` line write `let new_speed = speed + 0.5;`.
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Check yourself"
+soru = "Which type can hold values of different types together (for example text and an integer)?"
+secenekler = [
+  "Array — e.g. `[\"Alice\", 25]`",
+  "Tuple — e.g. `(\"Alice\", 25)`",
+  "The `bool` type",
+]
+dogru = 2
+aciklama = """
+Correct! Every element of an array (`[...]`) must have the exact same type. Tuples (`(...)`) are built to bundle a fixed number of different types together.
+"""
+[adim.yanlis]
+1 = "In Rust, all elements of an array must share the exact same type; mixing text and numbers causes `E0308`."
+3 = "`bool` only holds a single `true` or `false` value."

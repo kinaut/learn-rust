@@ -1,0 +1,165 @@
+# Lesson 2 — Anatomy of a Rust Program
+# Source: The Rust Programming Language — "Hello, World! / Anatomy of a Rust Program"
+
+baslik = "Anatomy of a Rust Program"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Getting to know the code screen"
+metin = """
+In a moment you will write your first real Rust code! Let's see what each box on the screen does:
+
+  • `Your Task` (Top box) — Explains what to try or complete in this step.
+  • `Code Area` (Middle box) — Your full Rust program:
+      – Dim gray lines are the ready-made frame; you don't need to touch them.
+      – Bright lines marked with `▸` are **your playground** — type right into them. (When a task has multiple `▸` lines, move between them with `↑` and `↓`.)
+  • `[Enter]` — Sends your code to the real `rustc` compiler on your machine, compiles it, and runs it!
+  • If an error occurs, the bottom splits into two panels:
+      – The **original Compiler Message** you'll see in real life,
+      – And the **Error Guide** showing **"Why did this error happen?"** first. After reading the reason, press **`[Tab]`** to reveal **"Ways to fix it"**!
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "The Main Door: fn main() { }"
+metin = """
+The smallest working Rust program skeleton from the book looks like this:
+
+  fn main() {
+  }
+
+Not a single letter here is accidental — let's meet each piece:
+
+  • `fn` → Short for *function*. Tells the computer: "I am defining a named bundle of instructions."
+  • `main` → The function's name, and it is special in Rust: it is always the **front door** of any executable program. Even if a file has a hundred functions, execution always starts in `main`.
+  • `()` → Parentheses are the function's "input window." Any values passed into the function go inside; `main` takes nothing, so it is empty `()`.
+  • `{ }` → Curly braces wrap the function body like **the walls of a room**: `{` opens the room, instructions run inside in order, and `}` closes the room — cleaning up local data from memory when it closes!
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Printing to the Screen: println!(\"...\");"
+metin = """
+Now let's look at the very first instruction we'll put inside the `main` room:
+
+  println!("Hello, world!");
+
+The book highlights four important details in this single line:
+
+  1. `println` stands for *print line* — it writes text to the screen and moves to a new line.
+  2. The exclamation mark `!` is vital: it means we are calling a **macro**, not an ordinary function. Macros generate extra Rust code at compile time (which is how `println!` handles plain text, numbers, and variables seamlessly). Forget `!` and the compiler immediately flags it!
+  3. `"Hello, world!"` → Double quotes (`"..."`) tell the compiler: *"Don't treat these words as code commands — keep them literally as a text string."*
+  4. `;` → The semicolon is like a period at the end of a sentence: *"This instruction is finished; move on to the next one."*
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Write your first line"
+gorev = """
+Your turn! On the `▸` line inside `main`, write code that prints this exact sentence, then press `[Enter]`:
+
+  Hello, Rust!
+
+(Feel free to intentionally omit `!` or the closing `"` first and press `[Enter]` to see how the Error Guide and `[Tab]` work!)
+"""
+kod = """
+fn main() {
+>>    
+}
+"""
+beklenen_cikti = "Hello, Rust!"
+alternatif_ciktilar = ["Hello, world!", "Hello world", "Hi Rust", "Hello"]
+basari = """
+Awesome! Your line was compiled by `rustc` into native machine code, executed, and printed its output. You just wrote your first working Rust program!
+"""
+
+[[adim.hata]]
+kod = "E0423"
+neden = """
+The compiler says `expected function, found macro println` — it looked for a regular function named `println` and didn't find one!
+Because `println` is a macro, Rust requires a trailing `!` to distinguish macros from functions.
+"""
+cozum = """
+Put `!` right between `println` and `(` with no space: `println!("Hello, Rust!");`
+Notice the compiler's `help: use ! to invoke the macro` line suggests the exact same thing!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Repair the front door"
+gorev = """
+A beginner wrote the program below, but the compiler refuses to build it.
+
+Before changing anything, press `[Enter]` once; read the `E0601` compiler message and the explanation, then press `[Tab]` to see solutions and fix it!
+"""
+kod = """
+>>fn start() {
+    println!("System online!");
+}
+"""
+beklenen_cikti = "System online!"
+basari = """
+Bullseye! The operating system always looks for the front door named `main`. The moment you renamed the function to `main`, the door opened and the code ran.
+"""
+
+[[adim.hata]]
+kod = "E0601"
+neden = """
+The compiler says `main function not found in crate`.
+
+Notice there is no typo in `fn start()`! However, when starting an executable program, Rust specifically looks for a function named `main` as the entry point. Without `main`, there is nowhere to begin.
+"""
+cozum = """
+There are two sensible ways to solve this:
+  1. Rename `start` directly to `main`: `fn main() {`
+  2. In larger projects, keep `fn start()` and call it from `fn main()`. Since only one line is editable here, use approach 1!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Placeholders ({}) and semicolons (;)"
+gorev = """
+`println!` has a super handy feature: every `{}` inside the double quotes is a **placeholder** that gets filled in order by the values after the comma! Also, lines starting with `//` are **comments** — ignored by the compiler, written purely as notes for humans.
+
+In the code below, the first `▸` line is missing its trailing `;`. On the second `▸` line, use two `{}` placeholders to print `7` and `10000` so the output is `"7 days, 10000 steps!"`. Complete both `▸` lines!
+"""
+kod = """
+fn main() {
+    // The first line is missing a semicolon:
+>>    println!("Tracking started")
+    // Now write the line with two placeholders:
+>>    
+}
+"""
+beklenen_cikti = "Tracking started\n7 days, 10000 steps!"
+alternatif_ciktilar = ["Tracking started\n7 10000"]
+basari = """
+Awesome! You fixed the missing semicolon (`;`) and combined text with numbers in a single `println!` using `{}` placeholders!
+"""
+
+[[adim.hata]]
+desen = "expected one of"
+neden = """
+Because the first `println!` line is missing its trailing semicolon (`;`), the compiler couldn't move cleanly to the second statement!
+"""
+cozum = """
+Press `↑` to move to the first `▸` line and add `;` at the end: `println!("Tracking started");`
+On the second `▸` line, write: `println!("{} days, {} steps!", 7, 10000);`
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Check yourself"
+soru = "In `println!(\"Hi\");`, what do `!` and `;` mean respectively?"
+secenekler = [
+  "`!` marks a macro call, and `;` marks the end of the statement",
+  "`!` makes text bold, and `;` exits the program",
+  "Both are optional and can be omitted",
+]
+dogru = 1
+aciklama = """
+Correct! `!` tells Rust we are invoking a macro rather than a regular function, and `;` marks the end of the instruction like a period at the end of a sentence.
+"""
+[adim.yanlis]
+2 = "Exclamation marks don't bold terminal text, and `;` does not close the program — execution continues on the next line."
+3 = "As we just saw, Rust is strict: omitting `!` causes `E0423`, and omitting `;` before another statement causes a syntax error."

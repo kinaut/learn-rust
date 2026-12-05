@@ -1,0 +1,184 @@
+# Lesson 10 — References (&), Borrowing, and Slices (&str)
+# Source: The Rust Programming Language — Chapters 4.2 & 4.3 "References and Borrowing" & "The Slice Type"
+
+baslik = "References and Borrowing"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Don't give away the deed — Lend it! (&)"
+metin = """
+At the end of the last lesson we asked a key question: if a function only wants to **read** our `String`, why move ownership or copy memory with `.clone()`?
+
+The book solves this with an everyday idea: **Borrowing**.
+When a friend wants to read a note in your notebook, you don't gift them the notebook or photocopy it — you lend it. They read it and hand it back without throwing it away (`drop`), because you are still the owner!
+
+In Rust, you create a **reference** (a borrow) with `&`:
+  • Function signature: `fn find_len(s: &String) -> usize`  *("Give me a reference to a String, not ownership")*
+  • Call site: `find_len(&msg)`  *("I keep `msg`, you can read it via its address")*
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Keep ownership by passing a reference (&)"
+gorev = """
+`print_length` expects a reference `text: &String`, yet `main` accidentally calls `print_length(book);`!
+
+Press `[Enter]` first to see the error, then add a single character to borrow `book`!
+"""
+kod = """
+fn print_length(text: &String) {
+    let len = text.len();
+    println!("Byte length: {len}");
+}
+
+fn main() {
+    let book = String::from("Rust");
+>>    print_length(book);
+    println!("Book is still mine: {book}");
+}
+"""
+beklenen_cikti = "Byte length: 4\nBook is still mine: Rust"
+basari = """
+Perfect! `&book` passed a reference at zero copying cost. When `print_length` finished, `book` wasn't dropped because ownership never moved!
+"""
+
+[[adim.hata]]
+kod = "E0308"
+neden = """
+The compiler says `mismatched types`:
+  `expected &String, found String` → The function expects a reference (`&String`), not an owned `String`!
+"""
+cozum = """
+Put `&` right before `book`: `print_length(&book);`
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Mutable References (&mut) and the Data Race Rule"
+metin = """
+Just like variables, references are **immutable** (`&`) by default. To mutate borrowed data, use **`&mut`** (a mutable reference):
+  1. The variable must be `let mut s = ...`,
+  2. The function must take `s: &mut String`,
+  3. The caller must pass `&mut s`.
+
+**The Borrow Checker's Golden Rule (Why only one `&mut` at a time?):**
+At any given moment, for a piece of data you may have EITHER:
+  • Any number of **immutable readers (`&`)** (reading never breaks anything), **OR**
+  • **AT MOST ONE mutable reference (`&mut`)** (with zero active `&` readers!).
+
+Why? If one part of code reads a string while another mutates and reallocates it at the same time, you get a **data race**. Rust eliminates data races at compile time (`E0499` / `E0502`)!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Update text via a mutable reference (&mut)"
+gorev = """
+`add_bang` wants to append `"!"` with `push_str`, but because it takes an immutable `&String`, the compiler raises `E0596`!
+
+Press `[Enter]` first to see the error, then update BOTH `▸` lines with `↑` and `↓` to use `&mut`!
+"""
+kod = """
+>>fn add_bang(text: &String) {
+    text.push_str("!");
+}
+
+fn main() {
+    let mut alert = String::from("Watch out");
+>>    add_bang(&alert);
+    println!("{alert}");
+}
+"""
+beklenen_cikti = "Watch out!"
+basari = """
+Awesome! With `&mut String` in the signature and `&mut alert` at the call site, both the compiler and every reader clearly see that this function mutates the string!
+"""
+
+[[adim.hata]]
+kod = "E0596"
+neden = """
+The compiler says `cannot borrow *text as mutable, as it is behind a & reference`.
+`&String` grants read-only access, whereas `push_str` modifies the string!
+"""
+cozum = """
+Use `&mut` on both `▸` lines:
+  1. Top line: `fn add_bang(text: &mut String) {`
+  2. Bottom line (`↓`): `add_bang(&mut alert);`
+"""
+
+[[adim.hata]]
+kod = "E0308"
+neden = """
+You updated only one of the two `▸` lines to `&mut`! The parameter type and the argument type must both match.
+"""
+cozum = """
+Check both `▸` lines with `↑` and `↓` and make sure both use `&mut`.
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Slices: What is &str?"
+metin = """
+The final piece of Chapter 4 is **Slices**, which finally reveals what `&str` really is!
+
+A `slice` is a reference to a **contiguous portion** of a collection without taking ownership:
+  `let sentence = String::from("Hello Rust");`
+  `let first_word: &str = &sentence[0..5];`  →  a window into bytes 0..5 (`"Hello"`)!
+
+That's why:
+  • `String` → An owned, growable heap string.
+  • `&str` (*string slice*) → A lightweight **read-only window** pointing into either a `String` or a string literal like `"hi"`!
+In real Rust code, prefer **`&str`** over `&String` for read-only string parameters — it accepts both `&String` and plain `"text"`!
+
+*(Two key safety notes: 1) String slice indices are **byte** offsets, not character counts — slicing through the middle of a multi-byte UTF-8 character panics. 2) Rust also blocks "dangling references" pointing to dropped memory at compile time!)*
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Create String Slices (&str)!"
+gorev = """
+Let's write real string slices (`&str`)!
+`region_code` holds `"US-42-NYC"`. Without allocating any new `String`:
+  • On the first `▸` line, slice the 2-letter country code (`"US"`) into `country`,
+  • On the second `▸` line, slice the final 3-letter city code (`"NYC"`) into `city`!
+"""
+kod = """
+fn main() {
+    let region_code = String::from("US-42-NYC");
+>>    let country: &str = 
+>>    let city: &str = 
+    println!("Country: {country}, City: {city}");
+}
+"""
+beklenen_cikti = "Country: US, City: NYC"
+basari = """
+Great! `&region_code[0..2]` and `&region_code[6..9]` opened two windows into the same heap string with zero allocations!
+"""
+
+[[adim.hata]]
+kod = "E0277"
+desen = "size for values of type"
+neden = """
+You wrote the string slice without the leading `&` reference symbol! Slices must always be borrowed with `&`.
+"""
+cozum = """
+Put `&` in front of each slice:
+  1. `let country: &str = &region_code[0..2];`
+  2. `let city: &str = &region_code[6..9];`
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Check yourself"
+soru = "In the same scope, can an immutable reference (`&x`) and a mutable reference (`&mut x`) to the same variable be active at the same time?"
+secenekler = [
+  "No (`E0502`): mutating data while someone else is actively reading it is forbidden",
+  "Yes, because they have different types",
+  "Only for types other than `String`",
+]
+dogru = 1
+aciklama = """
+Spot on! Readers rely on data not changing underneath them. The Borrow Checker raises `E0502` if a `&mut` overlaps with an active `&` borrow.
+"""
+[adim.yanlis]
+2 = "The opposite! Mutating while another reference is reading could corrupt data, so Rust forbids it."
+3 = "Borrow Checker rules apply uniformly to every Rust type — numbers, strings, and custom structs alike."

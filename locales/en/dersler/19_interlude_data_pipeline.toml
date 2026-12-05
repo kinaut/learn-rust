@@ -1,0 +1,167 @@
+# Interlude 5 (Lesson 19) — Workshop: Data Pipeline
+# Combines:
+#   • Structs (Lesson 12) + Collections (Vec) (Lesson 15)
+#   • Error Handling (Result & ?) (Lesson 16)
+#   • Traits (Lesson 17)
+#   • Closures (|x|), Iterators (.iter().filter().map()) & assert_eq! (Lesson 18)
+
+baslik = "Interlude: Data Pipeline"
+ara_ders = true
+
+[[adim]]
+tur = "anlatim"
+baslik = "Advanced Rust Building Blocks in One System! 🧩"
+metin = """
+You now hold the full toolkit professional Rust engineers use every day! In real backend services and CLI tools, these tools flow together as a **data pipeline**:
+
+  1. Raw text arrives from the outside world (`Vec<&str>`),
+  2. **`Result`** and **`?`** safely parse it into numbers/structs,
+  3. **`struct`** and **`trait`** model domain behavior,
+  4. **`iter().filter(...).map(...).sum()`** processes it and **`assert_eq!`** verifies it!
+
+Before the Modules lesson and final challenges, let's see all 5 lessons flow seamlessly together!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Safe Parser: Vec + for + Result + ? Operator"
+gorev = """
+`parse_numbers` takes a `Vec<&str>`, parses every string into a `u32`, and collects them into `clean_list`!
+
+If **even one** string is invalid, the function must immediately return `Err`; if all succeed, return `Ok(clean_list)`!
+  1. On the `▸` line inside the loop, parse `part` with `part.parse()?` into `num`,
+  2. On the final `▸` line of the function, return `Ok(clean_list)`!
+"""
+kod = """
+use std::num::ParseIntError;
+
+fn parse_numbers(raw_list: Vec<&str>) -> Result<Vec<u32>, ParseIntError> {
+    let mut clean_list: Vec<u32> = Vec::new();
+    for part in raw_list {
+>>        let num: u32 = 
+        clean_list.push(num);
+    }
+>>    
+}
+
+fn main() {
+    assert!(parse_numbers(vec!["10", "bad"]).is_err());
+    let data = vec!["10", "25", "40"];
+    // .expect("..."): unwraps Ok or panics with the message on Err
+    let parsed = parse_numbers(data).expect("Must be valid numbers");
+    assert_eq!(parsed.len(), 3);
+    println!("Parsed sum: {}", parsed.iter().sum::<u32>());
+}
+"""
+beklenen_cikti = "Parsed sum: 75"
+basari = """
+Awesome! `part.parse()?` checked every element, pushed valid numbers into the heap `Vec`, and returned `Ok(clean_list)`!
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `u32`, found `Result"
+neden = """
+`part.parse()` returns `Result<u32, ParseIntError>`, not a plain `u32`! You forgot the trailing `?` to unwrap the number or propagate errors!
+"""
+cozum = """
+Add `?` at the end of `parse()` on the first `▸` line:
+  `let num: u32 = part.parse()?;`
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `Result"
+neden = """
+The function promised `-> Result<Vec<u32>, ParseIntError>`! Either nothing was returned on the final line (`()`) or `clean_list` wasn't wrapped in `Ok(...)`!
+"""
+cozum = """
+On the final `▸` line of the function, write `Ok(clean_list)` with no semicolon!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Grand Combo: struct + trait + Vec + filter + map + assert_eq!"
+gorev = """
+Five lessons in one clean program:
+  • `Billable` is a **`trait`**, implemented by `Product` to calculate its tax-included price.
+  • `cart` in `main` is a **`Vec<Product>`**.
+
+Complete the two `▸` lines in the iterator chain:
+  1. First `▸` line: `.filter(|p| p.in_stock)` to keep only in-stock items,
+  2. Second `▸` line: `.map(|p| p.final_price())` to pull each item's price from the trait method!
+`assert_eq!` will confirm the total is `330`!
+"""
+kod = """
+trait Billable {
+    fn final_price(&self) -> u32;
+}
+
+struct Product {
+    price: u32,
+    in_stock: bool,
+}
+
+impl Billable for Product {
+    fn final_price(&self) -> u32 {
+        self.price + (self.price / 10)
+    }
+}
+
+fn main() {
+    let cart = vec![
+        Product { price: 100, in_stock: true },   // final_price: 110
+        Product { price: 500, in_stock: false },  // out of stock — filtered out!
+        Product { price: 200, in_stock: true },   // final_price: 220
+    ];
+
+    let total_due: u32 = cart
+        .iter()
+>>        
+>>        
+        .sum();
+
+    assert_eq!(total_due, 330);
+    println!("Total due: ${total_due}");
+}
+"""
+beklenen_cikti = "Total due: $330"
+cikti_neden = """
+The program compiled, yet `total_due` didn't equal `330` so `assert_eq!(total_due, 330)` failed!
+Make sure the out-of-stock 500 item is excluded with `.filter(|p| p.in_stock)` and the rest are mapped via `.map(|p| p.final_price())`!
+"""
+cikti_cozum = """
+Complete both `▸` lines in order:
+  1. `.filter(|p| p.in_stock)`
+  2. `.map(|p| p.final_price())`
+"""
+basari = """
+Fantastic! `struct` + `trait` + `Vec` + closures + `.iter().filter().map().sum()` + `assert_eq!` all worked together in one modern Rust program. You're ready for Modules and the final stretch!
+"""
+
+[[adim.hata]]
+kod = "E0277"
+neden = """
+`.sum()` cannot add `&Product` structs directly — first turn each item into its `u32` price with `.map(|p| p.final_price())`!
+"""
+cozum = """
+1. First `▸` line: `.filter(|p| p.in_stock)`
+2. Second `▸` line: `.map(|p| p.final_price())`
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Integration Question"
+soru = "Inside a `for` loop, if `let val = process(x)?;` returns `Err` on the 3rd element, what happens?"
+secenekler = [
+  "`?` immediately exits the loop and the enclosing function, returning that `Err` to the caller",
+  "Skips only the 3rd element and continues with the 4th",
+  "Clears the vector and returns `Ok`",
+]
+dogru = 1
+aciklama = """
+Spot on! When Loops (Lesson 7), Collections (Lesson 15), and `?` (Lesson 16) combine, `?` performs an early return on the very first error!
+"""
+[adim.yanlis]
+2 = "To skip invalid elements silently you'd use `if let Ok(val) = ...`; `?` always exits the function with `Err` on the first failure!"
+3 = "`?` never turns an `Err` into an `Ok`; it propagates the `Err` directly."

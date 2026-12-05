@@ -1,0 +1,171 @@
+# Lesson 21 — All Topics: Sequential Bug Hunt
+# Combines mod, pub, const, struct, enum, Option, Result/?, trait, &, mut, Vec, HashMap, iter.
+# 5 clean, classic bugs (`E0603`, `E0004`, `E0308` x2, `E0384`) shown ONE AT A TIME (`tek_hata_modu = true`).
+
+baslik = "🕵️ Bug Hunt: Repair the Code"
+ara_ders = true
+
+[[adim]]
+tur = "anlatim"
+baslik = "Put On Your Detective Hat: Sequential Bug Hunt! 🕵️"
+metin = """
+Before the Capstone Project, let's warm up with a **Bug Hunt!**
+
+You'll inspect a **Smart Library System** that uses everything you've learned (`mod`, `pub`, `const`, `struct`, `enum`, `Option`, `Result`/`?`, `trait`, `&` references, `mut`, `Vec`, `HashMap`, and `.iter()`).
+
+Hidden across the `▸` lines are **5 familiar, clean bugs**.
+**Don't feel overwhelmed!** Thanks to **Sequential Bug Hunt Mode**, the compiler won't dump every error on you at once:
+  1. Press **`[Enter]`** first without changing anything.
+  2. In the Compiler Message box you'll see **only the FIRST error code** (`E0603`, `E0004`, `E0308`, or `E0384`) and its line number (`--> main.rs:line`).
+  3. Sometimes `--> main.rs:` points to a locked line where the bug surfaces; check the `Line X/5` hint in the Error Guide, jump to that `▸` line with `↑` / `↓`, fix it, and press **`[Enter]`** to reveal the next one!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Follow the Error Codes and Hunt All 5 Bugs One by One!"
+tek_hata_modu = true
+gorev = """
+Press **`[Enter]`** first! Read the error code (`E0...`) in the Compiler Message box and the Error Guide hint, fix that `▸` line, and press **`[Enter]`** again to clear all 5 bugs one by one!
+*(Tip: Press `[Tab]` anytime for a solution hint, and `[Alt+↑↓]` to scroll the full file.)*
+"""
+kod = """
+use std::collections::HashMap;
+use std::num::ParseIntError;
+
+mod library {
+    use super::*; // Imports names from the parent scope
+    pub const DAILY_FEE: u32 = 5;
+
+    pub trait Label {
+        fn short_info(&self) -> String;
+    }
+
+    pub enum Genre {
+        Novel,
+        Science,
+    }
+
+    pub struct Book {
+        pub title: String,
+        pub genre: Genre,
+        pub late_fee: Option<u32>,
+    }
+
+    impl Label for Book {
+        fn short_info(&self) -> String {
+            let genre_name = match self.genre {
+                Genre::Novel => "Novel",
+>>                
+            };
+            format!("{} ({genre_name})", self.title)
+        }
+    }
+
+>>    fn calc_fee(days: u32) -> u32 {
+>>        days * DAILY_FEE;
+    }
+
+    pub fn parse_days(text: &str) -> Result<u32, ParseIntError> {
+        let days: u32 = text.parse()?;
+        Ok(days)
+    }
+}
+
+use library::{Book, Genre, Label};
+
+fn shelf_count(list: &Vec<Book>) -> usize {
+    list.len()
+}
+
+fn main() {
+    let mut shelves: HashMap<&str, &str> = HashMap::new();
+    shelves.insert("Science", "A-1 Block");
+
+    let days = library::parse_days("4").unwrap();
+    let archive = vec![
+        Book { title: String::from("Cosmos"), genre: Genre::Science, late_fee: Some(library::calc_fee(days)) },
+        Book { title: String::from("Dune"), genre: Genre::Novel, late_fee: None },
+    ];
+
+>>    let total_books = shelf_count(archive);
+>>    let overdue_count = 0;
+
+    for b in &archive {
+        if let Some(_) = b.late_fee {
+            overdue_count += 1;
+        }
+        println!("{}", b.short_info());
+    }
+
+    // filter_map keeps only Some(...) fees and sums their u32 values
+    let total_fee: u32 = archive.iter().filter_map(|b| b.late_fee).sum();
+    assert_eq!(total_fee, 20);
+    println!("Books: {total_books}, Overdue: {overdue_count}, Fee: ${total_fee} (100% Repaired - Shelf: {})", shelves["Science"]);
+}
+"""
+beklenen_cikti = "Books: 2, Overdue: 1, Fee: $20"
+basari = """
+CONGRATS, DETECTIVE! 🕵️🎉
+You read 5 real compiler error codes (`E0603` privacy, `E0004` missing `match` arm, `E0308` stray `;`, `E0308` missing `&` borrow, and `E0384` missing `mut`) and repaired an entire multi-module system step by step!
+"""
+
+[[adim.hata]]
+kod = "E0603"
+neden = """
+`main` calls `library::calc_fee(days)`, yet `calc_fee` inside `mod library` is private (`function calc_fee is private`)!
+"""
+cozum = """
+Move to the 2nd `▸` line (`Line 2/5`) and add `pub` in front of `fn calc_fee`:
+  `pub fn calc_fee(days: u32) -> u32 {`
+"""
+
+[[adim.hata]]
+kod = "E0004"
+neden = """
+`match self.genre` handles `Genre::Novel`, yet `Genre::Science` is missing (`non-exhaustive patterns: Genre::Science not covered`)!
+"""
+cozum = """
+On the 1st `▸` line (`Line 1/5`), add the missing variant arm:
+  `Genre::Science => "Science",`
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `u32`, found `()`"
+neden = """
+`calc_fee` promises `-> u32`, yet the trailing semicolon (`;`) on `days * DAILY_FEE;` turns it into a statement returning empty `()`!
+"""
+cozum = """
+Move to the 3rd `▸` line (`Line 3/5`) and delete the trailing `;` so it reads `days * DAILY_FEE`!
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `&str`, found `()`"
+neden = """
+`match self.genre` expects a `&str` for `genre_name`, yet the `Genre::Science` arm returned `()` (for example via `println!`)!
+"""
+cozum = """
+On the 1st `▸` line (`Line 1/5`), return a plain string slice: `Genre::Science => "Science",`
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `&Vec"
+neden = """
+`shelf_count` borrows `&Vec<Book>` so it doesn't move ownership, yet `shelf_count(archive)` forgot `&`!
+"""
+cozum = """
+On the 4th `▸` line (`Line 4/5`), put `&` before `archive`:
+  `let total_books = shelf_count(&archive);`
+"""
+
+[[adim.hata]]
+kod = "E0384"
+neden = """
+`overdue_count` is incremented inside the loop (`overdue_count += 1;`), yet `mut` was omitted when declaring it!
+"""
+cozum = """
+On the 5th `▸` line (`Line 5/5`), add `mut` after `let`:
+  `let mut overdue_count = 0;`
+"""

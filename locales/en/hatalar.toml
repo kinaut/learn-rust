@@ -1,0 +1,538 @@
+# General error guide (English)
+# Used whenever a lesson step does not define a step-specific `[[adim.hata]]`.
+#   kod   = Rust error code (e.g. "E0425")
+#   desen = Substring matched against compiler diagnostics without an error code
+# Two-stage pedagogy: `neden` is shown first; `cozum` is revealed on [Tab].
+
+[[hata]]
+desen = "expected one of `.`, `;`"
+neden = """
+The compiler expected a semicolon (`;`) to mark the end of a statement, but reached the next line without finding one!
+
+Without a semicolon, the compiler cannot tell where one instruction ends and the next begins.
+"""
+cozum = """
+Look just above the line marked with `^` in the Compiler Message box and add `;` at the end of that previous statement.
+"""
+
+[[hata]]
+desen = "expected `;`"
+neden = """
+The compiler expected a semicolon (`;`) to end a statement, but couldn't find it.
+
+Without a semicolon, the compiler cannot tell where one instruction ends and the next begins — like running two sentences together without a period.
+"""
+cozum = """
+Check where the compiler's `^` caret points. Usually the line right before it is missing a trailing semicolon. Add `;` to the end of that statement.
+"""
+
+[[hata]]
+kod = "E0384"
+neden = """
+The compiler says `cannot assign twice to immutable variable`!
+In Rust, all variables are immutable by default for safety.
+"""
+cozum = """
+Add `mut` to the original `let` declaration (`let mut x = ...;`), or declare a new variable with the same name using `let` (shadowing).
+"""
+
+[[hata]]
+kod = "E0601"
+neden = """
+The compiler says `main function not found`: every executable Rust program starts at `fn main()`, but no `main` function was found here.
+"""
+cozum = """
+Make sure your program defines a `fn main() { ... }` entry function spelled `main` with no typos.
+"""
+
+[[hata]]
+kod = "E0765"
+neden = """
+You started a string with a double quote (`"`) but never closed it. The compiler scanned all the way to the end of the file looking for the closing quote.
+
+Quotes mark where text starts and ends. Without a closing quote, the compiler thinks the rest of the file is still part of that text.
+"""
+cozum = """
+Add the closing double quote (`"`) right where your text ends. Every opening quote needs a matching closing quote.
+"""
+
+[[hata]]
+desen = "unterminated double quote string"
+neden = """
+You started a string with a double quote (`"`) but never closed it. The compiler looked for the closing quote and couldn't find it.
+"""
+cozum = """
+Add the closing double quote (`"`) where your text ends. Every opening quote must have a closing partner.
+"""
+
+[[hata]]
+desen = "unclosed delimiter"
+neden = """
+You opened a parenthesis, brace, or bracket but never closed it. In Rust, every opening `(`, `{`, or `[` must have a matching closing partner.
+
+Remember the room analogy: `{` opens a room's door and `}` closes it. If the door stays open, the compiler doesn't know where the room ends.
+"""
+cozum = """
+Check the symbol marked `unclosed delimiter` in the compiler message; its closing partner is missing. Count your pairs carefully: `(...)`, `{...}`, `[...]`.
+"""
+
+[[hata]]
+desen = "mismatched closing delimiter"
+neden = """
+You opened with one kind of bracket and closed with a different kind — for example opening with `(` and closing with `}`.
+"""
+cozum = """
+Match every opening delimiter with its own closing partner: `(` with `)`, `{` with `}`, and `[` with `]`.
+"""
+
+[[hata]]
+desen = "cannot find macro"
+neden = """
+The compiler doesn't recognize the macro name you typed. Most likely a letter is missing, extra, or misspelled.
+
+Computers don't guess what you meant: `printn!` and `println!` are two completely different names to `rustc`.
+"""
+cozum = """
+Check the macro name letter by letter. The compiler often prints `help: a macro with a similar name exists` at the bottom of the message.
+"""
+
+[[hata]]
+kod = "E0425"
+neden = """
+The compiler cannot find a name you used (`cannot find value`). Either that variable was never created in memory, or it is spelled differently.
+
+Names must match character for character. Rust stops you before the program runs if you try to read something that does not exist.
+"""
+cozum = """
+First check whether the name was declared with `let`. If it was, verify that the spelling and capitalization match everywhere.
+"""
+
+[[hata]]
+kod = "E0308"
+neden = """
+The compiler says `mismatched types`. A value of one type (for example a number) was expected, but a value of another type (for example text) was provided.
+
+Every value in memory has a type that determines how much space it takes and what operations are allowed. Rust refuses to mix incompatible types silently.
+"""
+cozum = """
+Read the `expected` and `found` labels in the Compiler Message box: they tell you exactly what was expected versus what you supplied. Adjust the value to match the expected type.
+"""
+
+[[hata]]
+kod = "E0423"
+neden = """
+The compiler expected a normal function, but the name you wrote belongs to a macro (or another item). In Rust, macros end with an exclamation mark (`!`) to distinguish them from functions.
+"""
+cozum = """
+If you meant to call a macro like `println`, add `!` right after its name with no space: `println!(...)`.
+"""
+
+[[hata]]
+kod = "E0382"
+neden = """
+The compiler says `borrow of moved value`. You transferred ownership of a heap-allocated value to another variable or function (`move`) and then tried to use the old variable again.
+
+To prevent freeing the same memory twice (`double free`), Rust immediately invalidates the previous owner after a move.
+"""
+cozum = """
+There are two main approaches:
+  1. Borrow a reference with `&` instead of moving ownership (usually the fastest and cleanest choice).
+  2. Call `.clone()` if you genuinely need two independent copies on the heap.
+"""
+
+[[hata]]
+kod = "E0596"
+desen = "not declared as mutable"
+neden = """
+You tried to call a mutating method (like `.push(...)`, `.insert(...)`, `.push_str(...)`) or take a `&mut` reference on a variable that was declared immutable!
+"""
+cozum = """
+Add `mut` to the `let` declaration of that variable (`let mut list = ...;`).
+"""
+
+[[hata]]
+kod = "E0596"
+neden = """
+The compiler says you tried to modify data behind a read-only `&` reference. Just like variables, references in Rust are immutable by default.
+"""
+cozum = """
+To modify borrowed data, both the variable itself must be `mut` and the reference must be `&mut` (a mutable reference).
+"""
+
+[[hata]]
+kod = "E0499"
+neden = """
+You tried to create more than one mutable reference (`&mut`) to the same data at the same time (`cannot borrow as mutable more than once at a time`).
+
+If two places mutate the same memory simultaneously, data corruption (`data race`) can happen. Rust prevents this at compile time.
+"""
+cozum = """
+Finish using the first `&mut` reference before creating the second one, or rethink whether you actually need two simultaneous mutable references.
+"""
+
+[[hata]]
+kod = "E0502"
+neden = """
+You tried to borrow data mutably (`&mut`) while an immutable read reference (`&`) to the same data is still active.
+
+Nobody wants data to change out from under them while they are reading it! Rust protects readers by forbidding this.
+"""
+cozum = """
+Make sure all uses of the read-only (`&`) references finish before you create the mutable (`&mut`) borrow.
+"""
+
+[[hata]]
+kod = "E0004"
+neden = """
+The compiler says `non-exhaustive patterns`!
+Your `match` expression forgot to handle at least one possible variant (`None`, `Err`, or an `enum` variant). Rust never leaves any case to chance.
+"""
+cozum = """
+Look at the `not covered` line in the Compiler Message box — it names the exact missing variant. Add a `Variant => ...,` arm for it (or a catch-all `_ => ...,` arm).
+"""
+
+[[hata]]
+kod = "E0046"
+neden = """
+You wrote `impl Trait for Type`, but left out at least one method required by that trait (`not all trait items implemented`).
+"""
+cozum = """
+Check the `missing:` line in the compiler message and implement that method inside your `impl` block with the exact signature declared in the `trait`.
+"""
+
+[[hata]]
+kod = "E0061"
+neden = """
+You called a function with too few or too many arguments (`this function takes X arguments but Y arguments were supplied`).
+"""
+cozum = """
+Check the function's parameter list inside `(...)` and pass the exact number of comma-separated values it expects.
+"""
+
+[[hata]]
+kod = "E0106"
+neden = """
+The compiler says `missing lifetime specifier`. The function returns a reference, but it's ambiguous which input reference's lifetime the returned reference depends on.
+"""
+cozum = """
+Add `<'a>` after the function name and annotate the related input and output references with `&'a ...` (check the `help:` line in the Compiler Message box).
+"""
+
+[[hata]]
+kod = "E0277"
+desen = "cannot add"
+neden = """
+The compiler says it cannot directly add two different number types (such as a floating-point `f64` and an integer)!
+Rust never converts numeric types behind your back, so both numbers must have the same type.
+"""
+cozum = """
+When adding to a float, write the other number as a float too (for example `2.0` instead of `2`, or `1.0` instead of `1`).
+"""
+
+[[hata]]
+kod = "E0277"
+desen = "the size for values of type"
+neden = """
+The compiler says you tried to hold a dynamically sized string slice (`str`) directly without a reference!
+String slices must always be borrowed behind `&`.
+"""
+cozum = """
+Put `&` in front of your slice expression (for example `&text[0..2]`).
+"""
+
+[[hata]]
+kod = "E0277"
+desen = "doesn't implement `std::fmt::Display`"
+neden = """
+The type you tried to print with `{}` inside `println!` (such as an array, `Vec`, or custom `struct`) doesn't know how to format itself as plain user-facing text (`Display`).
+"""
+cozum = """
+Use `{:?}` instead of `{}` for debug formatting (`println!("{:?}", value);`). For your own `struct`/`enum`, add `#[derive(Debug)]` above its definition.
+"""
+
+[[hata]]
+kod = "E0277"
+desen = "`?` operator can only be used"
+neden = """
+The `?` operator can only be used inside a function that returns `Result` or `Option`; this function's return type isn't compatible.
+"""
+cozum = """
+Change the function's return type to `Result<..., ...>` (or `Option<...>`), or unpack the value explicitly with `match` / `if let`.
+"""
+
+[[hata]]
+kod = "E0277"
+neden = """
+A type you used does not implement the `trait` required by that operation!
+"""
+cozum = """
+Read the `the trait ... is not implemented for ...` line in the Compiler Message box — it states exactly which type is missing which capability.
+"""
+
+[[hata]]
+kod = "E0594"
+neden = """
+You tried to mutate a field or value behind an immutable reference (`&` or `&self`) (`cannot assign to ..., which is behind a & reference`).
+"""
+cozum = """
+Use a mutable reference (`&mut`, or `&mut self` in methods) so mutation is permitted.
+"""
+
+[[hata]]
+kod = "E0599"
+neden = """
+The method name you called after `.` does not exist on this type (`no method named ... found`). You may have misspelled it or called it on the wrong type.
+"""
+cozum = """
+Double-check the spelling of the method name. If a similar method exists, the Compiler Message box will suggest it under `help: there is a method with a similar name`.
+"""
+
+[[hata]]
+kod = "E0603"
+neden = """
+You tried to access a private item inside a `mod` from outside. In Rust, everything inside a module is private by default.
+"""
+cozum = """
+Add the `pub` keyword in front of the item you want to expose (`pub fn ...` or `pub struct ...`).
+"""
+
+[[hata]]
+kod = "E0609"
+neden = """
+You tried to access a field name with `.` that does not exist on this `struct` (`no field ... on type ...`).
+"""
+cozum = """
+Check the field names inside the `struct` definition and fix any spelling mismatch.
+"""
+
+[[hata]]
+desen = "index out of bounds"
+neden = """
+You used an index larger than the array's valid range (`index out of bounds`)!
+Remember: a 3-element array only has valid indices `0`, `1`, and `2`. Rust refuses to read memory outside the array's boundaries.
+"""
+cozum = """
+Check the length of the array and remember counting starts at `0`, so valid indices run from `0` to `length - 1`.
+"""
+
+[[hata]]
+kod = "E0507"
+neden = """
+The compiler says `cannot move out of ... which is behind a shared reference`!
+You tried to pull a non-`Copy` value (like a `String`) out of a struct you only borrowed read-only (`&` or `&self`).
+"""
+cozum = """
+Borrow the inner field instead of moving it out — for example write `match &self.field`!
+"""
+
+[[hata]]
+kod = "E0762"
+neden = """
+You put more than one character inside single quotes (`'...'`) (`character literal may only contain one codepoint`)!
+Unlike Python or JavaScript, in Rust single quotes `'a'` are strictly for a SINGLE `char`. Text strings always use double quotes `"..."`!
+"""
+cozum = """
+Replace the single quotes (`'`) around the text with double quotes (`"..."`).
+"""
+
+[[hata]]
+desen = "format argument must be a string literal"
+neden = """
+You passed a variable or number directly as the first argument to `println!` (`println!(x)`) instead of a double-quoted format string (`"..."`)!
+In Rust, `println!` always expects a quoted format template first.
+"""
+cozum = """
+Put the variable inside curly braces within double quotes: `println!("{variable}");` or `println!("Result: {}", variable);`.
+"""
+
+[[hata]]
+desen = "argument never used"
+neden = """
+You passed a value after a comma in `println!`, but forgot to put a `{}` placeholder inside the double-quoted string for it!
+"""
+cozum = """
+Add `{}` inside the quotes where you want the value to appear (`println!("Value: {}", x);`) or write `println!("Value: {x}");` directly.
+"""
+
+[[hata]]
+kod = "E0433"
+neden = """
+The compiler could not resolve a type or module path (`failed to resolve: use of undeclared type`)!
+For example, writing lowercase `string::from` instead of `String::from`, or mistyping `Option` / `HashMap` / `Vec`.
+"""
+cozum = """
+In Rust, type and enum names start with a capital letter (`String::from`, `Vec::new`, `Some(...)`, `None`, `Ok(...)`, `Err(...)`). Check your capitalization!
+"""
+
+[[hata]]
+kod = "E0412"
+neden = """
+The compiler doesn't recognize the type name in this scope (`cannot find type ... in this scope`). You may have misspelled it (e.g. `int` instead of `i32`, `string` instead of `String`) or missed a `use` import.
+"""
+cozum = """
+Check the Rust type name and capitalization (`i32`, `u32`, `f64`, `bool`, `String`, `Vec`).
+"""
+
+[[hata]]
+kod = "E0282"
+neden = """
+The compiler could not infer which target type you wanted (`type annotations needed`)!
+Methods like `.parse()` or `.collect()` can produce many different types, so the compiler needs an explicit hint.
+"""
+cozum = """
+Add a type annotation (`let x: u32 = text.parse()?;` or `let list: Vec<i32> = ...collect();`) or use turbofish syntax (`parse::<u32>()`).
+"""
+
+[[hata]]
+kod = "E0505"
+neden = """
+You tried to move ownership of a value while an active reference (`&`) to it still exists (`cannot move out of ... because it is borrowed`)!
+You cannot permanently give away an item while someone is still borrowing it.
+"""
+cozum = """
+Wait until the borrowing reference is no longer used before moving the value, or keep passing references instead of moving.
+"""
+
+[[hata]]
+kod = "E0597"
+neden = """
+You tried to keep a reference to a value created inside a short-lived scope (`{ }`) after that scope ended and dropped the value (`borrowed value does not live long enough`)!
+"""
+cozum = """
+Declare the owning variable in an outer (longer-lived) scope, or return an owned value (like `String`) instead of a reference.
+"""
+
+[[hata]]
+kod = "E0373"
+neden = """
+A closure may outlive the current function (for example when returned or sent to another thread), yet it only borrows a local variable by reference (`closure may outlive the current function`)!
+"""
+cozum = """
+Add the `move` keyword before the closure (`move |x| ...`) so it safely takes ownership of the variables it uses.
+"""
+
+[[hata]]
+desen = "positional argument"
+neden = """
+You placed a `{}` placeholder inside `println!`, but forgot to supply a value after a comma to fill that slot!
+"""
+cozum = """
+Provide one value after the comma for each `{}` placeholder (`println!("Result: {}", x);`) or put the variable name inside (`println!("Result: {x}");`).
+"""
+
+[[hata]]
+desen = "invalid format string"
+neden = """
+A curly brace (`{` or `}`) inside `println!` is malformed or unclosed!
+"""
+cozum = """
+Make sure every `{` has a matching `}` (`println!("{value}");`). To print a literal `{`, write it twice: `{{`.
+"""
+
+[[hata]]
+desen = "unexpected closing delimiter"
+neden = """
+You wrote an extra closing bracket (`)`, `}`, or `]`) that doesn't match any opening bracket!
+"""
+cozum = """
+Remove the extra closing bracket highlighted by `^` and verify that all bracket pairs match.
+"""
+
+[[hata]]
+desen = "expected expression"
+neden = """
+The compiler expected a value or expression, but the line is incomplete (like `let x = `) or empty!
+"""
+cozum = """
+Finish writing the value/expression after `=`, `if`, or `in`, then press `[Enter]` again.
+"""
+
+[[hata]]
+desen = "expected item"
+neden = """
+There is an invalid statement or unfilled placeholder (`___`) outside a function (`fn main() { ... }`)!
+"""
+cozum = """
+At top level (outside `main`), only items like `const`, `fn`, `struct`, `enum`, `trait`, `impl`, `mod`, or `use` are allowed. Complete any unfinished placeholder on that line.
+"""
+
+[[hata]]
+desen = "missing type for `const`"
+neden = """
+Rust does not infer types for `const` constants — you must always write the type (`: u32`, `: i32`, `: usize`, etc.) explicitly!
+"""
+cozum = """
+Add a colon and type right after the constant's name (for example `const BONUS: usize = 10;`).
+"""
+
+[[hata]]
+desen = "expected `{`"
+neden = """
+The opening curly brace (`{`) for a `fn`, `if`, `else`, `for`, or `struct` block is missing!
+"""
+cozum = """
+Add `{` at the end of the header line to open the block.
+"""
+
+[[hata]]
+desen = "expected one of `:` or `@`"
+neden = """
+In Rust function signatures, every parameter must declare its type explicitly with a colon (`:`)!
+"""
+cozum = """
+Write `: Type` after each parameter name (for example `fn add(a: i32, b: i32)`).
+"""
+
+[[hata]]
+desen = "linker"
+neden = """
+Rust compiled your code, but could not find the operating system's linker (such as `link.exe` on Windows) needed to build the final executable!
+"""
+cozum = """
+On Windows, install "Desktop development with C++" via Visual Studio Build Tools; on Linux install `build-essential`; on macOS run `xcode-select --install`, then restart your terminal.
+"""
+
+[[hata]]
+kod = "E0368"
+neden = """
+An operator like `+=` cannot be applied directly to a reference (`&mut i32`); you must first dereference it to reach the underlying number!
+"""
+cozum = """
+Put an asterisk (`*`) in front of the reference to modify the value it points to: `*score += 5;`.
+"""
+
+[[hata]]
+kod = "E0369"
+neden = """
+The binary operation you wrote (`+`, `-`, `==`, etc.) is not supported between these two types!
+"""
+cozum = """
+Check the types on both sides of the operator (for example, two `&str` slices cannot be added directly with `+`, or a reference may need `*`).
+"""
+
+[[hata]]
+kod = "E0432"
+neden = """
+The module or item path in your `use` statement could not be found (`unresolved import`).
+"""
+cozum = """
+Check the spelling of each module and function name, the `::` separators, and whether the target item is marked `pub`.
+"""
+
+[[hata]]
+kod = "E0063"
+neden = """
+You created a `struct` instance without providing all of its required fields (`missing field`).
+"""
+cozum = """
+Check the field name after `missing field` in the Compiler Message box and add `field_name: value,` to your struct literal.
+"""
+
+[[hata]]
+kod = "E0615"
+neden = """
+You tried to call a method without parentheses `()` as if it were a field (for example `.sum` instead of `.sum()`)!
+"""
+cozum = """
+Add `()` at the end of the method name.
+"""
