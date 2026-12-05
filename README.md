@@ -35,8 +35,8 @@ Bu uygulama yazdığın her satırı bilgisayarındaki **gerçek Rust derleyicis
    * Metin yazdırma görevlerinde büyük/küçük harf veya noktalama farklarını (*`"Merhaba, Rust!"`* yerine *`"merhaba dünya"`* vb.) kelime sınırı ve sayısal doğruluk korunarak algılar; *"Farklı yazmışsın ama mantık doğru, olur!"* diyerek kabul eder. Matematiksel, ondalıklı (`12.5`) ve işaretli (`-5`) değerlerde ise tam sayısal eşleşme zorunludur.
 4. **Akışı Bozmayan Sağ Üst Arama Çubuğu (`/` veya `Ctrl+F`):**
    * Herhangi bir kavramı, komutu, bayrağı veya hata kodunu unuttuğunda sağ üstteki arama çubuğuna yazarsın; aradığın konunun **`↺ Kısa Tekrar`** özeti bulunduğun adım ile bir sonraki adımın tam arasına dinamik olarak eklenir!
-5. **Koddan Bağımsız Çok Dilli İçerik Mimarisi (`locales/<dil>/`):**
-   * Rust kaynak kodunun içinde hiçbir ders veya arayüz metni gömülü değildir. Yeni bir dil eklemek için `locales/tr/` klasörünü `locales/en/` olarak kopyalayıp metinleri çevirmek yeterlidir.
+5. **Dahili Türkçe & İngilizce Dil Desteği (`locales/<dil>/`):**
+   * İlk açılışta terminal içinde **Dil Seçim Ekranı (`English` / `Türkçe`)** açılır ve tercihin hatırlanır. İstediğin zaman `--lang en` veya `--lang tr` ile doğrudan dilediğin dilde başlatabilir, yeni bir dil eklemek için `locales/en/` klasörünü kopyalayabilirsin.
 
 ---
 

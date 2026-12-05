@@ -123,6 +123,40 @@ pub fn sifirla(dil: &str) {
     }
 }
 
+fn dil_tercihi_yolu() -> PathBuf {
+    uygulama_veri_dizini().join("language.txt")
+}
+
+/// Kullanıcının daha önce seçtiği dili okur (yoksa veya geçersizse `None`).
+pub fn kayitli_dil_yukle() -> Option<String> {
+    kayitli_dil_yukle_yoldan(&dil_tercihi_yolu())
+}
+
+fn kayitli_dil_yukle_yoldan(yol: &Path) -> Option<String> {
+    let metin = std::fs::read_to_string(yol).ok()?;
+    let kod = metin.trim();
+    gecerli_dil_kodu_mu(kod).then(|| kod.to_string())
+}
+
+/// Kullanıcının seçtiği dili bir sonraki açılışta hatırlamak üzere atomik olarak kaydeder.
+pub fn kayitli_dil_kaydet(dil: &str) {
+    let _ = kayitli_dil_kaydet_yola(&dil_tercihi_yolu(), dil);
+}
+
+fn kayitli_dil_kaydet_yola(yol: &Path, dil: &str) -> std::io::Result<()> {
+    if !gecerli_dil_kodu_mu(dil) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "invalid language code",
+        ));
+    }
+    atomik_yaz(yol, dil)
+}
+
+pub fn kayitli_dil_sifirla() {
+    let _ = std::fs::remove_file(dil_tercihi_yolu());
+}
+
 #[cfg(test)]
 mod testler {
     use super::*;
@@ -143,5 +177,31 @@ mod testler {
         assert!(dosya_yolu("../etc").is_none());
         assert!(dosya_yolu("").is_none());
         assert!(dosya_yolu("tr").is_some());
+    }
+
+    #[test]
+    fn dil_tercihi_kaydet_yukle_ve_sifirla_sorunsuz_calisir() {
+        let gecici_kok = std::env::temp_dir().join(format!(
+            "rust_ogrenme_dil_tercihi_test_{}",
+            std::process::id()
+        ));
+        let hedef = gecici_kok.join("language.txt");
+        let _ = std::fs::remove_file(&hedef);
+
+        // 1) İlk açılışta kayıt yok
+        assert_eq!(kayitli_dil_yukle_yoldan(&hedef), None);
+        // 2) Geçersiz dil kodu reddedilmeli
+        assert!(kayitli_dil_kaydet_yola(&hedef, "../hack").is_err());
+        // 3) İngilizce kaydet -> geri yükle
+        kayitli_dil_kaydet_yola(&hedef, "en").unwrap();
+        assert_eq!(kayitli_dil_yukle_yoldan(&hedef).as_deref(), Some("en"));
+        // 4) Türkçe üzerine kaydet -> geri yükle
+        kayitli_dil_kaydet_yola(&hedef, "tr").unwrap();
+        assert_eq!(kayitli_dil_yukle_yoldan(&hedef).as_deref(), Some("tr"));
+        // 5) Sıfırla -> tekrar None
+        std::fs::remove_file(&hedef).unwrap();
+        assert_eq!(kayitli_dil_yukle_yoldan(&hedef), None);
+
+        let _ = std::fs::remove_dir_all(&gecici_kok);
     }
 }

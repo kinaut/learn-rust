@@ -33,7 +33,7 @@ OPTIONS:
 ";
 
 struct Ayarlar {
-    dil: String,
+    dil: Option<String>,
     ders: Option<usize>,
     sifirla: bool,
     kaynak: icerik::Kaynak,
@@ -42,7 +42,7 @@ struct Ayarlar {
 
 fn argumanlari_coz<I: Iterator<Item = String>>(mut args: I) -> Result<Option<Ayarlar>, String> {
     let mut a = Ayarlar {
-        dil: "tr".into(),
+        dil: None,
         ders: None,
         sifirla: false,
         kaynak: icerik::Kaynak::Gomulu,
@@ -65,7 +65,7 @@ fn argumanlari_coz<I: Iterator<Item = String>>(mut args: I) -> Result<Option<Aya
                 if !icerik::gecerli_dil_kodu_mu(&kod) {
                     return Err(format!("invalid language code '{kod}'"));
                 }
-                a.dil = kod;
+                a.dil = Some(kod);
             }
             "--lesson" => {
                 let v = args
@@ -86,6 +86,175 @@ fn argumanlari_coz<I: Iterator<Item = String>>(mut args: I) -> Result<Option<Aya
         }
     }
     Ok(Some(a))
+}
+
+fn dil_gorunen_adi(kod: &str) -> String {
+    match kod {
+        "tr" => "Türkçe (tr)".to_string(),
+        "en" => "English (en)".to_string(),
+        diger => diger.to_uppercase(),
+    }
+}
+
+enum DilSecimOlayi {
+    Devam,
+    Secildi(String),
+    Iptal,
+}
+
+fn dil_secim_tusu(
+    diller: &[String],
+    secili: &mut usize,
+    tus: crossterm::event::KeyEvent,
+) -> DilSecimOlayi {
+    use crossterm::event::{KeyCode, KeyModifiers};
+    let ctrl =
+        tus.modifiers.contains(KeyModifiers::CONTROL) && !tus.modifiers.contains(KeyModifiers::ALT);
+    if ctrl
+        && matches!(
+            tus.code,
+            KeyCode::Char('c') | KeyCode::Char('C') | KeyCode::Char('q') | KeyCode::Char('Q')
+        )
+    {
+        return DilSecimOlayi::Iptal;
+    }
+    match tus.code {
+        KeyCode::Esc | KeyCode::Char('q') | KeyCode::Char('Q') => DilSecimOlayi::Iptal,
+        KeyCode::Up => {
+            *secili = secili.saturating_sub(1);
+            DilSecimOlayi::Devam
+        }
+        KeyCode::Down => {
+            if !diller.is_empty() {
+                *secili = (*secili + 1).min(diller.len() - 1);
+            }
+            DilSecimOlayi::Devam
+        }
+        KeyCode::Char(c) if c.is_ascii_digit() => {
+            let k = c.to_digit(10).unwrap() as usize;
+            if k >= 1 && k <= diller.len() {
+                *secili = k - 1;
+                return DilSecimOlayi::Secildi(diller[k - 1].clone());
+            }
+            DilSecimOlayi::Devam
+        }
+        KeyCode::Enter => {
+            if let Some(kod) = diller.get(*secili) {
+                DilSecimOlayi::Secildi(kod.clone())
+            } else {
+                DilSecimOlayi::Iptal
+            }
+        }
+        _ => DilSecimOlayi::Devam,
+    }
+}
+
+fn dil_secici_ciz(f: &mut ratatui::Frame, diller: &[String], secili: usize) {
+    use ratatui::layout::{Alignment, Constraint, Direction, Layout};
+    use ratatui::style::{Color, Modifier, Style};
+    use ratatui::text::{Line, Span};
+    use ratatui::widgets::{Block, BorderType, Borders, Paragraph, Wrap};
+
+    let alan = f.area();
+    if alan.width < 32 || alan.height < 8 {
+        f.render_widget(
+            Paragraph::new("Select language (↑↓ / Enter)").wrap(Wrap { trim: true }),
+            alan,
+        );
+        return;
+    }
+
+    let kutu_gen = 58.min(alan.width.saturating_sub(2));
+    let kutu_yuk = ((diller.len() as u16) + 9).min(alan.height.saturating_sub(2));
+    let dikey = Layout::default()
+        .direction(Direction::Vertical)
+        .constraints([
+            Constraint::Min(0),
+            Constraint::Length(kutu_yuk),
+            Constraint::Min(0),
+        ])
+        .split(alan);
+    let yatay = Layout::default()
+        .direction(Direction::Horizontal)
+        .constraints([
+            Constraint::Min(0),
+            Constraint::Length(kutu_gen),
+            Constraint::Min(0),
+        ])
+        .split(dikey[1]);
+
+    let vurgu = Color::Rgb(247, 76, 0);
+    let altin = Color::Rgb(215, 153, 33);
+    let mut satirlar = vec![
+        Line::from(Span::styled(
+            "🦀 Learn Rust by Doing / Rust'ı Yaparak Öğren",
+            Style::default().fg(vurgu).add_modifier(Modifier::BOLD),
+        )),
+        Line::default(),
+        Line::from(Span::styled(
+            "Choose your language / Dilinizi seçin:",
+            Style::default().fg(Color::Reset),
+        )),
+        Line::default(),
+    ];
+
+    for (i, kod) in diller.iter().enumerate() {
+        let aktif = i == secili;
+        let isaret = if aktif { "▸" } else { " " };
+        let stil = if aktif {
+            Style::default()
+                .fg(altin)
+                .add_modifier(Modifier::BOLD | Modifier::REVERSED)
+        } else {
+            Style::default().fg(Color::Reset)
+        };
+        satirlar.push(Line::from(Span::styled(
+            format!("  {isaret} {}) {}  ", i + 1, dil_gorunen_adi(kod)),
+            stil,
+        )));
+    }
+
+    satirlar.push(Line::default());
+    satirlar.push(Line::from(Span::styled(
+        "[↑↓ / 1-2] Select / Seç · [Enter] Start / Başla · [q] Quit",
+        Style::default().fg(Color::DarkGray),
+    )));
+
+    let blok = Block::default()
+        .borders(Borders::ALL)
+        .border_type(BorderType::Rounded)
+        .border_style(Style::default().fg(vurgu))
+        .title(Span::styled(
+            " Language / Dil ",
+            Style::default().fg(vurgu).add_modifier(Modifier::BOLD),
+        ));
+
+    f.render_widget(
+        Paragraph::new(satirlar)
+            .alignment(Alignment::Center)
+            .wrap(Wrap { trim: false })
+            .block(blok),
+        yatay[1],
+    );
+}
+
+fn dil_sec_ekrani(
+    terminal: &mut ratatui::DefaultTerminal,
+    diller: &[String],
+) -> std::io::Result<Option<String>> {
+    let mut secili = diller.iter().position(|d| d == "tr").unwrap_or(0);
+    loop {
+        terminal.draw(|f| dil_secici_ciz(f, diller, secili))?;
+        if let Event::Key(tus) = event::read()?
+            && matches!(tus.kind, KeyEventKind::Press | KeyEventKind::Repeat)
+        {
+            match dil_secim_tusu(diller, &mut secili, tus) {
+                DilSecimOlayi::Devam => {}
+                DilSecimOlayi::Secildi(kod) => return Ok(Some(kod)),
+                DilSecimOlayi::Iptal => return Ok(None),
+            }
+        }
+    }
 }
 
 /// Terminal durumunu (BracketedPaste + Raw Mode + AlternateScreen) normal çıkışta ve
@@ -125,20 +294,55 @@ fn main() {
         }
     };
 
+    let mevcut_diller = ayarlar.kaynak.diller();
     if ayarlar.dilleri_listele {
-        for d in ayarlar.kaynak.diller() {
+        for d in &mevcut_diller {
             println!("{d}");
         }
         return;
     }
 
-    if ayarlar.sifirla {
-        ilerleme::sifirla(&ayarlar.dil);
+    if ayarlar.sifirla && ayarlar.dil.is_none() {
+        ilerleme::kayitli_dil_sifirla();
     }
 
-    let icerik = match icerik::yukle(&ayarlar.kaynak, &ayarlar.dil) {
+    // Dil seçimi: --lang verilmişse doğrudan kullan; yoksa kayıtlı tercihe bak;
+    // ilk açılışta (birden fazla dil varsa) tek seferlik interaktif dil seçim ekranını aç.
+    let mut muhafiz_opt: Option<TerminalMuhafizi> = None;
+    let dil = if let Some(verilen) = ayarlar.dil.clone() {
+        verilen
+    } else if let Some(kayitli) = ilerleme::kayitli_dil_yukle()
+        && mevcut_diller.contains(&kayitli)
+    {
+        kayitli
+    } else if mevcut_diller.len() == 1 {
+        mevcut_diller[0].clone()
+    } else if mevcut_diller.len() > 1 {
+        let mut m = TerminalMuhafizi::baslat();
+        let secim = match dil_sec_ekrani(&mut m.terminal, &mevcut_diller) {
+            Ok(Some(kod)) => kod,
+            Ok(None) => return,
+            Err(e) => {
+                drop(m);
+                eprintln!("error: {e}");
+                std::process::exit(1);
+            }
+        };
+        ilerleme::kayitli_dil_kaydet(&secim);
+        muhafiz_opt = Some(m);
+        secim
+    } else {
+        "tr".to_string()
+    };
+
+    if ayarlar.sifirla {
+        ilerleme::sifirla(&dil);
+    }
+
+    let icerik = match icerik::yukle(&ayarlar.kaynak, &dil) {
         Ok(i) => i,
         Err(e) => {
+            drop(muhafiz_opt);
             eprintln!("error: content could not be loaded:\n{e}");
             std::process::exit(1);
         }
@@ -147,6 +351,7 @@ fn main() {
     if let Some(hedef) = ayarlar.ders
         && hedef >= icerik.dersler.len()
     {
+        drop(muhafiz_opt);
         eprintln!(
             "error: lesson {hedef} out of range (available lessons: 0..{})",
             icerik.dersler.len() - 1
@@ -155,7 +360,7 @@ fn main() {
     }
 
     let (kayitli, bozuk_yedek) = if !ayarlar.sifirla {
-        match ilerleme::yukle(&ayarlar.dil) {
+        match ilerleme::yukle(&dil) {
             ilerleme::YuklemeDurumu::Yuklendi(k) => (Some(k), None),
             ilerleme::YuklemeDurumu::Yok => (None, None),
             ilerleme::YuklemeDurumu::BozukYedeklendi(yol) => (None, Some(yol)),
@@ -164,7 +369,6 @@ fn main() {
         (None, None)
     };
 
-    let dil = ayarlar.dil.clone();
     let mut app = app::App::yeni(icerik, ayarlar.ders, kayitli);
     if let Some(yedek) = bozuk_yedek {
         app.bildirim = Some(
@@ -176,7 +380,7 @@ fn main() {
     app.rustc_kontrol_uyarisi();
 
     let sonuc = {
-        let mut muhafiz = TerminalMuhafizi::baslat();
+        let mut muhafiz = muhafiz_opt.unwrap_or_else(TerminalMuhafizi::baslat);
         dongu(&mut muhafiz.terminal, &mut app, &dil, true)
     };
 
@@ -1420,6 +1624,98 @@ mod entegrasyon_testleri {
         let icerik2 = icerik::yukle(&icerik::Kaynak::Gomulu, "tr").unwrap();
         let app2 = app::App::yeni(icerik2, None, Some(geri));
         assert_eq!(app2.kuyruk.konum, app.kuyruk.konum);
+    }
+
+    #[test]
+    fn dil_secim_ekrani_klavye_ve_farkli_boyutlarda_hatasiz_calisir() {
+        // Test Yolu 1: TUI çizimi (geniş, standart, dar) + ok tuşları + rakam tuşları + Esc/Ctrl+C
+        let diller = icerik::Kaynak::Gomulu.diller();
+        assert!(diller.contains(&"en".to_string()));
+        assert!(diller.contains(&"tr".to_string()));
+
+        let mut secili = 0usize;
+        for (w, h) in [(120, 40), (80, 24), (30, 8)] {
+            let mut terminal = Terminal::new(TestBackend::new(w, h)).unwrap();
+            terminal
+                .draw(|f| dil_secici_ciz(f, &diller, secili))
+                .unwrap();
+        }
+
+        // Ok tuşları + Enter
+        assert!(matches!(
+            dil_secim_tusu(&diller, &mut secili, tus_bas(KeyCode::Down)),
+            DilSecimOlayi::Devam
+        ));
+        assert_eq!(secili, 1);
+        assert!(matches!(
+            dil_secim_tusu(&diller, &mut secili, tus_bas(KeyCode::Enter)),
+            DilSecimOlayi::Secildi(ref k) if k == &diller[1]
+        ));
+
+        // Rakam tuşuyla (1 -> en, 2 -> tr) doğrudan seçim
+        assert!(matches!(
+            dil_secim_tusu(&diller, &mut secili, tus_bas(KeyCode::Char('1'))),
+            DilSecimOlayi::Secildi(ref k) if k == &diller[0]
+        ));
+        assert!(matches!(
+            dil_secim_tusu(&diller, &mut secili, tus_bas(KeyCode::Char('2'))),
+            DilSecimOlayi::Secildi(ref k) if k == &diller[1]
+        ));
+
+        // Esc ve Ctrl+C ile temiz iptal
+        assert!(matches!(
+            dil_secim_tusu(&diller, &mut secili, tus_bas(KeyCode::Esc)),
+            DilSecimOlayi::Iptal
+        ));
+        assert!(matches!(
+            dil_secim_tusu(
+                &diller,
+                &mut secili,
+                KeyEvent::new(KeyCode::Char('c'), KeyModifiers::CONTROL)
+            ),
+            DilSecimOlayi::Iptal
+        ));
+    }
+
+    #[test]
+    fn iki_dilli_en_ve_tr_ucdan_uca_gercek_rustc_ile_calisir() {
+        // Test Yolu 3: Hem English hem Türkçe paketleri gerçek App + UI + rustc ile bağımsız çalışmalı
+        for (dil, beklenen_baslik, kod_satiri) in [
+            (
+                "en",
+                "Learn Rust by Doing",
+                "    println!(\"Hello, Rust!\");",
+            ),
+            (
+                "tr",
+                "Rust'ı Yaparak Öğren",
+                "    println!(\"Merhaba, Rust!\");",
+            ),
+        ] {
+            let icerik = icerik::yukle(&icerik::Kaynak::Gomulu, dil).unwrap();
+            assert_eq!(icerik.ui("uygulama_adi"), beklenen_baslik);
+            assert_eq!(icerik.dersler.len(), 24);
+
+            let mut app = app::App::yeni(icerik, Some(2), None);
+            while !matches!(app.durum, app::AdimDurumu::Kod { .. }) {
+                app.tus(tus_bas(KeyCode::Enter));
+            }
+            satira_yaz(&mut app, kod_satiri);
+            app.tus(tus_bas(KeyCode::Enter));
+            app.bekleyen_derlemeyi_yap();
+            assert!(
+                matches!(
+                    app.durum,
+                    app::AdimDurumu::Kod {
+                        sonuc: Some(app::KodSonucu::Basarili { .. }),
+                        ..
+                    }
+                ),
+                "'{dil}' dil paketinde Ders 2 Kod 1 başarılı olmalıydı!"
+            );
+            let mut terminal = Terminal::new(TestBackend::new(100, 30)).unwrap();
+            terminal.draw(|f| ui::ciz(f, &app)).unwrap();
+        }
     }
 
     #[test]
