@@ -1,0 +1,155 @@
+# Ders 15 — Yaygın Koleksiyonlar: Vec, String ve HashMap
+# Kaynak: Rust Programlama Dili kitabı — Bölüm 8 "Yaygın Koleksiyonlar"
+
+baslik = "Koleksiyonlar (Vec ve HashMap)"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Büyüyüp Küçülebilen Listeler: Vektörler (Vec<T>)"
+metin = """
+4. derste öğrendiğimiz dizilerin (`[1, 2, 3]`) boyutu sabitti; sonradan yeni eleman ekleyemiyorduk. Peki bir alışveriş sepetine veya mesaj listesine çalışma sırasında sürekli yeni elemanlar eklemek istediğimizde ne kullanırız?
+
+Cevap: **Vektör (`Vec<T>`)**! Vektörler verilerini **Yığında (`Heap`)** yan yana tutar ve ihtiyaca göre otomatik büyür:
+
+  let mut sayilar: Vec<i32> = Vec::new();   // Boş bir vektör oluşturur
+  sayilar.push(10);                         // Sonuna eleman ekler
+
+Ya da başlangıç elemanlarını biliyorsak Rust'ın çok pratik **`vec!`** makrosunu kullanırız:
+  `let mut notlar = vec![70, 85, 90];`
+  `notlar.push(100);`
+
+**Güvenli Eleman Okuma (`.get()`):**
+  • `notlar[0]` doğrudan elemanı verir ama olmayan `notlar[99]` indeksini istersen program panikler ve durur!
+  • `notlar.get(99)` ise az önce öğrendiğimiz **`Option`** döndürür: Eleman varsa `Some(&deger)`, yoksa çökmeden `None` verir!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Vektöre eleman ekle"
+gorev = """
+`sepet` vektörü `vec!["Elma", "Ekmek"]` ile oluşturulmuş (`mut` olduğuna dikkat et!).
+
+Boş `▸` satırında `.push(...)` metodunu kullanarak sepete `"Süt"` elemanını ekle ki toplam ürün sayısı `3` olsun ve son eleman ekrana yazdırılsın!
+"""
+kod = """
+fn main() {
+    let mut sepet = vec!["Elma", "Ekmek"];
+>>    
+    println!("Ürün sayısı: {}, Son eklenen: {}", sepet.len(), sepet[2]);
+}
+"""
+beklenen_cikti = "Ürün sayısı: 3, Son eklenen: Süt"
+basari = """
+Harika! `sepet.push("Süt");` çağrısıyla yığındaki vektöre yeni bir eleman ekledin. Vektör kendi kapsam (`{ }`) odasından çıktığında içindeki tüm elemanlarla birlikte otomatik temizlenecek!
+"""
+
+[[adim.hata]]
+kod = "E0599"
+neden = """
+Derleyici `no method named ... found for struct Vec` diyor; yani `sepet.` noktasından sonra yazdığın metot adı `Vec` üzerinde bulunmuyor!
+"""
+cozum = """
+Vektörün sonuna eleman ekleyen metodun adı `push`'tur: `sepet.push("Süt");`
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "Vec"
+neden = """
+Rust'ta `.append(...)` metodu tek bir eleman değil, başka bir `Vec`'in tamamını eklemek için kullanılır!
+"""
+cozum = """
+Tek bir eleman eklemek için `.append` yerine `.push` kullan: `sepet.push("Süt");`
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Anahtar - Değer Sözlüğü: HashMap<K, V>"
+metin = """
+Vektörlerde elemanları sıra numarasıyla (`0`, `1`, `2`) buluruz. Peki bir telefon rehberinde ya da oyun skor tablosunda sıra numarasıyla değil de **isime (anahtara) göre** değer bulmak istersek?
+
+İşte bunun için **`HashMap<K, V>`** (Anahtar-Değer Haritası) kullanılır! Standart kütüphaneden `use std::collections::HashMap;` satırıyla çağrılır:
+
+  use std::collections::HashMap;
+
+  let mut skorlar = HashMap::new();
+  skorlar.insert("Mavi Takım", 10);
+  skorlar.insert("Kırmızı Takım", 25);
+
+Bir anahtarın değerini ararken yine `.get("Mavi Takım")` kullanırız ve bize güvenli bir `Option` döner! (Çünkü aradığımız anahtar haritada VAR olabilir `Some`, ya da YOK olabilir `None`!)
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "HashMap'e kayıt ekle"
+gorev = """
+`stok` adında bir `HashMap` oluşturulmuş ve `"Kalem"` için `12` adet eklenmiş.
+
+Boş `▸` satırında `.insert(...)` kullanarak `"Defter"` anahtarıyla `30` değerini ekle!
+"""
+kod = """
+use std::collections::HashMap;
+
+fn main() {
+    let mut stok = HashMap::new();
+    stok.insert("Kalem", 12);
+>>    
+
+    if let Some(adet) = stok.get("Defter") {
+        println!("Defter stoğu: {adet}");
+    }
+}
+"""
+beklenen_cikti = "Defter stoğu: 30"
+basari = """
+Süper! `stok.insert("Defter", 30);` ile anahtar-değer çiftini kaydettin, alttaki `if let Some(adet)` ise onu güvenle okuyup ekrana yazdırdı!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Vektör elemanlarını döngüde yerinde güncelle (*)"
+gorev = """
+Kitabın Bölüm 8.1'de gösterdiği çok önemli bir işlem: Bir vektörün içindeki sayıları döngüyle yerinde değiştirmek istediğimizde `for x in &mut sayilar` yazarız.
+Burada `x` bir `&mut i32` referansı olduğu için, referansın işaret ettiği asıl sayıya ulaşıp değerini değiştirmek üzere başına **`*`** (*referans çözme / dereference*) koyarız: `*x += 10;`!
+
+Aşağıdaki `notlar` vektöründeki her nota `5` puan eklemek için `▸` satırına `*puan += 5;` yaz!
+"""
+kod = """
+fn main() {
+    let mut notlar = vec![70, 80, 95];
+    for puan in &mut notlar {
+>>        
+    }
+    println!("Güncel notlar: {} - {} - {}", notlar[0], notlar[1], notlar[2]);
+}
+"""
+beklenen_cikti = "Güncel notlar: 75 - 85 - 100"
+basari = """
+Harika! `&mut notlar` ile vektörü değiştirilebilir ödünç aldın ve `*puan += 5;` ile referansın arkasındaki her elemanı yerinde güncelledin!
+"""
+
+[[adim.hata]]
+kod = "E0368"
+neden = """
+`puan` burada bir `&mut i32` referansıdır; referansın kendisine doğrudan `+=` uygulanamaz! Önce yıldız (`*`) ile referansın gösterdiği sayıya ulaşmalısın.
+"""
+cozum = """
+Başına yıldız koyarak yaz: `*puan += 5;`
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Kendini dene"
+soru = "3 elemanlı bir `v` vektöründe `v[10]` ile `v.get(10)` çağrıları arasındaki fark nedir?"
+secenekler = [
+  "İkisi de `0` sayısını döndürür",
+  "`v[10]` programı anında durdurur (`panic`); `v.get(10)` ise programı çökertmeden `None` (`Option`) döndürür",
+  "`v.get(10)` otomatik olarak 10 tane boş eleman ekler",
+]
+dogru = 2
+aciklama = """
+Tam isabet! İndeksin dışarı taşma ihtimali varsa (örneğin sıra numarasını kullanıcı girdiyse) `v.get(...)` kullanmak programın çökmesini engeller ve `None` durumunu kibarca ele almanı sağlar.
+"""
+[adim.yanlis]
+1 = "Rust asla olmayan bir bellek hücresinden uydurma `0` döndürmez; ya güvenle durur ya da `None` verir."
+3 = "`.get()` sadece okuma amaçlı bir metottur, vektörü büyütmez."

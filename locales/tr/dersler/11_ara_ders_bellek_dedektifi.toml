@@ -1,0 +1,132 @@
+# Ara Ders 3 (Ders 11) — Etkileşim Atölyesi: Bellek Dedektifi
+# Birleşen Dersler:
+#   • Fonksiyonlar (Ders 6) + Döngüler ve Koşullar (Ders 7)
+#   • Sahiplik / Ownership ve Move (Ders 9)
+#   • Referanslar (&, &mut) ve Metin Dilimleri (&str) (Ders 10)
+
+baslik = "Ara Ders: Bellek Dedektifi"
+ara_ders = true
+
+[[adim]]
+tur = "anlatim"
+baslik = "Döngüler ve Fonksiyonlar Sahiplikle Karşılaşınca Ne Olur? 🧩"
+metin = """
+Sahipliği ve referansları tek satırlık örneklerde görmek kolaydır; asıl ustalık onlar **döngülerin (`for`), koşulların (`if`) ve birden fazla fonksiyonun** içine girdiğinde başlar!
+
+Gerçek bir Rust projesinde her fonksiyon parametresi için şu üç sorudan birini sorarsın:
+  1. **"Sadece okuyacak mıyım?"** → O zaman sahipliği alma! Metinse **`&str`** (veya `&i32` gibi bir referans) iste.
+  2. **"Var olan veriyi yerinde değiştirecek/büyütecek miyim?"** → O zaman **`&mut String`** (değiştirilebilir referans) iste!
+  3. **"Veriyi tamamen devralıp saklayacak veya tüketecek miyim?"** → Sadece o zaman düz **`String`** iste!
+
+Şimdi Rust'a yeni başlayanların gerçek projelerde **en çok karşılaştığı iki ünlü etkileşim hatasını** bizzat yakalayıp çözeceksin!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Döngü İçinde Sahiplik Kaybı! (for + fn + &mut)"
+gorev = """
+Bir sunucu günlükleyici yazıyoruz: `gelenler` dizisindeki mesajları `for` döngüsüyle gezip sadece önemli olanları `rapor` (`String`) kutusuna eklemek istiyoruz.
+
+Ama `satir_ekle` fonksiyonu `rapor: String` diyerek **sahipliği devralacak** şekilde yazılmış! Döngünün 1. turunda `rapor` fonksiyonun içine taşınıp yok olduğu için, 2. turda derleyici meşhur `"value moved here, in previous iteration of loop"` (`E0382`) hatasını veriyor!
+
+1. Önce `[Enter]` ile bu klasik döngü-sahiplik hatasını gör!
+2. Ardından iki `▸` satırını `&mut` kullanacak şekilde düzelterek `rapor`'un döngü boyunca yerinde büyümesini sağla!
+"""
+kod = """
+>>fn satir_ekle(mut rapor: String, yeni: &str) {
+    rapor.push_str(yeni);
+    rapor.push_str(" | ");
+}
+
+fn main() {
+    let gelenler = ["OK", "HATA: Disk dolu", "HATA: Ağ koptu"];
+    let mut rapor = String::from("Rapor -> ");
+
+    for kayit in gelenler {
+        if kayit != "OK" {
+>>            satir_ekle(rapor, kayit);
+        }
+    }
+    println!("{rapor}");
+}
+"""
+beklenen_cikti = "Rapor -> HATA: Disk dolu | HATA: Ağ koptu | "
+basari = """
+Bravo! `fn satir_ekle(rapor: &mut String, yeni: &str)` ve `satir_ekle(&mut rapor, kayit);` yaptığın anda döngü her turda aynı `rapor` değişkenini ödünç alıp büyüttü ve sahiplik hep `main` içinde kaldı!
+"""
+
+[[adim.hata]]
+kod = "E0382"
+neden = """
+Sol paneldeki mesaja dikkat et: `value moved here, in previous iteration of loop` (değer döngünün bir önceki turunda buraya taşındı)!
+
+`for` döngüsü ilk `"HATA: Disk dolu"` kaydını gördüğünde `rapor` değişkeninin sahipliğini `satir_ekle` fonksiyonuna verdi ve fonksiyon bitince `rapor` silindi! Döngü ikinci tura döndüğünde ortada `rapor` diye bir değişken kalmadı!
+"""
+cozum = """
+`satir_ekle` fonksiyonu `rapor`'un sahipliğini almamalı, onu değiştirilebilir referansla (`&mut String`) ödünç almalı (`↑` ve `↓` ile iki `▸` satırını da güncelle):
+  1. 1. satırda: `fn satir_ekle(rapor: &mut String, yeni: &str) {`
+  2. 12. satırda: `satir_ekle(&mut rapor, kayit);`
+"""
+
+[[adim.hata]]
+kod = "E0308"
+neden = """
+İki `▸` satırından birini `&mut` yaptın ama diğerini değiştirmedin; fonksiyonun beklediği tür ile gönderdiğin argümanın türü uyuşmadı!
+"""
+cozum = """
+Üstteki `▸` satırının `fn satir_ekle(rapor: &mut String, yeni: &str) {`, alttaki `▸` satırının ise `satir_ekle(&mut rapor, kayit);` olduğundan emin ol.
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Okuyucu Varken Değiştirmek Yasak! (Dilim &str + push_str = E0502)"
+gorev = """
+Şimdi Borrow Checker'ın zamanlama kuralını canlı görelim!
+`metin` değişkeninden `let etiket = &metin[0..4];` diyerek ilk 4 harfe bakan bir **okuma dilimi (`&str`)** alınmış. Hemen alt satırda ise `metin.push_str(...)` ile metin değiştirilmiş ve **ondan sonra** `etiket` yazdırılmaya çalışılmış!
+
+1. Önce `[Enter]` ile `E0502` hatasının neden çıktığını incele!
+2. Çözüm çok zarif: Okuma referansı `etiket` ile işimiz bittikten **sonra** değiştirme yapılmalı! İki `▸` satırının sırasını değiştirerek kodu düzelt!
+"""
+kod = """
+fn main() {
+    let mut metin = String::from("RUST Dili");
+    let etiket: &str = &metin[0..4];
+>>    metin.push_str(" Harika!");
+>>    println!("Etiket: {etiket}");
+    println!("Son hal: {metin}");
+}
+"""
+beklenen_cikti = "Etiket: RUST\nSon hal: RUST Dili Harika!"
+basari = """
+Mükemmel! Rust derleyicisi `etiket` referansının son kez nerede kullanıldığını takip eder (buna *Non-Lexical Lifetimes* denir). `println!("Etiket: {etiket}");` satırı öne geldiğinde okuma ödüncü orada bitti, hemen arkasından `metin.push_str(" Harika!");` güvenle çalıştı!
+"""
+
+[[adim.hata]]
+kod = "E0502"
+neden = """
+Derleyici `cannot borrow metin as mutable because it is also borrowed as immutable` diyor!
+
+Neden bu kadar titiz? Çünkü `etiket` dilimi yığındaki `"RUST Dili"` belleğine bakıyor. Sen `metin.push_str(...)` çağırdığında metin büyüdüğü için yığında **yeni ve daha geniş bir masaya taşınabilir**; o zaman eski masaya bakan `etiket` boşa düşerdi! Rust bu felaketi derleme anında yakaladı.
+"""
+cozum = """
+Okuyucu (`etiket`) son kez kullanıldıktan sonra `metin` üzerinde değişiklik yaparsan hiçbir çakışma kalmaz! İki `▸` satırını şu sırayla yaz:
+  1. İlk `▸` satırına: `println!("Etiket: {etiket}");`
+  2. İkinci `▸` satırına: `metin.push_str(" Harika!");`
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Etkileşim Sorusu"
+soru = "Bir fonksiyon elindeki metni hiç değiştirmeyecek, sadece uzunluğunu ve harflerini kontrol edip `bool` döndürecek. En esnek ve sıfır kopyalamalı parametre tipi hangisidir?"
+secenekler = [
+  "`metin: String` (sahipliği devralmak)",
+  "`metin: &str` (metin dilimi referansı almak — hem `&String` hem düz `\"yazı\"` kabul eder)",
+  "`metin: &mut String` (değiştirilebilir referans istemek)",
+]
+dogru = 2
+aciklama = """
+Tam isabet! `&str` hem kopyalama yapmaz, hem çağıran kişinin sahipliğini elinden almaz, hem de çağıran kişinin değişkeni `mut` yapmak zorunda kalmadan düz `"sabit metin"` veya `&String` gönderebilmesini sağlar!
+"""
+[adim.yanlis]
+1 = "`String` istemek çağıran kişiyi ya sahipliği kaybetmeye ya da gereksiz yere `.clone()` yapmaya zorlar."
+3 = "Değiştirmeyeceğin bir veri için `&mut String` istemek, çağıran kişiyi gereksiz yere değişkenini `mut` tanımlamaya zorlar."

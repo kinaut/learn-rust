@@ -1,0 +1,135 @@
+# Ders 7 — Kontrol Akışı: Kararlar ve Döngüler
+# Kaynak: Rust Programlama Dili kitabı — Bölüm 3.5 "Kontrol Akışı"
+
+baslik = "Kontrol Akışı (if ve Döngüler)"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Bilgisayar Nasıl Karar Verir? (if / else)"
+metin = """
+Şimdiye kadar yazdığımız programlar yukarıdan aşağıya dümdüz çalıştı. Ama gerçek programlar duruma göre karar vermek zorundadır: *"Şifre doğruysa giriş yap, yanlışsa uyar."*
+
+Rust'ta karar vermek için `if` (eğer), `else if` (değilse eğer) ve `else` (değilse) kullanılır:
+
+  let sicaklik = 28;
+  if sicaklik > 25 {
+      println!("Hava sıcak!");
+  } else if sicaklik >= 15 {
+      println!("Hava ılık.");
+  } else {
+      println!("Hava serin.");
+  }
+
+Karşılaştırma operatörleri (`bool` üretir): `==` (eşit mi — dikkat, tek `=` atama, çift `==` karşılaştırmadır!), `!=` (eşit değil mi), `>`, `<`, `>=`, `<=`. Ayrıca bir sayacı artırmak için `sayac = sayac + 1;` yerine kısaca `sayac += 1;` yazılabilir!
+
+Kitabın vurguladığı iki önemli kural vardır:
+  1. `if`'in yanındaki koşul **mutlaka `bool` (`true` veya `false`)** üretmelidir! Bazı dillerde `if sicaklik` yazabilirsin ama Rust *"Sayı doğru mu yanlış mı bilemem, açıkça karşılaştır (`sicaklik > 0` gibi)"* der.
+  2. Rust'ta `if` de bir **ifadedir**! Yani doğrudan bir `let` değişkenine değer seçtirmek için bile kullanılabilir:
+     `let durum = if puan >= 50 { "Geçti" } else { "Kaldı" };`
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Koşulu yaz"
+gorev = """
+`hiz` değişkeni `110` olarak verilmiş. Eğer `hiz` değeri `90`'dan büyükse (`hiz > 90`) ekrana `"Hız sınırı aşıldı!"` yazdırılması için `if` satırını `{` açılış paranteziyle birlikte tamamla!
+"""
+kod = """
+fn main() {
+    let hiz = 110;
+>>    if 
+        println!("Hız sınırı aşıldı!");
+    }
+}
+"""
+beklenen_cikti = "Hız sınırı aşıldı!"
+basari = """
+Süper! `if hiz > 90 {` yazdığında işlemci `110 > 90` karşılaştırmasını yaptı, `true` sonucunu buldu ve süslü parantezin içindeki uyarıyı çalıştırdı.
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `bool`"
+neden = """
+`if` kelimesinin yanına bir tam sayı yazdın ama Rust yalnızca `bool` (`true` / `false`) üreten bir karşılaştırma kabul eder!
+"""
+cozum = """
+Karşılaştırma operatörü ve süslü parantezle yaz: `if hiz > 90 {`
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Aynı İşi Tekrarlamak: loop, while ve for"
+metin = """
+Bir listedeki 10.000 faturayı hesaplamak için 10.000 satır kod yazmayız; bilgisayara döngü kurdururuz! Rust'ta 3 çeşit döngü vardır:
+
+  1. `loop`: Sen içeriden `break;` (kır/çık) emri verene kadar sonsuza dek döner. Üstelik `break deger;` yazarak döngüden bir değer bile döndürebilirsin (`let x = loop { break 50; };`).
+  2. `while kosul { ... }`: Koşul `true` olduğu sürece dönmeye devam eder; `false` olduğu an durur.
+  3. `for` (Rust'ta en çok kullanılan ve en güvenli döngü!): Bir sayı aralığının (`1..=3`) veya bir dizinin (`for puan in notlar`) üzerindeki her eleman için sırayla çalışır:
+
+     for sayi in 1..=3 {
+         println!("Adım: {sayi}");
+     }
+
+  Buradaki `1..=3` ifadesi "1'den başla, **3 dahil** (`=`) tek tek say" demektir (`1..4` yazarsan 4 dahil olmaz, yine 1, 2, 3 üretir). `for` döngüsünde dizinin sınırını taşma veya sonsuz döngüde unutulma riski olmadığı için Rust geliştiricilerinin bir numaralı tercihidir!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "for döngüsüyle sayım yap"
+gorev = """
+1'den 4'e kadar (4 dahil: `1..=4`) her sayıyı tek tek gezmesi için `for` döngüsünün başlangıç satırını tamamla. Döngü çalıştığında içerideki `toplam` değişkeni bu sayıları toplayıp `Toplam: 10` yazdıracak!
+"""
+kod = """
+fn main() {
+    let mut toplam = 0;
+>>    for n in 
+        toplam = toplam + n;
+    }
+    println!("Toplam: {toplam}");
+}
+"""
+beklenen_cikti = "Toplam: 10"
+basari = """
+Harika! `for n in 1..=4 {` (veya `1..5`) döngüsü sırasıyla 1, 2, 3 ve 4 değerlerini `n` değişkenine verdi; `1 + 2 + 3 + 4 = 10` hesaplandı!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "loop ve break ile değer döndüren döngü!"
+gorev = """
+Aşağıdaki `loop` döngüsünde `sayac` her turda `1` artıyor. `sayac == 5` olduğunda döngüyü `break` ile sonlandır ve `sayac * 10` (`50`) değerini dışarıdaki `sonuc` değişkenine döndür!
+"""
+kod = """
+fn main() {
+    let mut sayac = 0;
+    let sonuc = loop {
+        sayac += 1;
+        if sayac == 5 {
+>>            
+        }
+    };
+    println!("Döngüden çıkan sonuç: {sonuc}");
+}
+"""
+beklenen_cikti = "Döngüden çıkan sonuç: 50"
+basari = """
+Müthiş! `break sayac * 10;` diyerek hem sonsuz `loop` döngüsünü tam zamanında durdurdun hem de hesaplanan sonucu doğrudan `let sonuc` kutusuna aktardın!
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Kendini dene"
+soru = "`if sayi { ... }` yazdığımızda (`sayi` bir `i32` tam sayısıyken) Rust derleyicisi nasıl tepki verir?"
+secenekler = [
+  "Sayı 0 dışındaysa otomatik olarak `true` kabul edip çalıştırır",
+  "Sayıyı sıfırlar",
+  "`E0308` tür uyuşmazlığı hatası verir; çünkü `if` koşulu mutlaka açıkça `bool` (`sayi != 0` gibi) olmalıdır",
+]
+dogru = 3
+aciklama = """
+Doğru! Kitabın özellikle vurguladığı gibi Rust sayıları gizlice `true`/`false`'a çevirmez. Neyin kontrol edildiği her zaman net olsun diye `if sayi != 0` gibi gerçek bir `bool` koşulu ister.
+"""
+[adim.yanlis]
+1 = "C, Python veya JavaScript bunu yapar ama Rust belirsizliğe yer bırakmamak için sayıların otomatik `bool` sayılmasını kabul etmez."
+2 = "`if` bir karşılaştırma yapısıdır, değişkenin değerini değiştirmez."

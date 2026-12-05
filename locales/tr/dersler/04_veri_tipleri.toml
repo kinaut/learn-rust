@@ -1,0 +1,173 @@
+# Ders 4 — Veri Tipleri
+# Kaynak: Rust Programlama Dili kitabı — Bölüm 3.2 "Veri Tipleri"
+
+baslik = "Veri Tipleri"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Bilgisayar neden bir verinin 'tipini' bilmek ister?"
+metin = """
+İlk derste konuştuğumuz `01000001` örneğini hatırla: Bu 8 bitlik dizilim sayı olarak bakarsan `65`, harf olarak bakarsan `'A'` demekti.
+
+İşte bilgisayarın bellekte (RAM'de) ne kadar yer ayıracağını ve o 1-0'ları nasıl yorumlayacağını bilmesi için Rust'taki her değerin kesin bir **veri tipi** (`data type`) vardır. Rust *statik tipli* bir dildir; yani derleyici tüm değişkenlerin tipini program daha çalışmadan önce bilmek zorundadır.
+
+Çoğu zaman `let x = 5;` yazdığında derleyici akıllıca "bu bir tam sayı" diye tahmin eder. Ama gerektiğinde iki nokta üst üste (`:`) koyarak tipi biz de açıkça yazarız:
+
+  `let yas: u32 = 25;`  →  "`yas` değişkeninin tipi `u32` olsun ve içine `25` konsun."
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Tekil (Skaler) Tipler: Sayılar, Mantık ve Karakter"
+metin = """
+Kitap tek bir değeri temsil eden 4 temel tipi tanıtır:
+
+  1. Tam Sayılar (`Integers`): Kesirli kısmı olmayan sayılardır. İki harfle başlarlar:
+     • `i` (*integer* / işaretli): Hem eksi hem artı olabilir (`i8`, `i32`, `i64`). Varsayılan tam sayı tipi `i32`'dir (ör. `-15`, `42`).
+     • `u` (*unsigned* / işaretsiz): Asla eksi olamayacak sayılar içindir (`u8`, `u32`, `usize`). Örneğin bir insanın yaşı veya bir listenin uzunluğu eksi olamayacağı için `u32` / `usize` kullanılır! Yanındaki sayı (`32`) bellekte kaç bit yer kapladığını söyler.
+
+  2. Ondalıklı Sayılar (`Floating-Point`): Noktalı sayılardır (`3.14` gibi — dikkat, virgül değil nokta kullanılır!). Varsayılan tipi `f64`'tür.
+
+  3. Mantıksal Tip (`bool`): Varlık ve yokluğun en saf halidir! Yalnızca iki değer alabilir: `true` (doğru) veya `false` (yanlış). Koşullarda karar verirken kullanılır.
+
+  4. Karakter (`char`): **Tek tırnak** içine yazılan tek bir semboldür: `'a'`, `'Z'`, `'🦀'`.
+     *(Önemli ayrım: Tek tırnak `'a'` tek bir karakterdir (`char`); çift tırnak `"merhaba"` ise bir metin dilimidir ve tipi `&str` olarak yazılır — başındaki `&` işaretinin sırrını Ödünç Alma dersinde öğreneceğiz!)*
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Tür uyuşmazlığını (E0308) çöz"
+gorev = """
+Aşağıdaki kodda `fiyat` değişkeninin tipi açıkça `: u32` (pozitif tam sayı) olarak belirlenmiş ama karşısına tırnak içinde `"150"` (metin) yazılmış; `indirimde` değişkeni ise `: bool` beklerken `"evet"` metni verilmiş.
+
+Önce `[Enter]` tuşuna basıp derleyicinin `E0308` hatasını nasıl açıkladığını gör, ardından `fiyat`'a `150` tam sayısını ve alt satırda `indirimde` değişkenine `true` değerini vererek programı çalıştır!
+"""
+kod = """
+fn main() {
+>>    let fiyat: u32 = "150";
+>>    let indirimde: bool = "evet";
+    println!("Fiyat: {fiyat}, İndirimde mi: {indirimde}");
+}
+"""
+beklenen_cikti = "Fiyat: 150, İndirimde mi: true"
+basari = """
+Harika! Tırnakları kaldırdığında `"150"` bir metin olmaktan çıkıp gerçek bir `u32` sayısına dönüştü; `bool` kutusuna da `true` yerleşti. Rust'ta türlerin neden bu kadar net ayrıldığını bizzat deneyimledin.
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `u32`"
+neden = """
+Derleyici `mismatched types` (türler uyuşmuyor) diyor!
+`Derleyicinin Mesajı` kutusundaki `expected u32, found &str` satırına bak:
+  • `expected u32` → Değişkenin tanımında `: u32` yazdığı için bir tam sayı bekliyordu.
+  • `found &str` → Ama sen çift tırnak içinde `"150"` verdiğin için karşısında bir metin buldu!
+"""
+cozum = """
+İlk `▸` satırında `"150"` etrafındaki çift tırnakları kaldırarak doğrudan `150;` yaz (`let fiyat: u32 = 150;`). Ardından ikinci `▸` satırında `indirimde` için `true;` kullan.
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `bool`"
+neden = """
+`indirimde` değişkeni `: bool` (mantıksal doğru/yanlış) türünde tanımlandı; ama karşısında `true` veya `false` yerine başka bir türde değer var!
+"""
+cozum = """
+İkinci `▸` satırını `let indirimde: bool = true;` şeklinde düzelt (`true` etrafında tırnak olmamalı!).
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Bileşik Tipler: Demet (Tuple) ve Dizi (Array)"
+metin = """
+Bazen birden fazla değeri tek bir pakette bir arada tutmak isteriz. Kitap burada iki temel yapı gösterir:
+
+  1. Demet (`Tuple`): **Farklı tiplerdeki** birkaç değeri tek bir parantezde gruplar:
+     `let oyuncu: (&str, i32, f64) = ("Ayşe", 10, 98.5);`
+     İçindeki elemanlara sırasıyla `.0`, `.1`, `.2` diyerek ulaşırız (bilgisayar saymaya her zaman `0`'dan başlar!): `oyuncu.0` bize `"Ayşe"` verir.
+     Ayrıca `let (ad, puan, boy) = oyuncu;` yazarak demeti tek satırda ayrı değişkenlere parçalayabilirsin (*destructuring*)!
+
+  2. Dizi (`Array`): **Aynı tipteki** sabit sayıda değeri köşeli parantez içinde sıralar; tipini açıkça yazmak istersek `[Tip; Uzunluk]` şeklinde yazarız:
+     `let gunler = ["Pzt", "Sal", "Çar", "Per", "Cum"];`
+     `let notlar: [i32; 3] = [80, 90, 100];`
+     Elemanlara köşeli parantez ve sıra numarasıyla (`indeks`) ulaşırız: `notlar[0]` ilk elemanı (`80`), `notlar[1]` ikinci elemanı (`90`) verir.
+
+*(Kitabın vurguladığı güvenlik farkı: 3 elemanlı bir dizide yanlışlıkla 10. elemanı okumaya çalışırsan birçok eski dil rastgele yabancı bellek okur; Rust ise yabancı belleğe dokunmana izin vermez ve programı anında güvenle durdurur!)*
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Diziden doğru elemanı seç"
+gorev = """
+`renkler` dizisinde üç renk var. Bilgisayarların saymaya `0`'dan başladığını hatırlayarak, ekrana `"Seçilen renk: Yeşil"` yazdıracak şekilde boş satırı tamamla!
+"""
+kod = """
+fn main() {
+    let renkler = ["Kırmızı", "Yeşil", "Mavi"];
+>>    let secilen = 
+    println!("Seçilen renk: {secilen}");
+}
+"""
+beklenen_cikti = "Seçilen renk: Yeşil"
+cikti_neden = """
+Kodun sorunsuz çalıştı ama yanlış sıradaki rengi seçti! Unutma: Bilgisayarlar saymaya `1`'den değil, her zaman `0`'dan başlar:
+  • `renkler[0]` → `"Kırmızı"` (1. eleman)
+  • `renkler[1]` → `"Yeşil"` (2. eleman)
+  • `renkler[2]` → `"Mavi"` (3. eleman)
+"""
+cikti_cozum = """
+Köşeli parantez içindeki sıra numarasını 2. elemanı gösteren `1` yap: `let secilen = renkler[1];`
+"""
+basari = """
+Tam isabet! `renkler[0]` Kırmızı, `renkler[1]` ise Yeşil'dir. Sıfırdan başlayarak indeksleme mantığı tüm programlama dünyasının ortak dilidir.
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Demet parçalama ve ondalıklı (f64) toplama"
+gorev = """
+Rust'ta bir ondalıklı sayı (`f64`) ile tam sayıyı doğrudan toplayamazsın; iki sayı da ondalıklı (`0.5` gibi) olmalıdır!
+
+1. İlk `▸` satırında `oyuncu` demetini parçalayarak `isim` ve `hiz` adında iki değişkene ayır,
+2. İkinci `▸` satırında `hiz` (`f64`) değerine `0.5` ekleyerek `yeni_hiz` değişkenini tamamla!
+"""
+kod = """
+fn main() {
+    let oyuncu: (&str, f64) = ("Şimşek", 12.0);
+>>    
+>>    let yeni_hiz = 
+    println!("{isim} yeni hızı: {yeni_hiz}");
+}
+"""
+beklenen_cikti = "Şimşek yeni hızı: 12.5"
+basari = """
+Süper! Hem demeti tek satırda parçaladın (`let (isim, hiz) = oyuncu;`) hem de iki `f64` ondalıklı sayıyı (`hiz + 0.5;`) tür kurallarına uygun şekilde topladın!
+"""
+
+[[adim.hata]]
+kod = "E0277"
+desen = "cannot add"
+neden = """
+Ondalıklı (`f64`) olan `hiz` değişkenine bir tam sayı eklemeye çalıştın! Rust farklı sayı tiplerini gizlice dönüştürmez; ikisi de ondalıklı olmalıdır.
+"""
+cozum = """
+İkinci `▸` satırında ondalıklı olarak `let yeni_hiz = hiz + 0.5;` yaz.
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Kendini dene"
+soru = "Aşağıdakilerden hangisi farklı tiplerdeki (örneğin bir metin ve bir tam sayı) değerleri bir arada tutabilir?"
+secenekler = [
+  "Dizi (`Array`) — örn. `[\"Ali\", 25]`",
+  "Demet (`Tuple`) — örn. `(\"Ali\", 25)`",
+  "`bool` tipi",
+]
+dogru = 2
+aciklama = """
+Doğru! Dizilerin (`[...]`) içindeki her eleman birebir aynı tipte olmak zorundadır. Demetler (`(...)`) ise farklı tiplerdeki sabit sayıda veriyi yan yana paketlemek için tasarlanmıştır.
+"""
+[adim.yanlis]
+1 = "Rust'ta bir dizinin (`Array`) tüm elemanları aynı tipte olmak zorundadır; içine hem metin hem sayı koyarsan derleyici `E0308` tür uyuşmazlığı hatası verir."
+3 = "`bool` tipi yalnızca tek bir `true` veya `false` değeri tutabilir."

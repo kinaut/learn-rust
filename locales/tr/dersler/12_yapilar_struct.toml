@@ -1,0 +1,173 @@
+# Ders 12 — Yapılar (Structs) ve Metotlar (impl)
+# Kaynak: Rust Programlama Dili kitabı — Bölüm 5 "Yapıları (Structs) Kullanmak"
+
+baslik = "Yapılar (struct) ve Metotlar"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Kendi Veri Tipini Tasarlamak: struct"
+metin = """
+Şimdiye kadar sayıları, metinleri ve demetleri ayrı ayrı kullandık. Ama gerçek bir uygulamada (örneğin bir e-ticaret sitesinde veya oyunda) birbiriyle ilişkili bilgileri **isimli alanlar** halinde tek bir anlamlı pakette toplamak isteriz.
+
+İşte Rust'ta kendi özel veri tipimizi **`struct`** (*structure* = yapı) ile tanımlarız:
+
+  struct Kullanici {
+      isim: String,
+      aktif: bool,
+      giris_sayisi: u32,
+  }
+
+Demetlerde (`.0`, `.1`) hangi sıranın ne anlama geldiğini unutabilirdik; `struct`'ta ise her parçanın net bir adı vardır! Bir `struct` şablonundan gerçek bir değer (örnek / `instance`) üretip alanlarına nokta (`.`) ile ulaşırız:
+
+  let uye = Kullanici {
+      isim: String::from("Deniz"),
+      aktif: true,
+      giris_sayisi: 1,
+  };
+  println!("Üye: {}", uye.isim);
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Dikdörtgen yapısını (struct) kullan"
+gorev = """
+Kitabın en sevdiği örnek olan `Dikdortgen` yapısı yukarıda tanımlanmış!
+
+`main` içinde `kutu` adında bir `Dikdortgen` örneği oluşturulmuş. Boş bırakılan `▸` satırında `kutu.genislik` ile `kutu.yukseklik` alanlarını çarparak `alan` değişkenine ata ki program `Alan: 50` yazdırsın!
+"""
+kod = """
+struct Dikdortgen {
+    genislik: u32,
+    yukseklik: u32,
+}
+
+fn main() {
+    let kutu = Dikdortgen {
+        genislik: 10,
+        yukseklik: 5,
+    };
+>>    let alan = 
+    println!("Alan: {alan}");
+}
+"""
+beklenen_cikti = "Alan: 50"
+basari = """
+Harika! `kutu.genislik * kutu.yukseklik;` diyerek yapı içindeki anlamlı alanlara nokta (`.`) operatörüyle eriştin. (Alan adını yanlış yazsaydın derleyici `E0609: no field ... on type Dikdortgen` diyerek anında doğru alan isimlerini hatırlatacaktı!)
+"""
+
+[[adim.hata]]
+kod = "E0609"
+neden = """
+Derleyici `no field ... on type Dikdortgen` diyor; yani nokta (`.`) işaretinden sonra yazdığın alan adı `Dikdortgen` yapısının içinde tanımlı değil!
+"""
+cozum = """
+En üstteki `struct Dikdortgen` tanımındaki alan isimlerine bak: `kutu.genislik` ve `kutu.yukseklik` olarak birebir aynı harflerle yazıp aralarına `*` koymalısın.
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Yapılara Yetenek Kazandırmak: impl ve Metotlar (&self)"
+metin = """
+Az önce dikdörtgenin alanını dışarıda hesapladık. Oysa "alan hesaplamak" doğrudan `Dikdortgen` yapısının kendi yeteneği olsa çok daha düzenli olmaz mıydı?
+
+Bir `struct`'ın kendi üzerine bağlı fonksiyonlara **metot** (`method`) denir ve **`impl`** (*implementation* = uygulama) bloğu içine yazılır:
+
+  impl Dikdortgen {
+      fn alan(&self) -> u32 {
+          self.genislik * self.yukseklik
+      }
+  }
+
+Buradaki **`&self`** çok tanıdık bir dostumuzdur! Metodun üzerinde çağrıldığı örneğin (`kutu.alan()` dediğimizde `kutu`'nun) kendisini **ödünç alır** (`self: &Dikdortgen`'in kısaltmasıdır!).
+  • Sadece okuyacaksak **`&self`** kullanırız,
+  • Yapının içindeki bir alanı değiştireceksek **`&mut self`** kullanırız!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Bir yapıya metot yaz"
+gorev = """
+`Sayac` yapısının içine `deger` alanını 1 artıran `artir` metodunu yazıyoruz.
+
+Dikkat: `self.deger += 1;` satırı yapının içindeki değeri **değiştiriyor**! O halde `fn artir(...)` parantezinin içine `&self` mi yoksa `&mut self` mi yazmalıyız? Satır sonunda gövdeyi `{` ile açmayı da unutma!
+"""
+kod = """
+struct Sayac {
+    deger: u32,
+}
+
+impl Sayac {
+>>    fn artir(
+        self.deger += 1;
+    }
+}
+
+fn main() {
+    let mut s = Sayac { deger: 0 };
+    s.artir();
+    s.artir();
+    println!("Sayaç: {}", s.deger);
+}
+"""
+beklenen_cikti = "Sayaç: 2"
+basari = """
+Tam isabet! `fn artir(&mut self) {` yazdığında Rust, `s.artir()` her çağrıldığında `s`'yi değiştirilebilir şekilde ödünç aldı ve değerini güvenle 2'ye çıkardı!
+"""
+
+[[adim.hata]]
+kod = "E0594"
+neden = """
+`&self` kullandığında metot yapıyı sadece OKUMA izniyle ödünç alır; bu yüzden `self.deger += 1;` satırında alanı değiştirmeye çalıştığında derleyici seni durdurdu (`cannot assign to self.deger, which is behind a & reference`).
+"""
+cozum = """
+Metodun yapıyı değiştirebilmesi için parametreyi `&self` yerine `&mut self` yapmalısın: `fn artir(&mut self) {`
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "İlişkili Fonksiyonlar (Kurucu: ::yeni)"
+gorev = """
+Kitabın Bölüm 5.3'te öğrettiği çok yaygın bir kalıp vardır: `impl` bloğunun içine `&self` **almayan** fonksiyonlar da yazabiliriz! Bunlar belirli bir örnek üzerinde değil, doğrudan `String::from` gibi tip adının üzerinden `::` ile çağrılır ve genellikle yeni bir örnek kurmak (`yeni` / `new`) için kullanılır!
+
+`Dikdortgen` için kenarları birbirine eşit bir kare üreten `fn kare(boyut: u32) -> Self` kurucusunu tamamla (`Self`, üzerinde `impl` yazdığımız `Dikdortgen` tipinin kendi adını temsil eder):
+  • İlk `▸` satırında `Self { genislik: boyut, yukseklik: boyut }` döndür,
+  • `main` içindeki ikinci `▸` satırında `Dikdortgen::kare(6)` çağırarak `k` değişkenini oluştur!
+"""
+kod = """
+struct Dikdortgen {
+    genislik: u32,
+    yukseklik: u32,
+}
+
+impl Dikdortgen {
+    fn kare(boyut: u32) -> Self {
+>>        
+    }
+}
+
+fn main() {
+>>    let k = 
+    println!("Karenin alanı: {}", k.genislik * k.yukseklik);
+}
+"""
+beklenen_cikti = "Karenin alanı: 36"
+basari = """
+Harika! Artık `String::from(...)` veya `Vec::new()` gördüğünde buradaki `::` işaretinin hiçbir sihri kalmadı: Onlar da kendi `impl` bloklarında tanımlanmış ilişkili kurucu fonksiyonlardır!
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Kendini dene"
+soru = "Bir `impl` bloğu içindeki metotta ilk parametre olarak düz `self` yerine `&self` kullanmamızın temel sebebi nedir?"
+secenekler = [
+  "Sahipliği tüketmemek (`move` etmemek); böylece metodu çağırdıktan sonra da yapıyı kullanmaya devam edebilmek",
+  "Rust'ta düz `self` yazmak yasak olduğu için",
+  "Sadece daha kısa yazıldığı için",
+]
+dogru = 1
+aciklama = """
+Kesinlikle! Düz `self` yazarsan metot çağrıldığında yapının sahipliğini alır ve metot bitince yapı yok olur! `&self` ise sadece ödünç aldığı için metodu istediğin kadar tekrar çağırabilirsin.
+"""
+[adim.yanlis]
+2 = "Düz `self` yasak değildir; nadiren yapıyı başka bir şeye dönüştürüp eskisini yok etmek istediğimizde bilerek kullanılır. Ama %95 durumda yapıyı korumak için `&self` veya `&mut self` seçeriz."
+3 = "`&self` düz `self`'den bir karakter uzundur; asıl sebep sahiplik (ownership) kurallarıdır!"

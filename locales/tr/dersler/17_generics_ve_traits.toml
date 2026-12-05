@@ -1,0 +1,178 @@
+# Ders 17 — Jenerikler (<T>), Özellikler (trait) ve Yaşam Süreleri ('a)
+# Kaynak: Rust Programlama Dili kitabı — Bölüm 10 "Genel Tipler, Özellikler ve Yaşam Süreleri"
+
+baslik = "Jenerikler, Trait ve Yaşam Süreleri"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Tekrarı Önlemek: Jenerik Tipler (<T>)"
+metin = """
+Aslında sabahtan beri jenerikleri kullanıyorsun! `Option<T>`, `Vec<T>` ve `Result<T, E>` içindeki o `<T>` harfi **Jenerik (Genel) Tip** demektir.
+
+Diyelim ki içine bir değer koyduğumuz `Kutu` adında bir yapı (`struct`) tasarlıyoruz. Tam sayı için `SayiKutusu`, metin için `MetinKutusu` diye ayrı ayrı yapılar yazmak yerine tip yerine `<T>` yer tutucusunu koyarız:
+
+  struct Kutu<T> {
+      icerik: T,
+  }
+
+  let tam_kutu = Kutu { icerik: 5 };          // Burada T otomatik i32 oldu!
+  let metin_kutu = Kutu { icerik: "Selam" };  // Burada T otomatik &str oldu!
+
+**Kitabın verdiği muazzam performans bilgisi:** Rust derleyicisi kodu derlerken `<T>` kullandığın her gerçek tip için arka planda özel makine kodu üretir (*monomorphization*). Yani jenerik kullanmak programı **sıfır yavaşlatır**; elle ayrı ayrı yazmışsın kadar hızlı çalışır!
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Ortak Davranış Sözleşmesi: Özellikler (trait)"
+metin = """
+Bir `HaberMakalesi` yapımız, bir de `SosyalGonderi` yapımız olduğunu düşün. İkisinin içindeki alanlar bambaşkadır ama ikisinin de **"özetlenebilme"** yeteneğine sahip olmasını istiyoruz.
+
+İşte farklı tiplerin paylaşabileceği ortak davranış sözleşmesine **`trait`** (özellik — diğer dillerdeki *interface* benzeri) denir:
+
+  trait Ozetlenebilir {
+      fn ozet(&self) -> String;   // <-- Sadece imzayı yazarız: "Bu özelliği isteyen her tip bu metodu yazmak ZORUNDADIR!"
+  }
+
+Sonra bu sözleşmeyi istediğimiz tipe `impl OzellikAdi for TipAdi` diyerek uygularız:
+
+  impl Ozetlenebilir for SosyalGonderi {
+      fn ozet(&self) -> String {
+          format!("@{}: {}", self.yazar, self.metin) // format! ekrana basmak yerine yeni String üretir
+      }
+  }
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Bir yapıya trait (özellik) uygula!"
+gorev = """
+`SesCikar` özelliği (`trait`) yukarıda tanımlanmış ve `fn ses(&self) -> &str;` metodunu şart koşuyor.
+
+`Kedi` yapısı için `impl SesCikar for Kedi` bloğu açılmış ama içi boş bırakıldığı için derleyici `E0046` hatası veriyor!
+1. Önce `[Enter]` ile hatayı gör,
+2. Sonra `▸` satırına `fn ses(&self) -> &str { "Miyav!" }` metodunu yazarak sözleşmeyi tamamla!
+"""
+kod = """
+trait SesCikar {
+    fn ses(&self) -> &str;
+}
+
+struct Kedi; // Alanı olmayan boş birim yapı (unit struct)
+
+impl SesCikar for Kedi {
+>>    
+}
+
+fn main() {
+    let boncuk = Kedi;
+    println!("Kedi dedi ki: {}", boncuk.ses());
+}
+"""
+beklenen_cikti = "Kedi dedi ki: Miyav!"
+basari = """
+Harika! Bir `trait` sözleşmesinin gerektirdiği metodu uyguladığın anda `Kedi` tipi `SesCikar` yeteneğini kazandı! (Üstelik `Copy`, `Clone`, `Drop` diye daha önce duyduğun kavramların hepsi de aslında Rust'ın yerleşik `trait`'leridir!)
+"""
+
+[[adim.hata]]
+kod = "E0046"
+neden = """
+Derleyici `not all trait items implemented, missing: ses` diyor!
+Yani: "`Kedi` tipine `SesCikar` özelliğini uygulayacağına söz verdin (`impl SesCikar for Kedi`), ama sözleşmenin zorunlu kıldığı `ses` metodunu henüz yazmadın!"
+"""
+cozum = """
+`impl SesCikar for Kedi {` bloğunun içindeki `▸` satırına beklenen metodu yaz:
+  `fn ses(&self) -> &str { "Miyav!" }`
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Yaşam Süreleri (Lifetimes 'a): Geçersiz Referansları Önlemek"
+metin = """
+Yeni başlayanların ismini duyunca çekindiği **`'a` (yaşam süresi / lifetime)** işaretinin aslında ne kadar basit bir amacı olduğunu görelim!
+
+Bir fonksiyon iki tane metin referansı (`x: &str` ve `y: &str`) alıp uzun olanın referansını geri döndürüyor olsun:
+  `fn en_uzun<'a>(x: &'a str, y: &'a str) -> &'a str`
+
+Neden burada `'a` var?
+Derleyici fonksiyonun dışından bakarken döndürülen referansın `x`'ten mi yoksa `y`'den mi geldiğini bilemez! Ya `y` çok kısa ömürlü bir odada oluşturulmuşsa ve fonksiyon bittikten sonra silinirse (`sallanan referans` / *dangling reference*)?
+
+İşte **`'a`** etiketi bellekte hiçbir şeyi uzatmaz veya yavaşlatmaz; sadece derleyiciye şu garantiyi açıklar:
+*"Geri döndürdüğüm referans, bana verdiğin `x` ve `y` referanslarından **hangisi daha kısa yaşayacaksa en az onun yaşadığı süre boyunca** geçerlidir!"* Derleyici de çağrıldığı yerde bunu kontrol edip güvenliği %100 doğrular.
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Yaşam süresi etiketini ('a) ekle"
+gorev = """
+`ilk_gelen` fonksiyonu iki `&str` referansı alıyor ve ilkini döndürüyor. Ama derleyici iki referans varken hangisinin yaşam süresini baz alacağını sormak için `E0106` hatası veriyor!
+
+1. Önce `[Enter]` ile `E0106` mesajını gör,
+2. Sonra fonksiyon imzasını `fn ilk_gelen<'a>(a: &'a str, b: &'a str) -> &'a str {` olacak şekilde tamamla!
+"""
+kod = """
+>>fn ilk_gelen(a: &str, b: &str) -> &str {
+    let _ = b;
+    a
+}
+
+fn main() {
+    let sonuc = ilk_gelen("Rust", "C++");
+    println!("Seçilen: {sonuc}");
+}
+"""
+beklenen_cikti = "Seçilen: Rust"
+basari = """
+Tebrikler! Çoğu kişinin gözünü korkutan `'a` yaşam süresi bildirimini hem neden var olduğunu anlayarak hem de kendi ellerinle yazarak geçtin!
+"""
+
+[[adim.hata]]
+kod = "E0106"
+neden = """
+Derleyici `missing lifetime specifier` (eksik yaşam süresi belirteci) diyor!
+Çünkü fonksiyona iki farklı referans (`a` ve `b`) giriyor ve dışarı bir referans çıkıyor; derleyici dönen referansın hangi girdilerin ömrüne bağlı olduğunu açıkça görmek istiyor.
+"""
+cozum = """
+Fonksiyon adından sonra `<'a>` tanımlayıp referanslara `'a` etiketini ekle (Derleyicinin Mesajı kutusundaki `help:` satırında birebir gösterildiği gibi):
+  `fn ilk_gelen<'a>(a: &'a str, b: &'a str) -> &'a str {`
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Jenerik Yapı (struct Paket<T>) tanımla!"
+gorev = """
+Aynı `Paket` yapısının hem tam sayı (`100`) hem de metin (`"Hediye"`) taşıyabilmesi için jenerik `<T>` kullanalım!
+
+İlk `▸` satırında `struct Paket<T> {` başlığını aç, ikinci `▸` satırında ise `deger: T,` alanını tanımla!
+"""
+kod = """
+>>
+>>    
+}
+
+fn main() {
+    let sayi_paketi = Paket { deger: 100 };
+    let metin_paketi = Paket { deger: "Hediye" };
+    println!("Sayı: {}, Metin: {}", sayi_paketi.deger, metin_paketi.deger);
+}
+"""
+beklenen_cikti = "Sayı: 100, Metin: Hediye"
+basari = """
+Harika! Tek bir `struct Paket<T>` tanımıyla iki farklı veri tipini sıfır kod tekrarı ve sıfır performans kaybıyla taşıdın!
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Kendini dene"
+soru = "Yaşam süresi açıklamaları (`'a`) bir değişkenin bellekte yaşama süresini çalışma zamanında uzatır mı?"
+secenekler = [
+  "Hayır; `'a` çalışma zamanında hiçbir şeyi değiştirmez, sadece derleyicinin referansların kapsam dışına çıkmadığını doğrulaması için aralarındaki ilişkiyi tarif eder",
+  "Evet, değişkenin hiç silinmemesini sağlar",
+  "Değişkeni yığıttan yığına taşır",
+]
+dogru = 1
+aciklama = """
+Kesinlikle! Kitabın en önemli vurgularından biri budur: Yaşam süreleri verinin ömrünü değiştirmez; sadece derleyiciye referansların birbirleriyle olan ömür bağını anlatır ki tehlikeli bir kullanım varsa derleme anında yakalansın.
+"""
+[adim.yanlis]
+2 = "Değişkenlerin ne zaman silineceğini yine her zamanki `{ }` kapsam kuralları belirler; `'a` ömrü uzatmaz."
+3 = "Yaşam süreleri tamamen derleme zamanı kontrolüdür; çalışma zamanında bellek taşıması yapmaz."

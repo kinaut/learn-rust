@@ -1,0 +1,555 @@
+# Sözlük — Arama çubuğunun kaynağı
+# Kullanıcı sağ üstteki arama çubuğuna bir kavram yazdığında, eşleşen terimin "ozet"i
+# "Kısa Tekrar" adımı olarak, kullanıcının bulunduğu adım ile bir sonraki adım arasına eklenir.
+#   ad     = Terimin ekranda görünen adı
+#   diger  = Aramada eşleşecek diğer yazılışlar (İngilizce karşılık, eş anlamlılar)
+#   ozet   = Kısa tekrar metni (kısa ve akıcı)
+#   ders   = Terimin ilk anlatıldığı ders (bilgi amaçlı)
+
+[[terim]]
+ad = "Bit"
+diger = ["1 ve 0", "varlık", "yokluk", "ikili", "binary"]
+ders = "Bilgisayar: Varlık ve Yokluk"
+ozet = """
+Bilgisayarın içindeki minicik anahtarlar ya elektrik geçirir ya geçirmez. Elektrik VAR ise 1, YOK ise 0 deriz. Bu tek bilgiye `bit` denir. Bilgisayardaki her şey, yan yana dizilmiş bitlerden oluşur. 8 bit bir araya gelince `bayt` (byte) olur.
+"""
+
+[[terim]]
+ad = "Bellek (RAM)"
+diger = ["ram", "bellek", "memory", "çalışma masası"]
+ders = "Bilgisayar: Varlık ve Yokluk"
+ozet = """
+RAM, bilgisayarın çalışma masasıdır. İşlemci üzerinde çalıştığı her şeyi buraya koyar. Çok hızlıdır ama geçicidir: Elektrik gidince masadaki her şey yok olur. Rust'ın asıl uzmanlığı, bu masaya bir verinin ne zaman konacağına ve ne zaman kaldırılacağına karar vermektir.
+"""
+
+[[terim]]
+ad = "İşlemci (CPU)"
+diger = ["cpu", "işlemci", "processor"]
+ders = "Bilgisayar: Varlık ve Yokluk"
+ozet = """
+İşlemci, bilgisayarın beynidir: Hesap yapar, karşılaştırır, karar verir. Ama ne yapacağını kendi başına bilmez; programın adım adım verdiği talimatları uygular.
+"""
+
+[[terim]]
+ad = "Program"
+diger = ["programlama", "yazılım", "software"]
+ders = "Bilgisayar: Varlık ve Yokluk"
+ozet = """
+Program, bilgisayarın parçalarına (işlemci, bellek, ekran...) verilen adım adım talimatlar listesidir. Programlamanın amacı bir problemi makinenin anlayabileceği kadar küçük ve net adımlara bölmektir; kod ise bu adımları yazdığımız dildir.
+"""
+
+[[terim]]
+ad = "Derleyici (rustc)"
+diger = ["rustc", "derleyici", "compiler", "derleme", "compile"]
+ders = "Bilgisayar: Varlık ve Yokluk"
+ozet = """
+Derleyici, yazdığımız Rust kodunu işlemcinin anlayacağı 1'lere ve 0'lara çeviren programdır. Rust'ın derleyicisinin adı `rustc`'dir. Aynı zamanda titiz bir denetçidir: Kodda bir kural ihlali görürse çeviriyi reddeder ve bir hata mesajı gösterir.
+"""
+
+[[terim]]
+ad = "Terminal"
+diger = ["uçbirim", "konsol", "console", "powershell", "komut satırı"]
+ders = "Terminal, Komut ve Bayrak"
+ozet = """
+Terminal, bilgisayara fareyle tıklamak yerine YAZARAK emir verdiğimiz penceredir. Programcıların kullandığı araçların çoğu (Rust derleyicisi dahil) terminalden çalışır.
+"""
+
+[[terim]]
+ad = "İstem (prompt)"
+diger = ["prompt", "istem", "$", "PS>"]
+ders = "Terminal, Komut ve Bayrak"
+ozet = """
+İstem, terminalde satırın başındaki `$` veya `PS C:\\...>` gibi işarettir. Terminalin "Hazırım, seni dinliyorum" deme şeklidir. Rehberlerde komutların başındaki `$` işareti YAZILMAZ; sadece arkasındaki komut yazılır.
+"""
+
+[[terim]]
+ad = "Komut ve argüman"
+diger = ["komut", "command", "argüman", "argument", "parametre"]
+ders = "Terminal, Komut ve Bayrak"
+ozet = """
+`rustc main.rs` satırında `rustc` KOMUTTUR, yani çalıştırılacak programın adıdır. `main.rs` ise ARGÜMANDIR; komuta neyin üzerinde çalışacağını söyler.
+"""
+
+[[terim]]
+ad = "Bayrak (flag)"
+diger = ["flag", "bayrak", "--version", "--help", "--explain", "seçenek", "option"]
+ders = "Terminal, Komut ve Bayrak"
+ozet = """
+Bayrak, bir komutun DAVRANIŞINI değiştiren ektir. Genelde iki tireyle (`--version`, `--help`) ya da kısaltma olarak tek tireyle (`-V`, `-h`) yazılır.
+  • `--version` → "Sürümünü söyle"
+  • `--help` → "Nasıl kullanıldığını anlat"
+  • `--explain E0384` → "Bu hatayı açıkla" (rustc'ye özel)
+"""
+
+[[terim]]
+ad = "Cargo"
+diger = ["cargo", "paket yöneticisi", "package manager"]
+ders = "Terminal, Komut ve Bayrak"
+ozet = """
+Cargo, Rust'ın inşa sistemi ve paket yöneticisidir. Proje oluşturmak (`cargo new`), derlemek (`cargo build`), çalıştırmak (`cargo run`) ve başkalarının kütüphanelerini indirmek gibi işleri yapar.
+"""
+
+[[terim]]
+ad = "fn (fonksiyon)"
+diger = ["fn", "fonksiyon", "function", "işlev"]
+ders = "Bir Rust Programının Anatomisi"
+ozet = """
+`fn`, "function" yani fonksiyon kelimesinin kısaltmasıdır. Fonksiyon, bir isim verilmiş talimatlar paketidir. Şöyle tanımlanır:
+
+  fn isim() {
+      // talimatlar buraya
+  }
+"""
+
+[[terim]]
+ad = "main"
+diger = ["fn main", "main()", "başlangıç", "giriş noktası", "entry point"]
+ders = "Bir Rust Programının Anatomisi"
+ozet = """
+`main` özel bir fonksiyondur: Çalıştırılabilir her Rust programında İLK çalışan koddur. Bilgisayar programa her zaman `main` kapısından girer. Programda `main` yoksa derleyici `E0601` hatası verir: "`main` function not found".
+"""
+
+[[terim]]
+ad = "Parantez ()"
+diger = ["()", "parantez", "parametre"]
+ders = "Bir Rust Programının Anatomisi"
+ozet = """
+Fonksiyon adından sonra gelen `()` parantezleri, fonksiyona dışarıdan verilecek bilgilerin (parametrelerin) yazıldığı yerdir. `main()` hiçbir şey almadığı için içi boştur. Her açılan parantez mutlaka kapanmalıdır.
+"""
+
+[[terim]]
+ad = "Süslü parantez { }"
+diger = ["{}", "{ }", "süslü parantez", "gövde", "kapsam", "scope", "blok"]
+ders = "Bir Rust Programının Anatomisi"
+ozet = """
+`{` ve `}` bir fonksiyonun (ya da bir bloğun) gövdesini çevreler. Bir odanın duvarları gibidir: Talimatlar odanın içine yazılır. Odanın içinde var olan şeyler, oda kapandığında (`}` işaretine gelindiğinde) yok olur.
+"""
+
+[[terim]]
+ad = "println!"
+diger = ["println", "yazdır", "print", "ekrana yazmak"]
+ders = "Bir Rust Programının Anatomisi"
+ozet = """
+`println!` ekrana bir satır metin yazdırır:
+
+  println!("Merhaba");
+
+Bir değişkenin değerini yazdırmak için adını süslü parantezle metnin içine koyarsın: `println!("Değer: {x}");`. Sonundaki `!` onun bir makro olduğunu gösterir; unutulursa derleyici `E0423` hatası verir.
+"""
+
+[[terim]]
+ad = "Makro (!)"
+diger = ["makro", "macro", "!", "ünlem"]
+ders = "Bir Rust Programının Anatomisi"
+ozet = """
+Makro, arka planda senin yerine daha fazla kod üreten özel bir yapıdır. Rust'ta makroların adı `!` ile biter (`println!` gibi). `!` görüyorsan bu normal bir fonksiyon değil, bir makrodur.
+"""
+
+[[terim]]
+ad = "Dizge (string)"
+diger = ["string", "dizge", "metin", "tırnak", "\"\""]
+ders = "Bir Rust Programının Anatomisi"
+ozet = """
+Çift tırnak içindeki metne dizge (string) denir: `"Merhaba, dünya!"`. Tırnaklar derleyiciye "Bu bir talimat değil, olduğu gibi bırakman gereken bir metin" der. Açılan her tırnak kapanmalıdır.
+"""
+
+[[terim]]
+ad = "Noktalı virgül ;"
+diger = [";", "noktalı virgül", "semicolon"]
+ders = "Bir Rust Programının Anatomisi"
+ozet = """
+Noktalı virgül (`;`), "bu talimat burada bitti, sıradakine geçebilirsin" demektir. Rust kodundaki çoğu satır noktalı virgülle biter. Unutulursa derleyici "expected `;`" der.
+"""
+
+[[terim]]
+ad = "let (değişken)"
+diger = ["let", "değişken", "variable", "atama"]
+ders = "Değişkenler ve Değiştirilebilirlik"
+ozet = """
+`let`, bellekte bir değer oluşturup ona isim verir:
+
+  let x = 5;
+
+Bu satırdan sonra bellekte `5` değeri VAR olur ve ona `x` diyerek ulaşırsın. Rust'ta değişkenler varsayılan olarak değiştirilemezdir.
+"""
+
+[[terim]]
+ad = "mut (değiştirilebilir)"
+diger = ["mut", "mutable", "değiştirilebilir", "değiştirilemez", "immutable"]
+ders = "Değişkenler ve Değiştirilebilirlik"
+ozet = """
+Rust'ta değişkenler varsayılan olarak DEĞİŞTİRİLEMEZ (immutable). Değerin sonradan değişebileceğini belirtmek için `let` ile isim arasına `mut` eklenir:
+
+  let mut x = 5;
+  x = 6;   // artık izin var
+
+`mut` olmadan değeri değiştirmeye çalışırsan derleyici `E0384` hatası verir.
+"""
+
+[[terim]]
+ad = "Gölgeleme (shadowing)"
+diger = ["shadowing", "gölgeleme", "let x = x"]
+ders = "Değişkenler ve Değiştirilebilirlik"
+ozet = """
+Aynı isimle tekrar `let` yazarsan, eski değişkeni değiştirmiş olmazsın; aynı isimde YENİ bir değişken oluşturursun. Buna gölgeleme denir:
+
+  let x = 5;
+  let x = 6;   // yeni bir x, eskisini gölgeler
+"""
+
+[[terim]]
+ad = "E0384"
+diger = ["cannot assign twice", "immutable variable"]
+ders = "Değişkenler ve Değiştirilebilirlik"
+ozet = """
+`error[E0384]: cannot assign twice to immutable variable`
+Değiştirilemez bir değişkene ikinci kez değer atamaya çalıştığında çıkar. Neden: `let x = 5;` ile değerin değişmeyeceğine söz verdin. Çözüm yolları: `let mut x` ile değiştirilebilir yapmak ya da `let` ile yeni bir değişken açmak (gölgeleme).
+"""
+
+[[terim]]
+ad = "E0425"
+diger = ["cannot find value"]
+ders = "Değişkenler ve Değiştirilebilirlik"
+ozet = """
+`error[E0425]: cannot find value ... in this scope`
+Bellekte olmayan (hiç oluşturulmamış ya da farklı yazılmış) bir ismi kullandığında çıkar. Önce `let` ile oluşturulup oluşturulmadığına, sonra harflerin birebir aynı olup olmadığına bak.
+"""
+
+[[terim]]
+ad = "E0601"
+diger = ["main function not found"]
+ders = "Bir Rust Programının Anatomisi"
+ozet = """
+`error[E0601]: main function not found`
+Programda `main` fonksiyonu olmadığında çıkar. Bilgisayar programa hangi kapıdan gireceğini bilemez. Çözüm: Bir `fn main()` fonksiyonu olmalı.
+"""
+
+[[terim]]
+ad = "Yığıt (Stack)"
+diger = ["stack", "yığıt", "tabak", "lifo"]
+ders = "Sahiplik (Ownership)"
+ozet = """
+Yığıt (Stack), üst üste dizilmiş tabaklar gibi ("son giren ilk çıkar") çalışan çok hızlı bellek bölümüdür. Buraya konan her verinin boyutu derleme zamanında sabit ve belli olmalıdır (`i32`, `bool`, `char` gibi).
+"""
+
+[[terim]]
+ad = "Yığın (Heap)"
+diger = ["heap", "yığın", "tahsis", "allocation", "işaretçi", "pointer"]
+ders = "Sahiplik (Ownership)"
+ozet = """
+Yığın (Heap), boyutu önceden bilinmeyen ya da çalışma zamanında büyüyüp küçülebilen verilerin (`String` gibi) saklandığı bellek bölümüdür. Bellek ayırıcı boş bir yer bulur ve oranın adresini gösteren bir işaretçi (pointer) döndürür.
+"""
+
+[[terim]]
+ad = "Sahiplik (Ownership)"
+diger = ["ownership", "sahiplik", "owner", "sahip", "drop"]
+ders = "Sahiplik (Ownership)"
+ozet = """
+Rust'ın çöp toplayıcıya (GC) ihtiyaç duymadan bellek güvenliği sağlayan 3 kuralıdır:
+  1. Her değerin bir sahibi vardır.
+  2. Aynı anda yalnızca bir sahip olabilir.
+  3. Sahip kapsam (`{ }`) dışına çıktığında değer otomatik olarak düşürülür (`drop`) ve bellek temizlenir.
+"""
+
+[[terim]]
+ad = "Taşıma (move)"
+diger = ["move", "taşıma", "taşınma", "sahiplik devri"]
+ders = "Sahiplik (Ownership)"
+ozet = """
+Yığında (Heap) tutulan `String` gibi bir değeri başka bir değişkene atadığında (`let s2 = s1;`) veya fonksiyona verdiğinde sahiplik yeni değişkene TAŞINIR (`move`) ve eski değişken geçersiz olur. Böylece iki değişkenin aynı belleği iki kez silmesi (`double free`) önlenir.
+"""
+
+[[terim]]
+ad = "clone()"
+diger = ["clone", "klonlama", "derin kopya", "kopya"]
+ders = "Sahiplik (Ownership)"
+ozet = """
+`s1.clone()` çağrısı, yığındaki (Heap) verinin gerçekten yeni bir kopyasını oluşturur. Böylece hem eski değişken hem de yeni değişken kendi verisinin sahibi olarak geçerli kalır.
+"""
+
+[[terim]]
+ad = "Referans (&) ve Ödünç Alma"
+diger = ["&", "referans", "reference", "borrowing", "ödünç", "ödünç alma"]
+ders = "Referanslar ve Ödünç Alma"
+ozet = """
+Bir değerin önüne `&` koyarak (`&kitap`) sahipliğini devretmeden sadece adresini ÖDÜNÇ verirsin (borrowing). Ödünç alan fonksiyon bittiğinde veri silinmez (`drop` edilmez), çünkü asıl sahip değişmemiştir.
+"""
+
+[[terim]]
+ad = "Değiştirilebilir Referans (&mut)"
+diger = ["&mut", "mutable reference", "değiştirilebilir referans"]
+ders = "Referanslar ve Ödünç Alma"
+ozet = """
+Ödünç alınan bir veriyi değiştirebilmek için `&mut` kullanılır (`fn degistir(s: &mut String)`). Veri yarışını (`data race`) önlemek için aynı anda bir veriye yönelik YALNIZCA BİR TANE `&mut` referans bulunabilir.
+"""
+
+[[terim]]
+ad = "E0382"
+diger = ["borrow of moved value", "use of moved value"]
+ders = "Sahiplik (Ownership)"
+ozet = """
+`error[E0382]: borrow of moved value`
+Sahipliği başka bir yere taşınmış (`move` edilmiş) ve artık geçersiz olan bir değişkeni tekrar kullanmaya çalıştığında çıkar. Çözüm yolları: Sahipliği vermek yerine `&` ile ödünç vermek ya da `.clone()` ile kopyasını oluşturmak.
+"""
+
+[[terim]]
+ad = "E0596"
+diger = ["cannot borrow as mutable, as it is behind a `&` reference"]
+ders = "Referanslar ve Ödünç Alma"
+ozet = """
+`error[E0596]: cannot borrow ... as mutable, as it is behind a & reference`
+Sadece okuma izni olan düz bir `&` referansı üzerinden veriyi değiştirmeye çalıştığında çıkar. Değiştirme izni için `&mut` referansı kullanılmalıdır.
+"""
+
+[[terim]]
+ad = "const (sabit)"
+diger = ["const", "constant", "sabit"]
+ders = "Değişkenler ve Değiştirilebilirlik"
+ozet = """
+`const` her zaman değiştirilemez olan, tipi açıkça yazılan (`const MAKS_PUAN: u32 = 100;`) ve program çalışmadan önce değeri belli olan sabitler için kullanılır. `mut` ile kullanılamaz.
+"""
+
+[[terim]]
+ad = "Tam sayılar (i32, u32, usize)"
+diger = ["i8", "i16", "i32", "i64", "isize", "u8", "u16", "u32", "u64", "usize", "integer", "tam sayı"]
+ders = "Veri Tipleri"
+ozet = """
+Kesirli kısmı olmayan sayılardır. `i` ile başlayanlar (`i32`) eksi ve artı olabilir; `u` ile başlayanlar (`u32`, `usize`) yalnızca sıfır ve pozitif değerler alır. Varsayılan tam sayı tipi `i32`'dir.
+"""
+
+[[terim]]
+ad = "f64, bool ve char"
+diger = ["f64", "f32", "float", "bool", "true", "false", "char", "karakter"]
+ders = "Veri Tipleri"
+ozet = """
+• `f64`: Ondalıklı sayılar (`3.14`).
+• `bool`: Mantıksal doğru (`true`) veya yanlış (`false`).
+• `char`: Tek tırnak içindeki tek bir karakter (`'a'`, `'🦀'`). Çift tırnak ise metindir!
+"""
+
+[[terim]]
+ad = "Demet (Tuple) ve Dizi (Array)"
+diger = ["tuple", "demet", "array", "dizi", "indeks"]
+ders = "Veri Tipleri"
+ozet = """
+• Demet `("Ali", 25)`: Farklı tiplerdeki sabit sayıda veriyi birleştirir (`.0`, `.1` ile erişilir).
+• Dizi `[10, 20, 30]`: Aynı tipteki sabit sayıda veriyi sıralar (`dizi[0]` ile erişilir; saymaya 0'dan başlanır).
+"""
+
+[[terim]]
+ad = "İfade (Expression) ve Deyim (Statement)"
+diger = ["expression", "statement", "ifade", "deyim", "->", "return"]
+ders = "Fonksiyonlar"
+ozet = """
+Rust'ta sonuna `;` koymadığın son satır bir **ifadedir** ve ürettiği değeri fonksiyonun sonucu (`-> Tip`) olarak otomatik döndürür (`a + b`). Sonuna `;` koyarsan değer döndürmeyen bir **deyime** dönüşür ve boş `()` üretir!
+"""
+
+[[terim]]
+ad = "if, loop, while ve for"
+diger = ["if", "else", "else if", "loop", "while", "for", "in", "for in", "break", "döngü", "koşul", "..", "..=", "aralık", "range"]
+ders = "Kontrol Akışı (if ve Döngüler)"
+ozet = """
+• `if kosul { ... } else { ... }`: Koşul mutlaka `bool` olmalıdır.
+• `loop`: `break` görene kadar sonsuz döner.
+• `while kosul`: Koşul `true` iken döner.
+• `for x in 1..=5`: Bir aralığı veya koleksiyonu baştan sona güvenle gezer.
+"""
+
+[[terim]]
+ad = "Dilim (&str / Slice)"
+diger = ["&str", "slice", "dilim", "string slice"]
+ders = "Referanslar ve Ödünç Alma"
+ozet = """
+`&str` (metin dilimi), bellekteki bir metnin tamamına ya da bir parçasına (`&metin[0..5]`) sahiplik almadan bakan hafif bir okuma penceresidir. Sadece metin okuyacak fonksiyon parametrelerinde `&str` tercih edilir.
+"""
+
+[[terim]]
+ad = "struct ve impl (&self)"
+diger = ["struct", "yapı", "impl", "self", "&self", "&mut self", "metot", "method"]
+ders = "Yapılar (struct) ve Metotlar"
+ozet = """
+`struct` birbiriyle ilişkili verileri isimli alanlarla tek bir özel tipte toplar. `impl TipAdi { ... }` bloğu ise bu yapıya metotlar kazandırır: Sadece okuyan metotlar `&self`, yapıyı değiştiren metotlar `&mut self` alır.
+"""
+
+[[terim]]
+ad = "enum, Option ve match"
+diger = ["enum", "numaralandırma", "option", "some", "none", "null", "match", "if let"]
+ders = "Enum, Option ve match"
+ozet = """
+• `enum`: Bir değerin olası varyantlarını listeler.
+• `Option<T>`: Rust'ta `null` yoktur; değer varsa `Some(deger)`, yoksa `None` kullanılır.
+• `match`: Tüm olasılıkları eksiksiz (`exhaustive`) kontrol etmeyi zorunlu kılan güvenli karar yapısıdır.
+"""
+
+[[terim]]
+ad = "Vec<T> ve HashMap<K, V>"
+diger = ["vec", "vec!", "vektör", "push", "hashmap", "insert", "koleksiyon"]
+ders = "Koleksiyonlar (Vec ve HashMap)"
+ozet = """
+• `Vec<T>`: Yığında (Heap) büyüyüp küçülebilen dinamik liste (`let mut v = vec![1, 2]; v.push(3);`).
+• `HashMap<K, V>`: Anahtara göre değer saklayan sözlük yapısı (`harita.insert("elma", 5);`). İkisinde de `.get(...)` güvenli bir `Option` döndürür.
+"""
+
+[[terim]]
+ad = "panic!, Result<T, E> ve ?"
+diger = ["panic!", "panic", "result", "ok", "err", "?", "soru işareti", "unwrap", "expect"]
+ders = "Hata Yönetimi (Result ve ?)"
+ozet = """
+• `panic!`: Kurtarılamaz hatalarda programı güvenle durdurur.
+• `Result<T, E>`: Kurtarılabilir işlemlerde başarı için `Ok(deger)`, hata için `Err(sebep)` döndürür.
+• `?` operatörü: Sonuç `Ok` ise içindeki değeri çıkarır, `Err` ise hatayı anında üst fonksiyona geri döndürür!
+"""
+
+[[terim]]
+ad = "Jenerikler (<T>) ve trait (Özellik)"
+diger = ["generic", "jenerik", "<T>", "trait", "özellik", "interface"]
+ders = "Jenerikler, Trait ve Yaşam Süreleri"
+ozet = """
+• `<T>`: Aynı yapı veya fonksiyonu çalışma hızından ödün vermeden farklı tiplerle kullanmayı sağlar.
+• `trait`: Farklı tiplerin uygulayabileceği ortak metot sözleşmesidir (`impl Ozellik for Tip`).
+"""
+
+[[terim]]
+ad = "Yaşam Süresi (Lifetime 'a)"
+diger = ["'a", "lifetime", "yaşam süresi", "ömür", "dangling"]
+ders = "Jenerikler, Trait ve Yaşam Süreleri"
+ozet = """
+`'a` gibi yaşam süresi belirteçleri çalışma zamanında hiçbir verinin ömrünü değiştirmez; sadece derleyiciye birden fazla referans arasındaki geçerlilik ilişkisini anlatarak silinmiş belleğe işaret edilmesini (`dangling reference`) engeller.
+"""
+
+[[terim]]
+ad = "Kapanış (|x|), iter() ve assert_eq!"
+diger = ["closure", "kapanış", "|x|", "iter", "map", "filter", "assert_eq!", "#[test]", "test"]
+ders = "Kapanışlar, Yineleyiciler ve Test"
+ozet = """
+• `|x| x * 2`: Olduğu yerde tanımlanan isimsiz fonksiyon (kapanış).
+• `.iter().filter(...).map(...)`: Koleksiyonları sıfır ek maliyetle zincirleme işleyen yineleyici hattı.
+• `assert_eq!(a, b)`: Otomatik testlerde iki değerin eşitliğini doğrular; eşit değilse hatayı yakalar.
+"""
+
+[[terim]]
+ad = "mod, pub ve use"
+diger = ["mod", "modül", "module", "pub", "public", "private", "use"]
+ders = "Modüller (mod, pub, use) ve Cargo"
+ozet = """
+• `mod`: Kodu düzenli isim alanlarına ve dosyalara böler.
+• `pub`: Modül içindeki öğeler varsayılan olarak gizlidir; dışarıdan erişilmesi istenenlerin başına `pub` konur.
+• `use`: Uzun modül yollarını kapsama kısayol olarak dahil eder.
+"""
+
+[[terim]]
+ad = "E0004"
+diger = ["non-exhaustive patterns"]
+ders = "Enum, Option ve match"
+ozet = """
+`error[E0004]: non-exhaustive patterns`
+Bir `match` ifadesinde olası varyantlardan en az birini (`None`, `Err` veya bir `enum` seçeneğini) karşılamayı unuttuğunda çıkar. Eksik varyantı veya `_ => ...` kolunu ekleyerek çözülür.
+"""
+
+[[terim]]
+ad = "E0106"
+diger = ["missing lifetime specifier"]
+ders = "Jenerikler, Trait ve Yaşam Süreleri"
+ozet = """
+`error[E0106]: missing lifetime specifier`
+Birden fazla referans alıp dışarıya bir referans döndüren fonksiyonda, dönen referansın hangi girdiye bağlı olduğu `<'a>` ile belirtilmediğinde çıkar.
+"""
+
+[[terim]]
+ad = "E0603"
+diger = ["is private"]
+ders = "Modüller (mod, pub, use) ve Cargo"
+ozet = """
+`error[E0603]: function/struct ... is private`
+Başka bir modülün içindeki gizli (`private`) bir öğeye dışarıdan erişmeye çalıştığında çıkar. Öğenin tanımının başına `pub` eklenerek dışarıya açılır.
+"""
+
+[[terim]]
+ad = "E0507"
+diger = ["cannot move out of", "behind a shared reference"]
+ders = "Ara Ders: Veri Modelleme"
+ozet = """
+`error[E0507]: cannot move out of ... which is behind a shared reference`
+Ödünç alınmış bir referansın (`&self` gibi) içindeki `String` veya `Option<String>` değerini söküp taşımaya çalıştığında çıkar. Taşımak yerine `match &self.alan` yazarak içindeki veriyi de referansla ödünç okumalısın.
+"""
+
+[[terim]]
+ad = "Yıldız Operatörü (* / Dereference)"
+diger = ["*", "deref", "dereference", "yıldız", "referans çözme"]
+ders = "Koleksiyonlar (Vec ve HashMap)"
+ozet = """
+`*` işareti bir referansın (`&i32` veya `&mut i32`) arkasındaki asıl değere ulaşmak için kullanılır. Örneğin `HashMap` içindeki değiştirilebilir bir puanı artırırken `*puan += 5;` yazılır.
+"""
+
+[[terim]]
+ad = "Yol Ayırıcı (::)"
+diger = ["::", "path", "yol", "associated function"]
+ders = "Modüller (mod, pub, use) ve Cargo"
+ozet = """
+`::` işareti bir tipin, `enum`'un veya modülün içindeki öğeye ulaşmak için kullanılır: `String::from("merhaba")`, `Option::None`, `araclar::metin::buyuk_baslik`.
+"""
+
+[[terim]]
+ad = "Match Oku (=>) ve Köşeli Parantez ([])"
+diger = ["=>", "[]", "köşeli parantez", "kol", "indeksleme"]
+ders = "Enum, Option ve match"
+ozet = """
+• `=>`: `match` bloğunda desen ile çalışacak kodu ayırır (`Some(x) => println!("{x}"),`).
+• `[]`: Dizi tanımlamak (`[10, 20]`) veya eleman/dilim erişimi (`dizi[0]`, `&metin[0..2]`) için kullanılır.
+"""
+
+[[terim]]
+ad = "parse() ve format!"
+diger = ["parse", "format", "format!", "dönüştürme", "metin birleştirme"]
+ders = "Hata Yönetimi (Result ve ?)"
+ozet = """
+• `.parse()`: Bir metni sayıya çevirir ve `Result` döndürür (`let s: u32 = metin.parse()?;`).
+• `format!`: `println!` gibi çalışır ama ekrana basmak yerine yeni bir `String` üretir (`format!("Yolda: {il}")`).
+"""
+
+[[terim]]
+ad = "E0308"
+diger = ["mismatched types", "tür uyuşmazlığı"]
+ders = "Veri Tipleri"
+ozet = """
+`error[E0308]: mismatched types`
+Beklenen tür (`expected`) ile verilen tür (`found`) uyuşmadığında çıkar. Örneğin sayı beklenen yere metin vermek, ya da `-> i32` döndüren fonksiyonun son satırına `;` koyup `()` döndürmek bu hatayı üretir.
+"""
+
+[[terim]]
+ad = "E0423"
+diger = ["expected function, found macro"]
+ders = "Bir Rust Programının Anatomisi"
+ozet = """
+`error[E0423]: expected function, found macro`
+`println!` gibi bir makronun sonundaki `!` işaretini unuttuğunda çıkar. Makro adının sonuna `!` ekleyerek çözülür.
+"""
+
+[[terim]]
+ad = "E0499 ve E0502"
+diger = ["E0499", "E0502", "cannot borrow as mutable", "borrowing rules"]
+ders = "Referanslar ve Ödünç Alma"
+ozet = """
+• `E0499`: Aynı anda iki değiştirilebilir (`&mut`) referans oluşturmaya çalıştığında çıkar.
+• `E0502`: Okuma (`&`) referansı hâlâ kullanılırken aynı veriyi `&mut` ile değiştirmeye çalıştığında çıkar.
+"""
+
+[[terim]]
+ad = "E0277 ve E0282"
+diger = ["E0277", "E0282", "trait bound", "type annotations needed"]
+ders = "Jenerikler, Trait ve Yaşam Süreleri"
+ozet = """
+• `E0277`: Kullanılan tip o işlem için gereken özelliğe (`trait`) sahip değil (örn. `f64 + tam sayı` veya `{}` ile `Display` olmayan tip basmak).
+• `E0282`: Derleyici `.parse()` veya `.collect()` için hedef tipi tahmin edemedi; `: u32` veya `: Vec<i32>` gibi açık tip belirt.
+"""
+
+[[terim]]
+ad = "E0368, E0412, E0432, E0433 ve E0599"
+diger = ["E0368", "E0412", "E0432", "E0433", "E0599", "unresolved import", "no method named"]
+ders = "Modüller (mod, pub, use) ve Cargo"
+ozet = """
+• `E0368`: `&mut` referansa doğrudan `+=` uygulanamaz (`*puan += 5;` gerekir).
+• `E0412` / `E0433`: Tanımsız tip veya modül adı (büyük-küçük harfe dikkat: `String`, `Vec`).
+• `E0432`: `use` yolu bulunamadı.
+• `E0599`: Bu tipte böyle bir metot yok.
+"""

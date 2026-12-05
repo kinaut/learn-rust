@@ -1,0 +1,539 @@
+# Genel hata rehberi
+# Bir dersin kendi `[[adim.hata]]` açıklaması yoksa, buradaki açıklamalar kullanılır.
+#   kod   = Rust hata kimliği (örn. "E0425")
+#   desen = Hata kodu olmayan mesajlar için, İngilizce mesajın içinde aranacak parça
+# Her açıklama iki aşamalıdır: önce `neden`, kullanıcı [Tab]'a basınca `cozum`.
+
+[[hata]]
+desen = "expected one of `.`, `;`"
+neden = """
+Derleyici bir talimatın bittiğini gösteren noktalı virgülü (`;`) bekliyordu ama bulamadan sonraki satıra geçti!
+
+Noktalı virgül olmadan derleyici, bir talimatın nerede bittiğini ve diğerinin nerede başladığını anlayamaz.
+"""
+cozum = """
+Derleyicinin `^` işaretiyle gösterdiği yerin hemen bir önceki satırına bak ve o talimatın sonuna `;` ekle.
+"""
+
+[[hata]]
+desen = "expected `;`"
+neden = """
+Derleyici bir talimatın bittiğini gösteren noktalı virgülü (`;`) bekliyordu ama bulamadı.
+
+Noktalı virgül olmadan derleyici, bir talimatın nerede bittiğini ve diğerinin nerede başladığını anlayamaz. İki cümleyi arada nokta olmadan birleştirmek gibi: Okuyan kişi nerede durması gerektiğini bilemez.
+"""
+cozum = """
+Derleyicinin `^` işaretiyle gösterdiği yere bak. Genelde bir önceki satırın sonunda bir noktalı virgül eksiktir. O talimatın sonuna `;` ekle.
+"""
+
+[[hata]]
+kod = "E0384"
+neden = """
+Derleyici `cannot assign twice to immutable variable` (değiştirilemez değişkene ikinci kez atama yapılamaz) diyor!
+Rust'ta tüm değişkenler güvenlik gereği varsayılan olarak değiştirilemezdir (`immutable`).
+"""
+cozum = """
+Değişkeni ilk tanımladığın `let` satırına `mut` ekle (`let mut x = ...;`) ya da aynı isimle yeni bir `let` yazarak gölgeleme (`shadowing`) yap.
+"""
+
+[[hata]]
+kod = "E0601"
+neden = """
+Derleyici `main function not found` diyor: Çalıştırılabilir her Rust programında bilgisayarın başlayacağı kapı `fn main()` fonksiyonudur, ama bu programda bulunamadı.
+"""
+cozum = """
+Programda `fn main() { ... }` adında bir başlangıç fonksiyonu tanımlandığından ve adının harf hatasız `main` olduğundan emin ol.
+"""
+
+[[hata]]
+kod = "E0765"
+neden = """
+Bir metni (dizgeyi) çift tırnakla başlattın ama kapatmadın. Derleyici, açılan tırnağın kapandığı yeri dosyanın sonuna kadar aradı ve bulamadı.
+
+Tırnaklar bir metnin başını ve sonunu belirler. Kapanış tırnağı olmadığında derleyici, dosyanın geri kalanının da o metnin bir parçası olduğunu sanar.
+"""
+cozum = """
+Metnin bittiği yere kapanış tırnağını (`"`) ekle. Her açılan tırnağın bir kapanış eşi olmalı.
+"""
+
+[[hata]]
+desen = "unterminated double quote string"
+neden = """
+Bir metni (dizgeyi) çift tırnakla başlattın ama kapatmadın. Derleyici, açılan tırnağın kapandığı yeri aradı ve bulamadı.
+"""
+cozum = """
+Metnin bittiği yere kapanış tırnağını (`"`) ekle. Her açılan tırnağın bir kapanış eşi olmalı.
+"""
+
+[[hata]]
+desen = "unclosed delimiter"
+neden = """
+Bir parantezi ya da süslü parantezi açtın ama kapatmadın. Rust'ta her açılan `(`, `{` veya `[` işaretinin bir kapanış eşi olmak zorundadır.
+
+Odalar benzetmesini hatırla: `{` bir odanın kapısını açar, `}` kapatır. Kapısı kapanmayan bir odanın nerede bittiğini derleyici bilemez.
+"""
+cozum = """
+Derleyicinin mesajında `unclosed delimiter` diye işaretlediği yere bak; o açılan işaretin eşi eksik. Satırındaki parantezleri tek tek say: Her açılışın bir kapanışı var mı?
+"""
+
+[[hata]]
+desen = "mismatched closing delimiter"
+neden = """
+Bir parantez türüyle açıp başka bir türle kapattın. Örneğin `(` ile açıp `}` ile kapatmak gibi. Derleyici, her kapanışın kendi açılış eşiyle aynı türde olmasını ister.
+"""
+cozum = """
+Mesajda gösterilen açılış ve kapanış işaretlerine bak; birbirlerinin eşi olacak şekilde düzelt: `(` ile `)`, `{` ile `}`, `[` ile `]`.
+"""
+
+[[hata]]
+desen = "cannot find macro"
+neden = """
+Derleyici, adını yazdığın makroyu tanımıyor. Büyük ihtimalle makronun adında bir harf eksik, fazla ya da farklı.
+
+Bilgisayar, yazdığın kelimenin neye benzediğini tahmin etmez. `printn!` ile `println!` onun için tamamen farklı iki isimdir; ikincisi var, birincisi YOK.
+"""
+cozum = """
+Makronun adını harf harf kontrol et. Derleyici bazen `help: a macro with a similar name exists` diyerek doğru ismi önerir; İngilizce mesajın alt kısmına bak.
+"""
+
+[[hata]]
+kod = "E0425"
+neden = """
+Derleyici, kullandığın bir ismi bulamıyor ("cannot find value"). Bu isimde bir değişken ya bellekte hiç oluşturulmadı ya da farklı yazıldı.
+
+Bilgisayar için isimler harfi harfine aynı olmalıdır. Bellekte VAR olmayan bir şeyi kullanmaya çalıştığında Rust seni program çalışmadan önce durdurur.
+"""
+cozum = """
+Önce bu ismin `let` ile oluşturulup oluşturulmadığına bak. Oluşturulduysa, yazıldığı her yerde harfi harfine aynı olup olmadığını kontrol et (Türkçe karakterlere dikkat: `ş` ile `s` farklıdır).
+"""
+
+[[hata]]
+kod = "E0308"
+neden = """
+Derleyici "mismatched types", yani "türler uyuşmuyor" diyor. Bir yerde belirli türde bir değer (örneğin bir sayı) bekleniyordu ama başka türde bir değer (örneğin bir metin) verildi.
+
+Bellekte her değerin bir türü vardır ve o tür, değerin masada ne kadar yer kaplayacağını ve onunla neler yapılabileceğini belirler. Rust türleri karıştırmana izin vermez.
+"""
+cozum = """
+Mesajdaki `expected` (beklenen) ve `found` (bulunan) kelimelerine bak: Derleyici sana neyi beklediğini ve ne bulduğunu söylüyor. Değeri beklenen türe uygun hale getir.
+"""
+
+[[hata]]
+kod = "E0423"
+neden = """
+Derleyici bir fonksiyon bekliyordu ama yazdığın isim bir makroya (ya da başka bir şeye) ait. Rust'ta makrolar, adlarının sonundaki `!` işaretiyle fonksiyonlardan ayrılır.
+"""
+cozum = """
+Eğer `println` gibi bir makro kullanmak istiyorsan, adının hemen sonuna boşluk bırakmadan `!` ekle.
+"""
+
+[[hata]]
+kod = "E0382"
+neden = """
+Derleyici `borrow of moved value` (taşınmış değerin kullanılması) diyor. Yığında (Heap) tutulan bir verinin sahipliğini başka bir değişkene veya fonksiyona devrettikten (`move`) sonra eski değişkeni tekrar kullanmaya çalıştın.
+
+Rust aynı belleğin iki kez silinmesini (`double free`) önlemek için, sahipliği devreden değişkeni anında geçersiz kılar.
+"""
+cozum = """
+İki temel yaklaşım vardır:
+  1. Verinin sahipliğini devretmek yerine `&` işaretiyle sadece referansını ödünç vermek (çoğu zaman en verimli yol budur).
+  2. Gerçekten iki bağımsız kopyaya ihtiyacın varsa `.clone()` çağırarak yığındaki veriyi kopyalamak.
+"""
+
+[[hata]]
+kod = "E0596"
+desen = "not declared as mutable"
+neden = """
+Değiştirilemez olarak tanımladığın bir değişkenin içeriğini değiştiren bir metot (`.push(...)`, `.insert(...)`, `.push_str(...)` gibi) çağırmaya ya da `&mut` referans almaya çalıştın!
+Değişkeni ilk tanımlarken `mut` eklemeyi unuttun.
+"""
+cozum = """
+Değişkenin tanımlandığı `let` satırına `mut` kelimesini ekle (`let mut liste = ...;`).
+"""
+
+[[hata]]
+kod = "E0596"
+neden = """
+Derleyici, sadece okuma izni olan bir `&` referansının arkasındaki veriyi değiştirmeye çalıştığını söylüyor. Rust'ta referanslar da tıpkı değişkenler gibi varsayılan olarak değiştirilemezdir.
+"""
+cozum = """
+Veriyi değiştirmek istiyorsan değişkenin kendisi `mut` olmalı, referans da `&mut` (değiştirilebilir referans) olarak tanımlanıp gönderilmelidir.
+"""
+
+[[hata]]
+kod = "E0499"
+neden = """
+Aynı anda aynı veriye yönelik birden fazla değiştirilebilir referans (`&mut`) oluşturmaya çalıştın (`cannot borrow as mutable more than once at a time`).
+
+İki farklı yer aynı anda aynı belleği değiştirmeye kalkarsa veri bozulur (`data race`). Rust bunu derleme zamanında yasaklar.
+"""
+cozum = """
+İlk `&mut` referansla işini bitirip son kez kullandıktan sonra ikincisini oluştur, ya da aynı anda birden fazla değiştirene gerçekten ihtiyacın olup olmadığını gözden geçir.
+"""
+
+[[hata]]
+kod = "E0502"
+neden = """
+Bir veriyi hem okuma referansıyla (`&`) ödünç almışken aynı anda değiştirilebilir referansla (`&mut`) da ödünç almaya çalıştın.
+
+Birisi bir veriyi okurken başka birinin o veriyi alttan alta değiştirmesini kimse istemez! Rust okuyucuları korumak için buna izin vermez.
+"""
+cozum = """
+Okuma (`&`) referanslarının kullanımı tamamen bittikten sonra değiştirme (`&mut`) referansını oluştur.
+"""
+
+[[hata]]
+kod = "E0004"
+neden = """
+Derleyici `non-exhaustive patterns` (tüm olasılıklar kapsanmadı) diyor!
+`match` bloğunda eşleştirdiğin değerin alabileceği varyantlardan en az birini (`None`, `Err` veya bir `enum` varyantını) yazmayı unuttun. Rust hiçbir ihtimalin şansa bırakılmasına izin vermez.
+"""
+cozum = """
+Sol taraftaki İngilizce mesajda `not covered` diyerek tam olarak hangi varyantın eksik olduğunu söylüyor. O varyant için yeni bir `Varyant => ...,` kolu ekle (ya da geri kalan tüm durumlar için `_ => ...,` kullan).
+"""
+
+[[hata]]
+kod = "E0046"
+neden = """
+Bir tip için `impl Ozellik for Tip` yazdın ama o özelliğin (`trait`) zorunlu tuttuğu metotlardan en az birini gövdeye eklemedin (`not all trait items implemented`).
+"""
+cozum = """
+İngilizce mesajda `missing:` kısmında adı geçen metodu, `trait` tanımındaki imzasıyla birebir aynı olacak şekilde `impl` bloğunun içine yaz.
+"""
+
+[[hata]]
+kod = "E0061"
+neden = """
+Bir fonksiyonu tanımlandığından daha az veya daha fazla sayıda argümanla çağırdın (`this function takes X arguments but Y arguments were supplied`).
+"""
+cozum = """
+Fonksiyonun tanımındaki parantez içindeki parametre sayısını kontrol et ve çağırırken virgülle ayrılmış olarak tam o sayıda değer gönder.
+"""
+
+[[hata]]
+kod = "E0106"
+neden = """
+Derleyici `missing lifetime specifier` (eksik yaşam süresi belirteci) diyor. Fonksiyon dışarıya bir referans döndürüyor ama bu referansın ömrünün hangi girdi referansına bağlı olduğu belirsiz.
+"""
+cozum = """
+Fonksiyon adından sonra `<'a>` ekleyip ilgili girdi ve çıktı referanslarını `&'a ...` şeklinde işaretle (sol paneldeki `help:` satırı örnek yazılımını gösterir).
+"""
+
+[[hata]]
+kod = "E0277"
+desen = "cannot add"
+neden = """
+Derleyici farklı sayı türlerini (örneğin ondalıklı `f64` ile tam sayıyı) doğrudan toplayamadığını söylüyor!
+Rust gizli tip dönüşümü yapmadığı için iki sayı aynı türde olmalıdır.
+"""
+cozum = """
+Ondalıklı bir sayıyla toplarken tam sayıyı da ondalıklı yaz (örneğin `2` yerine `2.0`, `1` yerine `1.0`).
+"""
+
+[[hata]]
+kod = "E0277"
+desen = "the size for values of type"
+neden = """
+Derleyici boyutunu derleme zamanında bilemediği bir metin dilimini (`str`) doğrudan (referanssız) tutmaya çalıştığını söylüyor!
+Metin dilimleri her zaman referans (`&`) ile ödünç alınmalıdır.
+"""
+cozum = """
+Dilim aldığın ifadenin başına `&` ekle (örneğin `&metin[0..2]`).
+"""
+
+[[hata]]
+kod = "E0277"
+desen = "doesn't implement `std::fmt::Display`"
+neden = """
+`println!` içinde `{}` ile yazdırmaya çalıştığın veri tipi (örneğin bir dizi, vektör veya kendi `struct`'ın) düz metin olarak nasıl gösterileceğini bilmiyor (`Display` özelliği yok).
+"""
+cozum = """
+Geliştirici çıktısı için `{}` yerine `{:?}` kullan (`println!("{:?}", deger);`). Kendi `struct`/`enum` tipinse üstüne `#[derive(Debug)]` ekle.
+"""
+
+[[hata]]
+kod = "E0277"
+desen = "`?` operator can only be used"
+neden = """
+`?` operatörünü yalnızca `Result` veya `Option` döndüren bir fonksiyonun içinde kullanabilirsin; bu fonksiyonun dönüş tipi buna uygun değil.
+"""
+cozum = """
+Fonksiyonun dönüş tipini `Result<..., ...>` (veya `Option<...>`) yap ya da `match` / `if let` ile sonucu açıkça aç.
+"""
+
+[[hata]]
+kod = "E0277"
+neden = """
+Kullandığın bir tip, o işlemin gerektirdiği özelliğe (`trait`) sahip değil!
+"""
+cozum = """
+Derleyicinin Mesajı kutusundaki `the trait ... is not implemented for ...` satırını oku: Hangi tipin hangi eksik işlemi yapamadığını orada açıkça yazar.
+"""
+
+[[hata]]
+kod = "E0594"
+neden = """
+Değiştirilemez bir referans (`&` veya `&self`) üzerinden bir alanı/değeri değiştirmeye çalıştın (`cannot assign to ..., which is behind a & reference`).
+"""
+cozum = """
+Değişiklik yapabilmek için referansı `&mut` (metotlarda `&mut self`) olarak tanımla.
+"""
+
+[[hata]]
+kod = "E0599"
+neden = """
+Nokta (`.`) işaretinden sonra çağırdığın metot adı bu veri tipinin üzerinde tanımlı değil (`no method named ... found`). Metot adını yanlış yazmış ya da yanlış tipte çağırmış olabilirsin.
+"""
+cozum = """
+Metot adının harflerini kontrol et. Sol panelde derleyici benzer isimli bir metot bulduysa `help: there is a method with a similar name` satırında önerir!
+"""
+
+[[hata]]
+kod = "E0603"
+neden = """
+Bir modülün (`mod`) içindeki gizli (`private`) bir fonksiyona veya yapıya dışarıdan erişmeye çalıştın. Rust'ta modül içi öğeler varsayılan olarak gizlidir.
+"""
+cozum = """
+Dışarıdan erişmek istediğin öğenin tanımının başına `pub` anahtar kelimesini ekle (`pub fn ...` veya `pub struct ...`).
+"""
+
+[[hata]]
+kod = "E0609"
+neden = """
+Bir yapının (`struct`) üzerinde var olmayan bir alan adını nokta (`.`) ile okumaya çalıştın (`no field ... on type ...`).
+"""
+cozum = """
+`struct` tanımındaki alan adlarını kontrol et; harf hatası varsa düzelt.
+"""
+
+[[hata]]
+desen = "index out of bounds"
+neden = """
+Dizinin boyutundan daha büyük bir sıra numarası (indeks) yazdın (`index out of bounds`)!
+Örneğin 3 elemanlı bir dizide geçerli indeksler yalnızca `0`, `1` ve `2`'dir. Rust, dizi sınırının dışındaki yabancı belleği okumana güvenlik nedeniyle izin vermez.
+"""
+cozum = """
+Dizideki eleman sayısını kontrol et ve saymaya `0`'dan başlandığını hatırlayarak geçerli bir indeks (`0` ile `uzunluk - 1` arasında) yaz.
+"""
+
+[[hata]]
+kod = "E0507"
+neden = """
+Derleyici `cannot move out of ... which is behind a shared reference` diyor!
+Yani sadece okuma izniyle ödünç aldığın (`&` veya `&self`) bir yapının içinden `Copy` olmayan bir veriyi (`String` gibi) söküp taşımaya çalıştın.
+"""
+cozum = """
+Değeri yerinden sökmek yerine önüne `&` koyarak (`match &self.alan` gibi) içindeki veriye de referansla bak!
+"""
+
+[[hata]]
+kod = "E0762"
+neden = """
+Tek tırnak (`'...'`) içine birden fazla karakter yazdın (`character literal may only contain one codepoint`)!
+Python veya JavaScript'in aksine Rust'ta tek tırnak `'a'` yalnızca TEK bir karakter (`char`) içindir. Metinler her zaman çift tırnak `"..."` içine yazılır!
+"""
+cozum = """
+Metnin etrafındaki tek tırnakları (`'`) silip çift tırnak (`"..."`) kullan.
+"""
+
+[[hata]]
+desen = "format argument must be a string literal"
+neden = """
+`println!` makrosuna ilk argüman olarak çift tırnaklı bir biçim metni (`"..."`) yerine doğrudan bir değişken veya sayı verdin (`println!(x)` gibi)!
+Rust'ta `println!` her zaman önce nasıl yazdıracağını anlatan tırnaklı bir şablon bekler.
+"""
+cozum = """
+Değişkeni çift tırnak içindeki süslü paranteze koyarak yazdır: `println!("{degisken}");` veya `println!("Sonuç: {}", degisken);`
+"""
+
+[[hata]]
+desen = "argument never used"
+neden = """
+`println!` içine virgülle bir değişken verdin ama çift tırnaklı metnin içine o değişkenin yerleşeceği `{}` yer tutucusunu koymayı unuttun!
+"""
+cozum = """
+Çift tırnak içindeki metne değerin görünmesini istediğin yere `{}` ekle (örneğin `println!("Değer: {}", x);`) veya doğrudan `println!("Değer: {x}");` yaz.
+"""
+
+[[hata]]
+kod = "E0433"
+neden = """
+Derleyici kullandığın tip veya modül yolunu bulamadı (`failed to resolve: use of undeclared type`)!
+Örneğin `String::from` yerine küçük harfle `string::from`, ya da `Option` / `HashMap` / `Vec` isimlerinde büyük-küçük harf hatası yapmış olabilirsin.
+"""
+cozum = """
+Rust'ta tip ve `enum` isimleri büyük harfle başlar (`String::from`, `Vec::new`, `Some(...)`, `None`, `Ok(...)`, `Err(...)`). Yazımını kontrol et!
+"""
+
+[[hata]]
+kod = "E0412"
+neden = """
+Derleyici yazdığın veri tipini bu kapsamda tanımıyor (`cannot find type ... in this scope`). Tip adını yanlış yazmış (örn. `int` yerine `i32`, `string` yerine `String`) veya `use` ile eklemeyi unutmuş olabilirsin.
+"""
+cozum = """
+Tip adının Rust karşılığını ve büyük-küçük harf uyumunu kontrol et (`i32`, `u32`, `f64`, `bool`, `String`, `Vec`).
+"""
+
+[[hata]]
+kod = "E0282"
+neden = """
+Derleyici ürettiğin değerin hangi veri tipinde olacağını tek başına tahmin edemedi (`type annotations needed`)!
+Örneğin `.parse()` veya `.collect()` gibi birçok farklı tip üretebilen metotları çağırdığında, derleyici hangi hedef tipi istediğini açıkça görmeye ihtiyaç duyar.
+"""
+cozum = """
+Değişkene açıkça tip belirt (`let x: u32 = metin.parse()?;` veya `let liste: Vec<i32> = ...collect();`) ya da turbofish sözdizimini (`parse::<u32>()`) kullan.
+"""
+
+[[hata]]
+kod = "E0505"
+neden = """
+Üzerinde hâlâ aktif bir referans (`&`) bulunan bir değişkenin sahipliğini başka bir yere taşımaya (`move`) çalıştın (`cannot move out of ... because it is borrowed`)!
+Birisi eşyayı ödünç kullanırken o eşyayı başkasına temelli veremezsin.
+"""
+cozum = """
+Ödünç alan referansın kullanımı tamamen bittikten sonra taşıma işlemini yap ya da taşımak yerine referans göndermeye devam et.
+"""
+
+[[hata]]
+kod = "E0597"
+neden = """
+Kısa ömürlü bir kapsamda (`{ }`) oluşturulmuş bir değerin referansını, o kapsam kapandıktan (`drop` olduktan) sonra da yaşamaya devam eden bir yerde tutmaya çalıştın (`borrowed value does not live long enough`)!
+"""
+cozum = """
+Asıl veriyi tutan değişkeni daha dış (uzun ömürlü) kapsamda tanımla ya da referans yerine verinin sahipliğini (`String` gibi) döndür.
+"""
+
+[[hata]]
+kod = "E0373"
+neden = """
+Bir kapanış (`closure`) içinde bulunduğu fonksiyondan daha uzun yaşayabilir (örneğin yeni bir iş parçacığına veriliyor veya dışarı döndürülüyor), ama dışarıdaki bir değişkeni sadece kısa ömürlü referansla ödünç almaya çalışıyor (`closure may outlive the current function`)!
+"""
+cozum = """
+Kapanışın önüne `move` anahtar kelimesini ekleyerek (`move |x| ...`) kullandığı değişkenlerin sahipliğini kendi içine güvenle almasını sağla.
+"""
+
+[[hata]]
+desen = "positional argument"
+neden = """
+`println!` metninin içine `{}` yer tutucusu koydun ama virgülden sonra o boşluğa yerleşecek değeri vermeyi unuttun!
+"""
+cozum = """
+Her `{}` yer tutucusu için virgülden sonra bir değer ekle (`println!("Sonuç: {}", x);`) veya değişken adını doğrudan içine yaz (`println!("Sonuç: {x}");`).
+"""
+
+[[hata]]
+desen = "invalid format string"
+neden = """
+`println!` içindeki süslü parantez (`{` veya `}`) hatalı açılmış ya da kapatılmamış!
+"""
+cozum = """
+Her `{` açılışının bir `}` kapanışı olduğundan emin ol (`println!("{deger}");`). Ekrana düz `{` karakteri basmak istersen iki kez `{{` yazılır.
+"""
+
+[[hata]]
+desen = "unexpected closing delimiter"
+neden = """
+Açılmamış fazladan bir kapanış parantezi (`)`, `}` veya `]`) yazdın!
+"""
+cozum = """
+Derleyicinin `^` ile işaretlediği fazladan kapanış parantezini sil ve satırdaki parantez çiftlerini eşleştir.
+"""
+
+[[hata]]
+desen = "expected expression"
+neden = """
+Derleyici bir değer ya da ifade (`expression`) bekliyordu ama satır yarım kalmış (`let x = ` gibi) veya boş!
+"""
+cozum = """
+`=` işaretinden, `if` kelimesinden veya `in` kelimesinden sonra eksik olan değeri/ifadeyi tamamlayıp tekrar `[Enter]` tuşuna bas.
+"""
+
+[[hata]]
+desen = "expected item"
+neden = """
+Bir fonksiyonun (`fn main() { ... }`) dışında geçersiz bir ifade veya doldurulmamış bir yer tutucu (`___`) duruyor!
+"""
+cozum = """
+`main` dışına yalnızca `const`, `fn`, `struct`, `enum`, `trait`, `impl`, `mod` veya `use` yazılabilir. Satırda yarım kalan bir boşluk varsa tamamla.
+"""
+
+[[hata]]
+desen = "missing type for `const`"
+neden = """
+`const` sabitlerinde Rust'ın tip tahmini yapmasına izin verilmez; sabitin veri tipi (`: u32`, `: i32` gibi) mutlaka açıkça yazılmalıdır!
+"""
+cozum = """
+Sabit adından hemen sonra iki nokta ve tip ekle (örneğin `const BONUS: i32 = 10;`).
+"""
+
+[[hata]]
+desen = "expected `{`"
+neden = """
+`fn`, `if`, `else`, `for` veya `struct` bloğunu açan süslü parantez (`{`) unutulmuş!
+"""
+cozum = """
+Başlık satırının sonuna bloğu açan `{` işaretini ekle (Windows Türkçe klavyede `AltGr + 7`).
+"""
+
+[[hata]]
+desen = "expected one of `:` or `@`"
+neden = """
+Fonksiyon parametrelerinde her parametrenin tipini (`a: i32`) iki nokta üst üste (`:`) ile açıkça yazmalısın!
+"""
+cozum = """
+Her parametre adından sonra `: Tip` ekle (örneğin `fn topla(a: i32, b: i32)`).
+"""
+
+[[hata]]
+desen = "linker"
+neden = """
+Rust kodu derledi ama işletim sisteminin çalıştırılabilir dosya üreten bağlayıcı (`linker` / Windows'ta `link.exe`) aracını bulamadı!
+"""
+cozum = """
+Windows'ta Visual Studio Build Tools kurulumundan "Desktop development with C++" bileşenini, Linux'ta `build-essential`, macOS'ta `xcode-select --install` paketini kurup terminali yeniden başlat.
+"""
+
+[[hata]]
+kod = "E0368"
+neden = """
+`+=` gibi bir işlem doğrudan bir referansın (`&mut i32`) kendisine uygulanamaz; önce referansın gösterdiği asıl değere ulaşman gerekir!
+"""
+cozum = """
+Referansın gösterdiği değeri değiştirmek için başına yıldız (`*`) koy: `*puan += 5;`.
+"""
+
+[[hata]]
+kod = "E0369"
+neden = """
+Bu iki veri tipi arasında yazdığın işlem (`+`, `-`, `==` gibi) doğrudan desteklenmiyor!
+"""
+cozum = """
+İşlem yaptığın iki değerin tiplerini kontrol et (örneğin iki `&str` doğrudan `+` ile toplanamaz veya referans önce `*` ile çözülmelidir).
+"""
+
+[[hata]]
+kod = "E0432"
+neden = """
+`use` ile içeri almaya çalıştığın modül veya fonksiyon yolu bulunamadı (`unresolved import`).
+"""
+cozum = """
+`use` satırındaki modül ve fonksiyon adlarının harflerini, `::` ayraçlarını ve hedef öğenin `pub` olup olmadığını kontrol et.
+"""
+
+[[hata]]
+kod = "E0063"
+neden = """
+Bir `struct` örneği oluştururken tanımındaki alanlardan en az birini yazmayı unuttun (`missing field`).
+"""
+cozum = """
+Derleyicinin Mesajı kutusunda `missing field` yanında adı geçen alanı `alan_adi: deger,` şeklinde ekle.
+"""
+
+[[hata]]
+kod = "E0615"
+neden = """
+Bir metodu parantez (`()`) koymadan alan adı gibi çağırmaya çalıştın (örneğin `.sum` yerine `.sum()` olmalı)!
+"""
+cozum = """
+Metot adının sonuna parantez `()` ekle.
+"""

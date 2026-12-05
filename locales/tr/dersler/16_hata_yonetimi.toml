@@ -1,0 +1,171 @@
+# Ders 16 — Hata Yönetimi: panic!, Result ve ? Operatörü
+# Kaynak: Rust Programlama Dili kitabı — Bölüm 9 "Hata Yönetimi"
+
+baslik = "Hata Yönetimi (Result ve ?)"
+
+[[adim]]
+tur = "anlatim"
+baslik = "İki Tür Hata: Kurtarılamaz (panic!) ve Kurtarılabilir (Result)"
+metin = """
+Gerçek dünyada işler her zaman yolunda gitmez: Açmak istediğin dosya silinmiş olabilir, internet kopabilir ya da kullanıcı sayı yerine harf yazabilir.
+
+Rust hataları çok net **iki gruba** ayırır:
+
+  1. **Kurtarılamaz Hatalar (`panic!`):** Programda devam etmenin imkânsız veya tehlikeli olduğu programcı hatalarıdır (örneğin 3 elemanlı dizinin 99. elemanına erişmeye çalışmak). `panic!("Kritik hata!");` çalıştığında Rust belleği güvenli şekilde temizler ve programı durdurur.
+
+  2. **Kurtarılabilir Hatalar (`Result<T, E>`):** Çoğu hata programı kapatmayı gerektirmez! Dosya yoksa kullanıcıya *"Dosya bulunamadı, yeni oluşturulsun mu?"* diyebiliriz. İşte Rust bu durumlar için `exception` (gizli fırlatılan hatalar) yerine **`Result`** adında bir `enum` kullanır:
+
+     enum Result<T, E> {
+         Ok(T),    // BAŞARI: İşlem başarılı oldu, üretilen T değeri burada!
+         Err(E),   // HATA: İşlem başarısız oldu, hatanın sebebi (E) burada!
+     }
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Result döndüren bir işlemi match ile ele al"
+gorev = """
+Bir metni sayıya çeviren `"42".parse::<i32>()` metodu (`::<i32>` hangi sayı tipine çevrileceğini belirtir) her zaman başarılı olamaz (çünkü metin `"elma"` da olabilirdi!). Bu yüzden düz sayı değil, `Result<i32, _>` döndürür.
+
+`Ok(sayi)` kolu yazılmış; boş `▸` satırına hata durumunu karşılayan `Err(hata) => println!("Sayıya çevrilemedi: {hata}"),` kolunu ekleyerek `match` bloğunu tamamla!
+"""
+kod = """
+fn main() {
+    let girdi = "abc";
+    let sonuc = girdi.parse::<i32>();
+
+    match sonuc {
+        Ok(sayi) => println!("Çevrilen sayı: {sayi}"),
+>>        
+    }
+}
+"""
+beklenen_cikti = "Sayıya çevrilemedi:"
+alternatif_ciktilar = ["Hata:", "Geçersiz", "Çevrilemedi", "invalid digit", "Başarısız"]
+basari = """
+Mükemmel! `"abc"` sayıya çevrilemediğinde program çökmedi; `Err` kolu devreye girdi ve hatayı kontrolün altında ekrana bildirdi!
+"""
+
+[[adim.hata]]
+kod = "E0004"
+neden = """
+`Result` bir `enum` olduğu için iki varyantı vardır: `Ok` ve `Err`. Sadece `Ok` kolu yazıldığı için derleyici `Err` (başarısızlık) ihtimalini unutmana izin vermedi!
+"""
+cozum = """
+`▸` satırına `Err` kolunu ekle:
+  `Err(hata) => println!("Sayıya çevrilemedi: {hata}"),`
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Hataları Zarifçe Yukarı İletmek: ? Operatörü"
+metin = """
+Bir fonksiyonun içinde peş peşe 5 tane `Result` döndüren işlem yaptığını düşün. Her birine ayrı ayrı `match` yazmak kodu uzatırdı!
+
+İşte Rust'ın en sevilen kısayollarından biri **`?` (soru işareti) operatörüdür**:
+
+  fn iki_kati_oku(metin: &str) -> Result<i32, std::num::ParseIntError> {
+      let sayi: i32 = metin.parse()?;   // <-- Dikkat: Sondaki `?` ne yapar?
+      Ok(sayi * 2)
+  }
+
+Sondaki **`?`** işareti tek başına koca bir `match` bloğunun işini yapar:
+  • Sonuç **`Ok(deger)`** ise: Kutuyu açar, `deger`'i `sayi` değişkenine verir ve yoluna devam eder!
+  • Sonuç **`Err(hata)`** ise: Fonksiyonu **o anda durdurur** ve `Err(hata)` paketini fonksiyonu çağıran üst yere geri döndürür!
+
+*(Önemli kural: `?` operatörü yalnızca dönüş tipi `Result` veya `Option` olan fonksiyonların içinde kullanılabilir; düz `fn main()` içinde kullanırsan derleyici `E0277` ile uyarır!)*
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "? operatörünü iş başında dene"
+gorev = """
+`hesapla` fonksiyonu iki metni sayıya çevirip toplamak istiyor ve dönüş tipi `Result<i32, std::num::ParseIntError>`.
+
+`a` satırı `?` kullanılarak yazılmış (`let s1: i32 = a.parse()?;`). Boş `▸` satırında `b` metnini de aynı şekilde `?` ile `s2: i32` değişkenine çevir!
+"""
+kod = """
+use std::num::ParseIntError;
+
+fn hesapla(a: &str, b: &str) -> Result<i32, ParseIntError> {
+    let s1: i32 = a.parse()?;
+>>    
+    Ok(s1 + s2)
+}
+
+fn main() {
+    if let Ok(toplam) = hesapla("15", "27") {
+        println!("Toplam: {toplam}");
+    }
+}
+"""
+beklenen_cikti = "Toplam: 42"
+basari = """
+Harika! `let s2: i32 = b.parse()?;` satırıyla hem temiz hem de %100 hata güvenli bir kod yazdın. Gerçek dünyadaki Rust kütüphanelerinin neredeyse tamamında hata akışı bu `?` operatörüyle kurulur!
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "Result"
+neden = """
+`b.parse()` doğrudan `i32` değil `Result<i32, ParseIntError>` döndürür; sonuna `?` koymayı unuttuğun için kutuyu açmadan `i32` kutusuna koymaya çalıştın!
+"""
+cozum = """
+Satırın sonuna `?` operatörünü ekle: `let s2: i32 = b.parse()?;`
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Kendi Result döndüren doğrulayıcını yaz!"
+gorev = """
+Şimdiye kadar başkalarının döndürdüğü `Result` değerlerini okuduk; şimdi kendi fonksiyonumuzda biz `Ok` ve `Err` üretelim!
+
+`yas_kontrol(yas: i32) -> Result<i32, &'static str>` fonksiyonunda (`&'static str`, program boyunca yaşayan sabit hata metni demektir):
+  • `yas < 18` ise `Err("Yaş sınırı 18")` döndürülmüş,
+  • `else` kolundaki `▸` satırında geçerli `yas` değerini `Ok(...)` içine sararak döndür!
+"""
+kod = """
+fn yas_kontrol(yas: i32) -> Result<i32, &'static str> {
+    if yas < 18 {
+        Err("Yaş sınırı 18")
+    } else {
+>>        
+    }
+}
+
+fn main() {
+    assert_eq!(yas_kontrol(15), Err("Yaş sınırı 18"));
+    assert_eq!(yas_kontrol(22), Ok(22));
+    println!("Doğrulayıcı kusursuz çalışıyor!");
+}
+"""
+beklenen_cikti = "Doğrulayıcı kusursuz çalışıyor!"
+basari = """
+Süper! Artık hem `Result` tüketen hem de kendi iş kurallarına göre `Ok` ve `Err` üreten fonksiyonlar yazabiliyorsun!
+"""
+
+[[adim.hata]]
+kod = "E0308"
+neden = """
+Fonksiyon `Result<i32, ...>` döndürmeyi vaat etti; ama `else` kolunda düz bir sayı (`yas`) veya boşluk döndürdün. Başarılı değeri `Ok(...)` içine sarmalısın!
+"""
+cozum = """
+`else` kolundaki `▸` satırına noktalı virgülsüz olarak `Ok(yas)` yaz.
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Kendini dene"
+soru = "Bir satırın sonundaki `?` operatörü, çağrılan fonksiyon `Err(hata)` döndürdüğünde ne yapar?"
+secenekler = [
+  "Hatayı görmezden gelip `0` değeriyle devam eder",
+  "İçinde bulunduğu fonksiyondan hemen çıkıp `Err(hata)` değerini çağıran fonksiyona geri döndürür",
+  "Programı her zaman `panic!` ile çökertir",
+]
+dogru = 2
+aciklama = """
+Tam isabet! `?` operatörü başarı durumunda (`Ok`) değeri paketten çıkarır, hata durumunda (`Err`) ise hatayı sessizce yutmadan çağıran üst fonksiyona devreder.
+"""
+[adim.yanlis]
+1 = "Rust hataları asla gizlice yutup uydurma `0` üretmez; güvenlik için hatayı üst katmana iletir."
+3 = "Programı `panic!` ile çökerten metot `.unwrap()` veya `.expect()`'tir; `?` operatörü çökertmez, `Err` döndürür!"

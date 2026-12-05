@@ -1,0 +1,103 @@
+# Arayüz metinleri (Türkçe)
+# Yeni bir dil eklemek için: locales/<dil_kodu>/ klasörünü kopyala ve bu dosyadaki
+# değerleri çevir. Anahtarlara (sol taraf) dokunma.
+
+uygulama_adi = "Rust'ı Yaparak Öğren"
+kucuk_ekran_uyari = "Pencere çok küçük! Rahat çalışabilmek için lütfen terminal penceresini biraz büyüt."
+ilerleme_etiketi = "{tamam}/{toplam} (%{yuzde})"
+yol_haritasi = "Yol Haritan"
+ders_sec_baslik = "Ders Seç (↑↓ ve Enter)"
+ilgili_ders = "(İlgili ders: {ders})"
+terminal_baslik = "Terminal"
+
+arama_baslik = "Ara"
+arama_ipucu = "unuttuğun kavramı yaz…"
+arama_sonuc_yok = "Bu kelimeyle ilgili bir kavram bulunamadı."
+arama_eklendi = "⚡ \"{terim}\" için kısa tekrar, bu adımdan hemen sonraya eklendi."
+arama_zaten_var = "\"{terim}\" için kısa tekrar zaten sırada bekliyor."
+kisa_tekrar = "Kısa Tekrar"
+
+gorev = "Görevin"
+kod_alani = "Kod Alanı"
+kod_alani_coklu = "Kod Alanı (▸ Satır {aktif}/{toplam} — [↑↓] satır seç, [Alt+↑↓] kaydır)"
+cikti = "Programın Çıktısı"
+cikti_bekliyor_ipucu = "Kodunu tamamladığında derleyip çalıştırmak için [Enter] tuşuna bas."
+derleyici_mesaji = "Derleyicinin Mesajı (orijinal)"
+hata_rehberi = "Hata Rehberi"
+neden_baslik = "Neden bu hata çıktı?"
+cozum_baslik = "Çözüm yolları (Gizlemek için tekrar [Tab])"
+cozum_gizli = "Önce yukarıdaki nedeni sindir. Hazır olduğunda çözüm yollarını açmak için [Tab] tuşuna bas."
+tab_once_calistir = "Önce [Enter] tuşuyla kodunu çalıştır; bir hata çıkarsa [Tab] tuşu çözüm yollarını gösterir."
+kod_sifirlandi = "Bu adımın kodu başlangıç haline sıfırlandı."
+kod_kaydedildi = "💾 Kod kaydedildi: {yol}"
+kod_kayit_hatasi = "Kod dosyaya kaydedilemedi: {hata}"
+rustc_acilis_uyarisi = "Uyarı: `rustc` bulunamadı! Kod alıştırmaları için https://rustup.rs adresinden Rust kurmalısın."
+ilerleme_bozuk_yedek = "Eski ilerleme dosyası okunamadı, yedeklendi: {yol}"
+
+coklu_hata_notu = "(Not: Derleyici toplam {sayi} hata bildirdi. Her zaman en üstteki hatadan başla; ilkini düzelttiğinde diğerleri de çoğu zaman kendiliğinden kaybolur!)"
+tek_hata_ilerleme = "🕵️ Sıralı Hata Avı: Kalan {kalan} hata var — kafa karışmaması için şu an sadece sıradaki İLK hatayı görüyorsun. Bunu düzeltip [Enter]'a basınca sıradakine geçeceğiz!"
+
+derleniyor = "Derleniyor…"
+basarili = "Harika! Program derlendi ve çalıştı."
+esnek_basarili = "Farklı yazmışsın (\"{yazilan}\" yazdırdın; biz \"{beklenen}\" istemiştik) ama mantık doğru, olur! Kabul edildi."
+cikti_beklenmedik = "Program çalıştı ama beklenen çıktı bu değildi."
+beklenen = "Beklenen çıktıda şu olmalıydı"
+devam_et = "Sonraki adıma geçmek için [Enter] tuşuna bas."
+
+dogru_cevap = "Doğru!"
+yanlis_cevap = "Tam olarak değil — nedenine bakalım:"
+komut_istem = "PS> "
+komut_calisti = "Komut çalıştı, işte bilgisayarın cevabı:"
+
+tus_anlatim = "[Enter] devam  [←] geri  [Ctrl+L] ders seç  [/] ara  [q] çıkış"
+tus_secim = "[↑↓/1-9] seç  [Enter] cevapla  [←] geri  [Ctrl+L] ders seç  [/] ara  [q] çıkış"
+tus_kod = "[Enter] çalıştır  [Tab] çözüm  [Ctrl+R] sıfırla  [Ctrl+S] kaydet  [Ctrl+L] dersler  [Ctrl+F] ara  [Ctrl+Q] çıkış"
+tus_komut = "[Enter] çalıştır  [Tab] çözüm  [Ctrl+R] sıfırla  [Ctrl+L] dersler  [Ctrl+F] ara  [Ctrl+Q] çıkış"
+tus_arama = "[Enter] kısa tekrarı ekle  [↑↓] sonuç seç  [Esc] kapat"
+tus_ders_sec = "[↑↓] ders seç  [Enter] derse git  [Esc] vazgeç"
+tus_bitti = "[Enter] sonraki adım  [Ctrl+B / ←] geri  [Ctrl+L] ders seç  [Ctrl+F] ara  [Ctrl+Q] çıkış"
+
+bitis = "Tebrikler! Tüm dersleri ve uygulamaları başarıyla tamamladın! 🎉"
+
+sistem_rustc_yok = "`rustc` çalıştırılamadı ({detay}). Rust kurulu mu? https://rustup.rs adresinden kurabilirsin."
+sistem_derleme_zaman_asimi = "Derleme veya komut 15 saniye içinde tamamlanamadığı için güvenlik amacıyla durduruldu."
+sistem_dosya_hatasi = "Geçici çalışma dosyası oluşturulamadı: {detay}"
+sistem_calistirma_hatasi = "Program çalıştırılamadı: {detay}"
+cikti_kisaltildi = "... (Çıktı 64 KB sınırını aştığı için kısaltıldı.)"
+zaman_asimi_etiketi = "(Program 5 saniye içinde bitmediği için durduruldu — sonsuz döngü olabilir.)"
+
+genel_neden_yok = """
+Bu hata için bu adıma özel bir not yazılmadı ama birlikte okuyabiliriz:
+Sol/üst taraftaki İngilizce mesajda `--> main.rs:` satırından sonraki ilk sayı hatanın olduğu satırı, `^^^` işaretleri ise derleyicinin tam olarak takıldığı kelimeyi veya sembolü gösterir.
+"""
+genel_cozum_yok = """
+1. İngilizce mesajın altındaki `help:` (yardım) veya `note:` (not) satırlarına bak; Rust derleyicisi çoğu zaman ne eklemen ya da değiştirmen gerektiğini `+` işaretleriyle gösterir.
+2. Eğer mesajın başında `error[E0...]` gibi bir kod varsa, sağ üstteki arama çubuğuna (`Ctrl+F`) bu kodu yazarak kısa tekrar özetini çağırabilirsin.
+"""
+cikti_neden_varsayilan = """
+Derleyici kodunda hiçbir kural hatası bulmadı; yani yazdığın kod geçerli bir Rust programı olarak çalıştı!
+Ancak bilgisayar kastettiğin şeyi değil, harfi harfine yazdığın şeyi ekrana basar. Üretilen çıktı ile görevde istenen metin arasında fark var.
+"""
+cikti_cozum_varsayilan = """
+Görev kutusunda istenen metin ile senin `println!` (veya ilgili satır) içinde yazdığın metni, sayıları ve hesaplamayı karşılaştır.
+"""
+cikti_bos_neden = """
+Programda yazım hatası olmadığı için derlendi ve çalıştı, ama ekrana **hiçbir şey yazdırmadı** (çıktı tamamen boş)!
+Büyük ihtimalle düzenlenecek `▸` satırını henüz doldurmadın, `println!` çağırmadın ya da yazdığın koşul (`if`) / döngü hiç çalışmadı.
+"""
+cikti_bos_cozum = """
+Görev açıklamasında istenen çıktıyı ekrana basacak satırı (`println!(...)` veya ilgili koşulu) `▸` işaretli satıra yazıp tekrar `[Enter]` tuşuna bas.
+"""
+zaman_asimi_neden = """
+Programın derlendi ve çalışmaya başladı ama **5 saniye boyunca hiç durmadığı için** sonsuz döngüye (`loop` / `while`) girdiği tespit edilerek otomatik durduruldu!
+"""
+zaman_asimi_cozum = """
+Döngü koşulunun bir noktada sona erdiğinden veya `loop` kullanıyorsan uygun şart sağlandığında `break` ile çıkıldığından emin ol.
+"""
+calisma_hatasi_neden = """
+Programın derlendi ama çalışırken **panikleyerek (`panic!`) veya hata koduyla çöktü**!
+Yukarıdaki çıktıda `panicked at` satırına bak: Bir `assert_eq!` doğrulaması başarısız olmuş, dizi sınırı aşılmış ya da sıfıra bölme yapılmış olabilir.
+"""
+calisma_hatasi_cozum = """
+Panik mesajındaki satır numarasını ve beklenen/bulunan (`left` / `right`) değerleri inceleyerek hesaplama mantığını düzelt.
+"""

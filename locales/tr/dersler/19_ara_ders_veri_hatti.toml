@@ -1,0 +1,167 @@
+# Ara Ders 5 (Ders 19) — Etkileşim Atölyesi: Veri Boru Hattı
+# Birleşen Dersler:
+#   • Yapılar (struct) (Ders 12) + Koleksiyonlar (Vec) (Ders 15)
+#   • Hata Yönetimi (Result ve ? operatörü) (Ders 16)
+#   • Özellikler (trait) (Ders 17)
+#   • Kapanışlar (|x|), Yineleyiciler (.iter().filter().map()) ve assert_eq! (Ders 18)
+
+baslik = "Ara Ders: Veri Boru Hattı"
+ara_ders = true
+
+[[adim]]
+tur = "anlatim"
+baslik = "İleri Rust Yapı Taşları Tek Bir Sistemde! 🧩"
+metin = """
+Artık elinde profesyonel bir Rust mühendisinin günlük hayatta kullandığı tüm güçlü araçlar var! Gerçek bir arka uç (backend) servisinde veya komut satırı aracında bu araçlar tek başına değil, bir **boru hattı** halinde çalışır:
+
+  1. Dış dünyadan ham metin listesi (`Vec<&str>`) gelir,
+  2. Hatalı veri olma ihtimaline karşı **`Result`** ve **`?`** operatörüyle güvenle sayıya/yapıya dönüştürülür,
+  3. Veriler **`struct`** ve **`trait`** sözleşmeleriyle modellenir,
+  4. Ve **`iter().filter(...).map(...).sum()`** zinciriyle işlenip **`assert_eq!`** ile doğrulanır!
+
+Mezuniyet bölümünden hemen önce, bu 5 farklı dersin aynı kodda nasıl yağ gibi aktığını iki uygulamayla deneyimleyelim!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Güvenli Dönüştürücü: Vec + for + Result + ? Operatörü"
+gorev = """
+`sayilari_coz` fonksiyonu metin dilimlerinden oluşan bir vektör (`Vec<&str>`) alıyor. Her metni sayıya (`u32`) çevirip yeni bir `Vec<u32>` listesine eklemek istiyor!
+
+Eğer listedeki **tek bir metin bile** bozuksa fonksiyon anında `Err` döndürmeli; hepsi geçerliyse sonunda `Ok(temiz_liste)` döndürmeli!
+  1. Döngünün içindeki `▸` satırında `parca.parse::<u32>()?` kullanarak sayıyı çöz ve `temiz_liste.push(...)` ile vektöre ekle,
+  2. Fonksiyonun en sonundaki `▸` satırında ise `temiz_liste`'yi `Ok(...)` içine sararak döndür!
+"""
+kod = """
+use std::num::ParseIntError;
+
+fn sayilari_coz(ham_liste: Vec<&str>) -> Result<Vec<u32>, ParseIntError> {
+    let mut temiz_liste: Vec<u32> = Vec::new();
+    for parca in ham_liste {
+>>        let sayi: u32 = 
+        temiz_liste.push(sayi);
+    }
+>>    
+}
+
+fn main() {
+    assert!(sayilari_coz(vec!["10", "bozuk"]).is_err());
+    let veriler = vec!["10", "25", "40"];
+    // .expect("..."): Result Ok ise içindeki değeri çıkarır, Err ise mesajla durur
+    let cozulmus = sayilari_coz(veriler).expect("Geçerli sayılar olmalı");
+    assert_eq!(cozulmus.len(), 3);
+    println!("Çözülen toplam: {}", cozulmus.iter().sum::<u32>());
+}
+"""
+beklenen_cikti = "Çözülen toplam: 75"
+basari = """
+Harika! Döngünün içinde `parca.parse()?` yazdığında Rust her elemanı kontrol etti, `temiz_liste.push(sayi)` ile yığındaki vektöre ekledi ve sonunda `Ok(temiz_liste)` ile başarı paketini döndürdü!
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `u32`, found `Result"
+neden = """
+`parca.parse()` çağrısı doğrudan `u32` döndürmez; başarısız olabileceği için `Result<u32, ParseIntError>` paketini döndürür! Paketin içinden sayıyı çıkarmak (veya hata varsa yukarı iletmek) için sonuna `?` koymayı unuttun!
+"""
+cozum = """
+İlk `▸` satırında `parse()` çağrısının sonuna soru işareti operatörünü ekle:
+  `let sayi: u32 = parca.parse()?;`
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `Result"
+neden = """
+Fonksiyon `-> Result<Vec<u32>, ParseIntError>` döndürmeye söz verdi! Son satırda ya hiçbir şey döndürmedin (`()`) ya da `temiz_liste`'yi doğrudan `Ok(...)` zarfına koymadan döndürmeye çalıştın!
+"""
+cozum = """
+Fonksiyonun sonundaki `▸` satırına noktalı virgül koymadan `Ok(temiz_liste)` yaz!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Büyük Birleşim: struct + trait + Vec + filter + map + assert_eq!"
+gorev = """
+Şimdi 5 dersi tek bir programda buluşturuyoruz:
+  • `Hesaplanabilir` adında bir **`trait`** var ve `Urun` yapısı bunu uygulayarak KDV dahil fiyatını üretiyor.
+  • `main` içinde `sepet` adında bir **`Vec<Urun>`** var.
+
+Görev: Yineleyici zincirindeki iki `▸` satırını tamamla:
+  1. İlk `▸` satırında `.filter(|u| u.stokta)` yazarak sadece stokta olan ürünleri süz,
+  2. İkinci `▸` satırında `.map(|u| u.son_fiyat())` yazarak her ürünün trait metodundan gelen fiyatını al!
+Alttaki `assert_eq!` doğrulaması sonucun `330` olduğunu kanıtlayacak!
+"""
+kod = """
+trait Hesaplanabilir {
+    fn son_fiyat(&self) -> u32;
+}
+
+struct Urun {
+    fiyat: u32,
+    stokta: bool,
+}
+
+impl Hesaplanabilir for Urun {
+    fn son_fiyat(&self) -> u32 {
+        self.fiyat + (self.fiyat / 10)
+    }
+}
+
+fn main() {
+    let sepet = vec![
+        Urun { fiyat: 100, stokta: true },   // son_fiyat: 110
+        Urun { fiyat: 500, stokta: false },  // stokta değil, elenecek!
+        Urun { fiyat: 200, stokta: true },   // son_fiyat: 220
+    ];
+
+    let odenecek: u32 = sepet
+        .iter()
+>>        
+>>        
+        .sum();
+
+    assert_eq!(odenecek, 330);
+    println!("Ödenecek toplam: {odenecek} TL");
+}
+"""
+beklenen_cikti = "Ödenecek toplam: 330 TL"
+cikti_neden = """
+Program derlendi ama `odenecek` değeri `330` çıkmadığı için `assert_eq!(odenecek, 330)` doğrulaması hatayı yakaladı!
+Stokta olmayan 500 TL'lik ürünün `.filter(|u| u.stokta)` ile elendiğinden ve kalanların `.map(|u| u.son_fiyat())` ile dönüştürüldüğünden emin ol!
+"""
+cikti_cozum = """
+İki `▸` satırını sırasıyla şöyle tamamla:
+  1. `.filter(|u| u.stokta)`
+  2. `.map(|u| u.son_fiyat())`
+"""
+basari = """
+Muazzam! `struct` + `trait` + `Vec` + kapanışlar (`|u|`) + `.iter().filter().map().sum()` + `assert_eq!` hepsi tek bir modern Rust programında kusursuz çalıştı. Artık son ders olan Modüller ve Mezuniyet'e tam anlamıyla hazırsın!
+"""
+
+[[adim.hata]]
+kod = "E0277"
+neden = """
+`.sum()` metodu doğrudan `&Urun` yapılarını toplayamaz! Çünkü ürünlerin kendisini değil, `.map(|u| u.son_fiyat())` ile onlardan elde edeceğin `u32` sayılarını toplaman gerekiyor!
+"""
+cozum = """
+1. İlk `▸` satırına `.filter(|u| u.stokta)`
+2. İkinci `▸` satırına `.map(|u| u.son_fiyat())` ekle ki `.sum()` metodu `u32` sayılarını toplasın!
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Etkileşim Sorusu"
+soru = "Bir `for` döngüsünün içinde `let deger = islem_yap(x)?;` yazdığımızda, döngünün 3. elemanında `Err` dönerse ne olur?"
+secenekler = [
+  "`?` operatörü döngüyü ve içinde bulunduğu fonksiyonu o anda sonlandırıp `Err` hatasını çağıran yere geri döndürür",
+  "Sadece 3. elemanı atlayıp 4. elemanla döngüye devam eder",
+  "Vektörün içini sıfırlar ama `Ok` döndürür",
+]
+dogru = 1
+aciklama = """
+Tam isabet! Döngüler (Ders 7), Koleksiyonlar (Ders 15) ve `?` operatörü (Ders 16) birleştiğinde `?` her zaman erken çıkış (early return) yapar: İlk hatada fonksiyon güvenle durur ve hatayı yukarı bildirir!
+"""
+[adim.yanlis]
+2 = "Hatalı elemanı sessizce atlamak isteseydik `?` değil `if let Ok(deger) = ...` kullanırdık; `?` operatörü hatayı gördüğü an fonksiyondan `Err` ile çıkar!"
+3 = "`?` operatörü bir `Err` yakaladığında asla `Ok` döndürmez; doğrudan yakaladığı `Err` değerini döndürür."

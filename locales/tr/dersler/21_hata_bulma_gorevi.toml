@@ -1,0 +1,174 @@
+# Ders 21 — Tüm Konular: Sıralı Hata Avı (Hata Bulma Görevi)
+# Bu derste tüm konuları (mod, pub, const, struct, enum, Option, Result/?, trait,
+# referanslar &, mut, Vec, HashMap, iter/filter_map/sum) barındıran tek bir programda
+# 5 sade ve temel hata gizlidir (`E0004`, `E0603`, `E0308` x2, `E0384`).
+# `tek_hata_modu = true` sayesinde hatalar kafa karıştırmaz; her [Enter] basışında
+# SADECE SIRADAKİ TEK HATA gösterilir!
+
+baslik = "🕵️ Hata Avı: Kodu Onar"
+ara_ders = true
+
+[[adim]]
+tur = "anlatim"
+baslik = "Dedektif Şapkanı Tak: Sıralı Hata Avı! 🕵️"
+metin = """
+Büyük Bitirme Projesi'nden önce çok keyifli bir ısınma turumuz var: **Hata Avı!**
+
+Karşına şimdiye kadar öğrendiğin tüm konuları (`mod`, `pub`, `const`, `struct`, `enum`, `Option`, `Result`/`?`, `trait`, `&` referanslar, `mut`, `Vec`, `HashMap` ve `.iter()`) kullanan bir **Akıllı Kütüphane Sistemi** çıkacak.
+
+Bu programın içindeki `▸` işaretli satırlarda **5 tane çok tanıdık ve sade hata** var.
+**Hiç gözün korkmasın!** Özel **Sıralı Hata Modu** sayesinde derleyici tüm hataları aynı anda üstüne yıkmayacak:
+  1. Önce hiçbir şeye dokunmadan **`[Enter]`** tuşuna basacaksın.
+  2. Derleyicinin Mesajı kutusunda **sadece sıradaki İLK hatanın kodunu** (`E0603`, `E0004`, `E0308` veya `E0384`) ve satır numarasını (`--> main.rs:satır`) göreceksin!
+  3. Bazen `--> main.rs:` satırı hatanın patlak verdiği kilitli satırı gösterebilir; bu durumda Hata Rehberi'ndeki `Satır X/5` ipucuna bakıp `↑` / `↓` tuşlarıyla ilgili `▸` satırına gidecek, hatayı düzeltecek ve tekrar **`[Enter]`** tuşuna basacaksın!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Hata Kodlarını Takip Et ve 5 Hatayı Sırayla Avla!"
+tek_hata_modu = true
+gorev = """
+Önce doğrudan **`[Enter]`** tuşuna bas! Derleyicinin Mesajı kutusunda çıkan hata koduna (`E0...`) ve Hata Rehberi'ndeki ipucuna bakarak ilgili `▸` satırını bul, onar ve tekrar **`[Enter]`**'a basarak 5 hatayı tek tek temizle!
+*(İpucu: Takıldığın herhangi bir hatada `[Tab]` tuşuyla çözüm yolunu açabilir, `[Alt+↑↓]` ile tüm kodu kaydırabilirsin.)*
+"""
+kod = """
+use std::collections::HashMap;
+use std::num::ParseIntError;
+
+mod kutuphane {
+    use super::*; // Üst kapsamdaki isimleri içeri alır
+    pub const GUNLUK_CEZA: u32 = 5;
+
+    pub trait Etiket {
+        fn kisa_bilgi(&self) -> String;
+    }
+
+    pub enum Tur {
+        Roman,
+        Bilim,
+    }
+
+    pub struct Kitap {
+        pub ad: String,
+        pub tur: Tur,
+        pub gecikme_ceza: Option<u32>,
+    }
+
+    impl Etiket for Kitap {
+        fn kisa_bilgi(&self) -> String {
+            let tur_adi = match self.tur {
+                Tur::Roman => "Roman",
+>>                
+            };
+            format!("{} ({tur_adi})", self.ad)
+        }
+    }
+
+>>    fn ceza_hesapla(gun: u32) -> u32 {
+>>        gun * GUNLUK_CEZA;
+    }
+
+    pub fn gun_coz(metin: &str) -> Result<u32, ParseIntError> {
+        let gun: u32 = metin.parse()?;
+        Ok(gun)
+    }
+}
+
+use kutuphane::{Etiket, Kitap, Tur};
+
+fn raf_sayisi(liste: &Vec<Kitap>) -> usize {
+    liste.len()
+}
+
+fn main() {
+    let mut raflar: HashMap<&str, &str> = HashMap::new();
+    raflar.insert("Bilim", "A-1 Blok");
+
+    let gun = kutuphane::gun_coz("4").unwrap();
+    let arsiv = vec![
+        Kitap { ad: String::from("Kozmos"), tur: Tur::Bilim, gecikme_ceza: Some(kutuphane::ceza_hesapla(gun)) },
+        Kitap { ad: String::from("Çalıkuşu"), tur: Tur::Roman, gecikme_ceza: None },
+    ];
+
+>>    let toplam_kitap = raf_sayisi(arsiv);
+>>    let geciken_sayisi = 0;
+
+    for k in &arsiv {
+        if let Some(_) = k.gecikme_ceza {
+            geciken_sayisi += 1;
+        }
+        println!("{}", k.kisa_bilgi());
+    }
+
+    // filter_map: yalnızca Some(...) olan cezaları süzüp içindeki u32 değerlerini toplar
+    let toplam_ceza: u32 = arsiv.iter().filter_map(|k| k.gecikme_ceza).sum();
+    assert_eq!(toplam_ceza, 20);
+    println!("Kitap: {toplam_kitap}, Geciken: {geciken_sayisi}, Ceza: {toplam_ceza} TL (%100 Onarıldı - Konum: {})", raflar["Bilim"]);
+}
+"""
+beklenen_cikti = "Kitap: 2, Geciken: 1, Ceza: 20 TL"
+basari = """
+TEBRİKLER DEDEKTİF! 🕵️🎉
+Derleyicinin 5 farklı hata kodunu (`E0603` gizlilik, `E0004` eksik `match` varyantı, `E0308` fazladan `;`, `E0308` eksik `&` referansı ve `E0384` eksik `mut`) tek tek okuyarak koca bir sistemi adım adım onardın!
+"""
+
+[[adim.hata]]
+kod = "E0603"
+neden = """
+`main` fonksiyonu `kutuphane::ceza_hesapla(gun)` çağrısı yapıyor ama `ceza_hesapla` fonksiyonu `mod kutuphane` içinde gizli (`private`) bırakılmış (`function ceza_hesapla is private`)!
+"""
+cozum = """
+2. `▸` satırına (`Satır 2/5`) gidip `fn ceza_hesapla` başına `pub` ekle:
+  `pub fn ceza_hesapla(gun: u32) -> u32 {`
+"""
+
+[[adim.hata]]
+kod = "E0004"
+neden = """
+`match self.tur` bloğunda `Tur::Roman` varyantı yazılmış ama `Tur::Bilim` varyantı unutulmuş (`non-exhaustive patterns: Tur::Bilim not covered`)!
+"""
+cozum = """
+1. `▸` satırına (`Satır 1/5`) eksik varyant kolunu ekle:
+  `Tur::Bilim => "Bilim",`
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `u32`, found `()`"
+neden = """
+`ceza_hesapla` fonksiyonu `-> u32` sayı döndürmek istiyor ama `gun * GUNLUK_CEZA;` satırının sonundaki noktalı virgül (`;`) ifadeyi yutup boş `()` döndürüyor!
+"""
+cozum = """
+3. `▸` satırına (`Satır 3/5`) in ve `gun * GUNLUK_CEZA;` sonundaki `;` işaretini silerek `gun * GUNLUK_CEZA` bırak!
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `&str`, found `()`"
+neden = """
+`match self.tur` ifadesi `tur_adi` değişkenine bir metin (`&str`) döndürmek istiyor; ama `Tur::Bilim` kolunda metin yerine `println!` (`()`) yazdın!
+"""
+cozum = """
+1. `▸` satırında (`Satır 1/5`) `println!` yerine düz metin döndür: `Tur::Bilim => "Bilim",`
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `&Vec"
+neden = """
+`raf_sayisi` fonksiyonu vektörün sahipliğini çalmamak için referans (`&Vec<Kitap>`) bekliyor; ama `raf_sayisi(arsiv)` çağrısında `&` unutulduğu için vektörün kendisi verilmeye çalışılmış!
+"""
+cozum = """
+4. `▸` satırında (`Satır 4/5`) `arsiv` kelimesinin önüne `&` ekle:
+  `let toplam_kitap = raf_sayisi(&arsiv);`
+"""
+
+[[adim.hata]]
+kod = "E0384"
+neden = """
+`geciken_sayisi` değişkeni döngünün içinde `geciken_sayisi += 1;` ile artırılıyor ama ilk tanımlanırken `mut` unutulduğu için değiştirilemez kalmış!
+"""
+cozum = """
+5. `▸` satırında (`Satır 5/5`) `let` yanına `mut` ekle:
+  `let mut geciken_sayisi = 0;`
+"""

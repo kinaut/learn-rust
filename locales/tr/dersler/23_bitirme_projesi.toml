@@ -1,0 +1,222 @@
+# Ders 23 — Büyük Bitirme Projesi: Uçtan Uca Kargo & Sipariş Motoru
+# Bu final dersi, 00..22 arasındaki TÜM konuları tek ve gerçekçi bir Rust programında birleştirir
+# ve kişilerin yazabileceği 15+ farklı geçerli Rust kodlama stilinin tamamını kabul eder!
+
+baslik = "🏆 Bitirme Projesi: Sipariş Motoru"
+ara_ders = true
+
+[[adim]]
+tur = "anlatim"
+baslik = "Büyük Finale Hoş Geldin: Her Şey Tek Programda! 🏆"
+metin = """
+Elektriğin varlığı (`1`) ve yokluğundan (`0`) başladığımız bu yolculuğun zirvesindesin!
+
+Az önce Hata Avı'nda derleyici kodlarını avladın, Boşluk Doldurma'da kilit anahtar kelimeleri yerleştirdin. Şimdi karşına tüm bu parçaları birleştiren **Kargo ve Sipariş Yönetim Motoru** çıkıyor!
+
+**Özgür Kodlama Desteği:**
+Gerçek hayatta aynı problemi her yazılımcı biraz farklı yazar! Bu görevde kodu ille de tek bir kalıpla yazmak zorunda değilsin:
+  • İster `.iter().filter(...).map(...).sum()` zinciri kur, ister `.filter_map(...)`, `.fold(...)` ya da tek satırda `{ let mut t = 0; for s in &liste { ... } t };` şeklinde `for` bloğu yaz,
+  • İster `tutar_metni.parse()?` yaz, ister turbofish `parse::<u32>()?` veya `match` kullan,
+  • İster noktalı virgülsüz `Ok(aktif_toplam)` döndür, ister `return Ok(aktif_toplam);` yaz — mantığın doğru olduğu ve sonuç doğrulandığı sürece **tüm geçerli Rust yaklaşımları kabul edilir!**
+
+*(Hatırlatma: `↑`/`↓` ile 6 `▸` satırı arasında gezebilir, `Alt+↑`/`Alt+↓` ile tüm dosyayı kaydırabilir, `Ctrl+R` ile başlangıç haline dönebilirsin.)*
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Uçtan Uca Kargo & Sipariş Motorunu Tamamla (6 Satır)"
+gorev = """
+Kodun içindeki `[1]` .. `[6]` yorumlarını takip ederek 6 `▸` satırını kendi tarzınla tamamla:
+  `[1]` `EK_UCRET` adında, `u32` tipinde ve değeri `25` olan sabiti (`const` / `pub const`) tanımla.
+  `[2]` `Durum::Yolda(il)` varyantını karşılayıp bir `String` döndür (örn. `Durum::Yolda(il) => format!("{} -> Yolda ({il})", self.kod),`).
+  `[3]` `sehir_bul` fonksiyon imzasına `'a` yaşam süresi ekle (dönen `Option<&'a str>`, `harita` referansına bağlı olmalı).
+  `[4]` `tutar_metni` dilimini `?` (veya `match`) ile `u32` sayısına çevirerek `tutar` değişkenine ata.
+  `[5]` `liste` içindeki **aktif** (`s.aktif_mi()`) siparişlerin **`son_tutar()`** toplamını hesaplayıp `aktif_toplam` değişkenine ata.
+  `[6]` `aktif_toplam` değerini `Ok(...)` başarı zarfıyla fonksiyondan döndür.
+"""
+kod = """
+use std::collections::HashMap;
+use std::num::ParseIntError;
+
+mod lojistik {
+    use super::*;
+    // [1] EK_UCRET adında, u32 tipinde ve değeri 25 olan sabiti tanımla:
+>>    
+
+    pub trait Raporlanabilir {
+        fn ozet(&self) -> String;
+    }
+
+    pub enum Durum {
+        Hazirlaniyor,
+        Yolda(String),
+        Iptal,
+    }
+
+    pub struct Siparis {
+        pub kod: String,
+        pub tutar: u32,
+        pub durum: Durum,
+    }
+
+    impl Siparis {
+        pub fn aktif_mi(&self) -> bool {
+            // matches! makrosu: self.durum, Durum::Iptal ile eşleşmiyorsa true döner
+            !matches!(self.durum, Durum::Iptal)
+        }
+
+        pub fn son_tutar(&self) -> u32 {
+            self.tutar + EK_UCRET
+        }
+    }
+
+    impl Raporlanabilir for Siparis {
+        fn ozet(&self) -> String {
+            match &self.durum {
+                Durum::Hazirlaniyor => format!("{} -> Hazırlanıyor", self.kod),
+                // [2] Durum::Yolda varyantını karşılayan kolu yaz:
+>>                
+                Durum::Iptal => format!("{} -> İptal edildi", self.kod),
+            }
+        }
+    }
+
+    // [3] Yaşam süresi ('a) belirtecini ekleyerek imzayı düzelt:
+>>    pub fn sehir_bul(harita: &HashMap<&str, &str>, plaka: &str) -> Option<&str> {
+        harita.get(plaka).copied()
+    }
+
+    pub fn siparis_uret(kod: &str, tutar_metni: &str, durum: Durum) -> Result<Siparis, ParseIntError> {
+        // [4] tutar_metni dilimini u32 sayısına çevir (örn. let tutar: u32 = tutar_metni.parse()?;):
+>>        let tutar: u32 = 
+        Ok(Siparis {
+            kod: String::from(kod),
+            tutar,
+            durum,
+        })
+    }
+}
+
+use lojistik::{Durum, Raporlanabilir, Siparis};
+
+fn islem_hatti() -> Result<u32, ParseIntError> {
+    let mut plakalar: HashMap<&str, &str> = HashMap::new();
+    plakalar.insert("06", "Ankara");
+    plakalar.insert("34", "İstanbul");
+
+    let hedef_il = match lojistik::sehir_bul(&plakalar, "06") {
+        Some(il) => String::from(il),
+        None => String::from("Bilinmiyor"),
+    };
+
+    let mut liste: Vec<Siparis> = Vec::new();
+    liste.push(lojistik::siparis_uret("KRG-1", "175", Durum::Yolda(hedef_il))?);
+    liste.push(lojistik::siparis_uret("KRG-2", "500", Durum::Iptal)?);
+    liste.push(lojistik::siparis_uret("KRG-3", "75", Durum::Hazirlaniyor)?);
+
+    for s in &liste {
+        println!("{}", s.ozet());
+    }
+
+    // [5] Aktif siparişlerin (s.aktif_mi()) son_tutar() toplamını hesapla (örn. liste.iter().filter(|s| s.aktif_mi()).map(|s| s.son_tutar()).sum();):
+>>    let aktif_toplam: u32 = 
+
+    // [6] aktif_toplam değerini Ok(...) zarfı içinde döndür:
+>>    
+}
+
+fn main() {
+    assert!(lojistik::siparis_uret("TEST", "gecersiz", Durum::Iptal).is_err());
+    let ciro = islem_hatti().expect("Sipariş hattı hatasız çalışmalı");
+    // KRG-1 (175 + 25 = 200) + KRG-3 (75 + 25 = 100) = 300 (KRG-2 İptal olduğu için elendi!)
+    assert_eq!(ciro, 300);
+    println!("Aktif sipariş cirosu doğrulandı: {ciro} TL");
+}
+"""
+beklenen_cikti = "Aktif sipariş cirosu doğrulandı: 300 TL"
+basari = """
+MUHTEŞEM BİR BAŞARI! 🦀🏆🎉
+
+Az önce kendi ellerinle; modülleri (`mod`/`pub`/`use`), sabitleri (`const`), yapıları (`struct`), numaralandırmaları (`enum`), `Option` ve `Result`/`?` hata yönetimini, referansları ve yaşam sürelerini (`'a`), `trait` sözleşmelerini, `HashMap` ve `Vec` koleksiyonlarını, kapanışları ve yineleyici boru hatlarını tek bir çalışan mühendislik sisteminde birleştirdin!
+
+Artık Rust dilinin mantığını ezberleyerek değil, Neden ve Nasıl sorularıyla **yaparak** öğrendin. Yeni projelerinde yolun açık olsun!
+"""
+
+[[adim.hata]]
+desen = "expected expression"
+neden = """
+`[4]` veya `[5]` numaralı satırlardaki `let ... = ` atamalarından biri henüz yarım bırakılmış! Derleyici `=` işaretinden sonra bir ifade bekliyor.
+"""
+cozum = """
+`[4]` satırında `let tutar: u32 = tutar_metni.parse()?;`, `[5]` satırında ise `let aktif_toplam: u32 = liste.iter().filter(|s| s.aktif_mi()).map(|s| s.son_tutar()).sum();` (veya kendi döngü/yineleyici çözümünü) tamamla.
+"""
+
+[[adim.hata]]
+kod = "E0106"
+neden = """
+3. düzenlenebilir satırdaki (`[3]`) `sehir_bul` fonksiyonu hem `harita` hem `plaka` referansı alıyor ve dışarıya bir `&str` referansı (`Option<&str>`) döndürüyor.
+Derleyici dönen şehir isminin `harita` sözlüğünün yaşam süresine bağlı olduğunu görmek için `'a` belirtecini istiyor!
+"""
+cozum = """
+`[3]` numaralı `▸` satırını yaşam süresi belirteciyle şöyle güncelle:
+  `pub fn sehir_bul<'a>(harita: &'a HashMap<&str, &str>, plaka: &str) -> Option<&'a str> {`
+"""
+
+[[adim.hata]]
+kod = "E0425"
+desen = "EK_UCRET"
+neden = """
+1. düzenlenebilir satırda (`[1]`) `EK_UCRET` sabiti henüz tanımlanmadığı için `son_tutar` metodu bu ismi bulamadı!
+"""
+cozum = """
+En üstteki `[1]` numaralı `▸` satırına `pub const EK_UCRET: u32 = 25;` (veya `const EK_UCRET: u32 = 25;`) yaz.
+"""
+
+[[adim.hata]]
+kod = "E0004"
+neden = """
+2. düzenlenebilir satırda (`[2]`) `match &self.durum` içinde `Durum::Yolda` varyantı henüz karşılanmadı!
+"""
+cozum = """
+`[2]` numaralı `▸` satırına eksik kolu ekle:
+  `Durum::Yolda(il) => format!("{} -> Yolda ({il})", self.kod),`
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `String`"
+neden = """
+`[2]` numaralı satırda `ozet(&self) -> String` metodu sahipli bir `String` bekliyor; ama düz `&str` (veya `println!`) döndürdün!
+"""
+cozum = """
+`[2]` satırında `format!(...)` ile `String` üret: `Durum::Yolda(il) => format!("{} -> Yolda ({il})", self.kod),`
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `u32`, found `Result"
+neden = """
+`[4]` numaralı satırda `tutar_metni.parse()` doğrudan `u32` değil `Result` döndürür; sonuna `?` koymayı unuttun!
+"""
+cozum = """
+`[4]` satırının sonuna `?` ekle: `let tutar: u32 = tutar_metni.parse()?;`
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `Result"
+neden = """
+6. düzenlenebilir satırda (`[6]`) `islem_hatti` fonksiyonu `Result<u32, ParseIntError>` bekliyor ama son satırda değer başarı zarfı içine sarılıp döndürülmedi!
+"""
+cozum = """
+En alttaki `[6]` numaralı `▸` satırına `Ok(aktif_toplam)` (veya `return Ok(aktif_toplam);`) yaz!
+"""
+
+[[adim.hata]]
+kod = "E0277"
+neden = """
+`[5]` numaralı satırda `.sum()` doğrudan `&Siparis` yapılarını toplayamaz; önce `.map(|s| s.son_tutar())` ile her siparişin `u32` tutarına dönüştürmelisin!
+"""
+cozum = """
+`[5]` satırında `let aktif_toplam: u32 = liste.iter().filter(|s| s.aktif_mi()).map(|s| s.son_tutar()).sum();` şeklinde yaz.
+"""

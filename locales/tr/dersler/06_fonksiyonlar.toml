@@ -1,0 +1,162 @@
+# Ders 6 — Fonksiyonlar, Parametreler ve Dönüş Değerleri
+# Kaynak: Rust Programlama Dili kitabı — Bölüm 3.3 "Fonksiyonlar"
+
+baslik = "Fonksiyonlar"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Fonksiyonlar ve Parametreler ne işe yarar?"
+metin = """
+Bir kahve makinesini düşün: İçine su ve kahve çekirdeği koyarsın, düğmesine basarsın, o da kendi içindeki adımları çalıştırıp sana hazır kahve verir. Aynı işi her sabah sıfırdan icat etmezsin!
+
+Programlamada da tekrar tekrar kullanacağımız işleri **fonksiyon** (`fn`) haline getiririz. Rust'ta fonksiyon ve değişken isimleri küçük harfle ve kelimeler arasına alt çizgi konarak (`snake_case`) yazılır: `toplam_hesapla` gibi.
+
+Bir fonksiyona dışarıdan bilgi göndermek istediğimizde parantez içine **parametre** yazarız. Rust'ın kuralı çok nettir: **Her parametrenin veri tipi mutlaka yazılmalıdır!**
+
+  fn selamla(isim: &str, yas: u32) {
+      println!("Merhaba {isim}, yaşın: {yas}");
+  }
+
+Böylece hem derleyici hem de fonksiyonu okuyan kişi, bu makinenin içine ne tür malzemeler atılması gerektiğini başka hiçbir yere bakmadan anında görür.
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Çok Önemli Fark: Deyim (Statement) ve İfade (Expression)"
+metin = """
+Rust kitabının üzerinde özellikle durduğu, Rust'ı çok zarif kılan bir ayrım vardır:
+
+  • **Deyim (`Statement`):** Bir iş yapar ama geriye bir sonuç değeri **üretmez**. Sonunda noktalı virgül (`;`) vardır. Örneğin `let x = 6;` bir deyimdir.
+  • **İfade (`Expression`):** Hesaplanır ve geriye bir **sonuç değeri üretir**! Örneğin `5 + 6` ifadesi `11` değerini üretir.
+
+Şimdi bu kuralın fonksiyonlarda nasıl çalıştığına dikkat et! Bir fonksiyon dışarıya bir sonuç döndürecekse:
+  1. Parantezden sonra `->` okuyla döndüreceği değerin tipini yazarız.
+  2. Fonksiyonun son satırına üreteceği ifadeyi **sonuna noktalı virgül (`;`) KOYMADAN** yazarız!
+
+  fn kare_al(sayi: i32) -> i32 {
+      sayi * sayi   // <-- Dikkat: Noktalı virgül YOK! Bu ifade fonksiyonun dönüş değeridir.
+  }
+
+Eğer `sayi * sayi;` şeklinde sonuna yanlışlıkla `;` koyarsan, onu değer üretmeyen bir deyime çevirmiş olursun ve derleyici hemen `"sayı bekliyordum ama boş birim değer () buldum!"` diyerek seni uyarır (`()` Rust'ta "boş sonuç" anlamına gelen birim tiptir). (İstersen `return sayi * sayi;` da yazabilirsin ama Rust'ta son satırı `;`'süz bırakmak standarttır.)
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Noktalı virgül tuzağını yakala!"
+gorev = """
+Aşağıdaki `iki_kati` fonksiyonu aldığı `i32` sayısını 2 ile çarpıp geri döndürmek (`-> i32`) istiyor. Ama 2. satırın sonuna yanlışlıkla noktalı virgül (`;`) konmuş!
+
+1. Önce `[Enter]` tuşuna basıp derleyicinin bu meşhur hatayı nasıl yakaladığını gör.
+2. Nedenini okuduktan sonra satırı düzelterek programın `Sonuç: 14` yazdırmasını sağla!
+"""
+kod = """
+fn iki_kati(x: i32) -> i32 {
+>>    x * 2;
+}
+
+fn main() {
+    let sonuc = iki_kati(7);
+    println!("Sonuç: {sonuc}");
+}
+"""
+beklenen_cikti = "Sonuç: 14"
+basari = """
+Harika! Sondaki `;` işaretini kaldırdığın an `x * 2` bir deyim olmaktan çıkıp değer üreten bir ifadeye dönüştü ve `14` sonucunu `main` fonksiyonuna geri gönderdi. Rust yazarken karşına en çok çıkacak kalıbı şimdiden çözdün!
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "found `()`"
+neden = """
+Derleyicinin Mesajı kutusuna bak, ne kadar net anlatıyor:
+  • `implicitly returns () as its body has no tail or return expression` → "Gövdenin sonunda değer üreten bir ifade olmadığı için fonksiyon gizlice `()` (boş birim değer) döndürüyor."
+  • `expected i32, found ()` → "Sen `-> i32` yazarak sayı döndüreceğine söz verdin ama `;` koyduğun için elime hiçbir şey `()` geçmedi!"
+
+`x * 2;` satırının sonundaki noktalı virgül, üretilen sayıyı çöpe atıp satırı sessiz bir deyime dönüştürdü.
+"""
+cozum = """
+`x * 2;` satırının sonundaki `;` işaretini silerek `x * 2` şeklinde bırak! (Derleyicinin Mesajı kutusundaki `help: remove this semicolon to return this value` satırı da tam o noktalı virgülü işaret ediyor.)
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Kendi fonksiyonunu tamamla"
+gorev = """
+Şimdi `topla` fonksiyonunun ilk satırını (imzasını) sen tamamla:
+Fonksiyon `a: i32` ve `b: i32` adında iki tam sayı parametresi alsın, geriye `-> i32` tipinde sonuç döndürsün ve satır sonunda gövdeyi `{` ile açsın!
+"""
+kod = """
+>>fn topla(
+    a + b
+}
+
+fn main() {
+    let toplam = topla(12, 8);
+    println!("Toplam: {toplam}");
+}
+"""
+beklenen_cikti = "Toplam: 20"
+basari = """
+Tebrikler! Parametre tanımlamayı (`a: i32, b: i32`), dönüş tipi belirtmeyi (`-> i32`) ve fonksiyon gövdesini `{` ile açmayı tek seferde birleştirdin!
+"""
+
+[[adim.hata]]
+desen = "expected `{`"
+neden = """
+Fonksiyon imzasını yazdın ama gövdeyi açan `{` süslü parantezini satır sonuna eklemeyi unuttun!
+"""
+cozum = """
+Satırın sonuna `{` ekle: `fn topla(a: i32, b: i32) -> i32 {`
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `()`"
+neden = """
+Fonksiyon gövdesi `a + b` tam sayısını üretiyor ama imzada `-> i32` dönüş tipini yazmadığın için derleyici boş `()` bekledi!
+"""
+cozum = """
+Parantezden sonra dönüş tipini ekle: `fn topla(a: i32, b: i32) -> i32 {`
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Fonksiyonu hem hesaplat hem çağır!"
+gorev = """
+Bir dikdörtgenin çevresini hesaplayan `cevre_hesapla(kisa: u32, uzun: u32) -> u32` fonksiyonu içeride önce kenarları topluyor (`kenar_toplami`).
+
+1. İlk `▸` satırında `kenar_toplami` değerinin 2 katını noktalı virgülsüz ifade olarak döndür,
+2. `main` içindeki ikinci `▸` satırında `cevre_hesapla` fonksiyonunu `4` ve `6` kenarlarıyla çağırıp sonucu `cevre` değişkenine ata!
+"""
+kod = """
+fn cevre_hesapla(kisa: u32, uzun: u32) -> u32 {
+    let kenar_toplami = kisa + uzun;
+>>    
+}
+
+fn main() {
+>>    let cevre = 
+    println!("Çevre: {cevre}");
+}
+"""
+beklenen_cikti = "Çevre: 20"
+basari = """
+Harika! Hem çok satırlı bir fonksiyonda yerel değişken (`kenar_toplami`) kullanıp son ifadeyi döndürdün, hem de `main` içinden argümanlarla fonksiyonu çağırdın!
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Kendini dene"
+soru = "Sayı döndüren (örneğin `-> i32` tanımlı) bir Rust fonksiyonunda son satırda `a + b` yazmakla `a + b;` yazmak arasındaki fark nedir?"
+secenekler = [
+  "`a + b` bir ifadedir ve toplamı fonksiyonun sonucu olarak döndürür; `a + b;` ise sonundaki `;` yüzünden değer döndürmeyen bir deyime dönüşür",
+  "Hiçbir fark yoktur, ikisi de toplamı döndürür",
+  "`a + b` derleme hatası verir, her satır `;` ile bitmek zorundadır",
+]
+dogru = 1
+aciklama = """
+Kesinlikle! Noktalı virgül koymadığında o satır fonksiyonun ürettiği dönüş değeri (ifade) olur; noktalı virgül koyduğunda ise sonuç yutulur ve fonksiyon boş değer `()` döndürür.
+"""
+[adim.yanlis]
+2 = "Az önceki uygulamada gördüğümüz gibi, sonuna `;` konduğunda fonksiyon `i32` yerine boş `()` döndürdüğü için `E0308` hatası çıkmıştı!"
+3 = "Normal talimat satırları `;` ile biter ama bir bloğun veya fonksiyonun değer üreten SON ifadesinde bilerek `;` konmaz."

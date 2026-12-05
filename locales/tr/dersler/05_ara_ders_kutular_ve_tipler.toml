@@ -1,0 +1,136 @@
+# Ara Ders 1 (Ders 5) — Etkileşim Atölyesi: Bellek Kutuları, Gölgeleme ve Tipler
+# Birleşen Dersler:
+#   • Ders 0 (Bellek & Bit boyutu) + Ders 2 (main, println!, ;)
+#   • Ders 3 (let, mut, const, gölgeleme / shadowing)
+#   • Ders 4 (Tam sayılar, bool, Demet / Tuple, Dizi / Array ve 0-tabanlı indeksleme)
+
+baslik = "Ara Ders: Kutular ve Tipler"
+ara_ders = true
+
+[[adim]]
+tur = "anlatim"
+baslik = "İlk Birleştirme Atölyesine Hoş Geldin! 🧩"
+metin = """
+Şimdiye kadar öğrendiğimiz parçaları tek tek kutularda tutmayacağız! Gerçek bir programda değişkenler (`let` / `mut`), gölgeleme (`shadowing`), veri tipleri (`u32`, `bool`), demetler (`tuple`), diziler (`array`) ve `println!` **aynı kodun içinde omuz omuza çalışır**.
+
+Bu ara derste 0, 2, 3 ve 4. derslerdeki bilgileri birleştirip iki gerçek mini problemi çözeceğiz:
+  1. Ham sensör verisini açıp **gölgeleme** ile türünü dönüştürmek ve **`mut`** sayaçla işlemek (iki farklı dersin kuralları aynı anda devrede!).
+  2. **Demetlerden oluşan bir dizinin** (`[(...); 3]`) içinden hem dizi indeksini (`[i]`) hem demet sırasını (`.0`, `.1`) birlikte kullanarak veri çekmek!
+
+*(Hatırlatma: Çok satırlı alıştırmalarda kodu başlangıç haline döndürmek istersen istediğin an **`[Ctrl+R]`** tuşuna basabilirsin.)*
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Sensör Paketi: Gölgeleme + mut + Veri Tipleri"
+gorev = """
+Bir hava istasyonundan gelen `paket` demeti `("İzmir", "28")` şeklinde şehir adını ve metin halindeki sıcaklığı tutuyor.
+
+Aşağıdaki programda **iki farklı dersin hatası** bilerek bir arada bırakıldı:
+  • `toplam_olcum` sayacı alt satırda `1` artırılıyor ama `mut` unutulmuş (`E0384`)!
+  • `sicaklik` önce `paket.1` (`"28"` metni) olarak alınmış; altındaki `▸` satırında ise aynı isimle tam sayı (`i32`) olan `28` değerine dönüştürülmek isteniyor ama başına `let` (gölgeleme) konmadığı için hem değiştirilemezlik hem tür uyuşmazlığı çıkıyor!
+
+Önce `[Enter]` ile derleyicinin tepkisini gör, sonra `↑` ve `↓` tuşlarıyla iki `▸` satırını da düzelt!
+"""
+kod = """
+fn main() {
+    let paket = ("İzmir", "28");
+>>    let toplam_olcum: u32 = 0;
+    let sicaklik = paket.1;
+>>    sicaklik = 28;
+    toplam_olcum = toplam_olcum + 1;
+    let sicak_mi: bool = sicaklik > 25;
+    println!("{} ({} ölçüm): {} derece, sıcak mı: {}", paket.0, toplam_olcum, sicaklik, sicak_mi);
+}
+"""
+beklenen_cikti = "İzmir (1 ölçüm): 28 derece, sıcak mı: true"
+basari = """
+Müthiş! Tek bir programda demet erişimini (`paket.0`, `paket.1`), `let mut` ile sayaç güncellemeyi, `let sicaklik = 28;` ile metinden sayıya gölgeleme (`shadowing`) yapmayı ve `bool` karşılaştırmasını kusursuz birleştirdin!
+"""
+
+[[adim.hata]]
+kod = "E0384"
+desen = "toplam_olcum"
+neden = """
+`toplam_olcum` sayacı değiştirilemez (`immutable`) olarak tanımlandığı halde 6. satırda değeri `1` artırılmaya çalışılıyor!
+"""
+cozum = """
+Yukarı ok (`↑`) ile 1. `▸` satırına çıkıp sayacı değiştirilebilir yap: `let mut toplam_olcum: u32 = 0;`
+"""
+
+[[adim.hata]]
+kod = "E0384"
+neden = """
+Değiştirilemez (`immutable`) olarak tanımlanmış bir değişkene yeniden atama yapılmaya çalışılıyor!
+"""
+cozum = """
+`↑` ve `↓` ok tuşlarıyla iki `▸` satırını şöyle güncelle:
+  1. Üstteki `▸` satırı: `let mut toplam_olcum: u32 = 0;`
+  2. Alttaki `▸` satırı: `let sicaklik = 28;`
+"""
+
+[[adim.hata]]
+kod = "E0308"
+neden = """
+Derleyici ilk önce tür kontrolünü yaptı ve `sicaklik` değişkeninde `expected &str, found integer` tür uyuşmazlığı yakaladı!
+Çünkü `sicaklik` ilk satırda `"28"` (metin) olarak oluşturuldu; aynı kutunun içine doğrudan `28` (sayı) koyamazsın. Aynı isimle yeni türde bir değişken açmak gerekir.
+"""
+cozum = """
+1. Alttaki `▸` satırında başına `let` ekleyerek gölgeleme (`shadowing`) yap: `let sicaklik = 28;`
+2. Üstteki `▸` satırında da `toplam_olcum` sayacını değiştirilebilir yap: `let mut toplam_olcum: u32 = 0;`
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "İç İçe Veri: Dizi İçinde Demetler!"
+gorev = """
+Şimdi Ders 4'teki iki bileşik tipi birleştirelim! `envanter` bir **dizidir** (`[...]`), ama her bir elemanı `(isim, adet)` tutan bir **demettir** (`(&str, u32)`)!
+
+Görev: `envanter` dizisindeki **ikinci öğenin** (`"Kalkan"`) adını `esya_adi` değişkenine, adetini (`2`) ise `adet` değişkenine ata!
+*(İpucu: Önce köşeli parantezle dizideki sırayı seç `envanter[...]`, hemen yanına noktayla demetteki sırayı ekle `.0` veya `.1`!)*
+"""
+kod = """
+const MAKS_SLOT: usize = 3;
+
+fn main() {
+    let envanter: [(&str, u32); MAKS_SLOT] = [
+        ("İksir", 5),
+        ("Kalkan", 2),
+        ("Meşale", 8),
+    ];
+>>    let esya_adi = 
+>>    let adet = 
+    println!("Seçilen: {esya_adi} (x{adet})");
+}
+"""
+beklenen_cikti = "Seçilen: Kalkan (x2)"
+cikti_neden = """
+Kodun derlendi ama farklı bir eşyayı veya adeti yazdırdı!
+Saymaya `0`'dan başlandığını hatırla:
+  • `envanter[0]` → `("İksir", 5)`
+  • `envanter[1]` → `("Kalkan", 2)`  →  Burada `.0` ismi (`"Kalkan"`), `.1` ise adeti (`2`) verir!
+"""
+cikti_cozum = """
+1. İlk `▸` satırına: `let esya_adi = envanter[1].0;`
+2. İkinci `▸` satırına: `let adet = envanter[1].1;` yaz!
+"""
+basari = """
+Harika! `const` sabitiyle boyutlandırılmış bir dizinin içinden `envanter[1].0` ve `envanter[1].1` diyerek karmaşık bir veriyi cerrah titizliğiyle çekip çıkardın!
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Etkileşim Sorusu"
+soru = "`let mut x = \"10\";` tanımlamasından sonra `x`'i tam sayı `10` yapmak için neden `x = 10;` YAZAMAYIZ da `let x = 10;` yazarız?"
+secenekler = [
+  "Çünkü `mut` sadece sayılarda çalışır, metinlerde çalışmaz",
+  "Çünkü metin içeren bir değişkenin adı program boyunca bir daha kullanılamaz",
+  "Çünkü `mut` mevcut değişkenin değerini değiştirmeye izin verir ama veri tipini (`&str` -> `i32`) değiştirmeye izin vermez; `let` ile gölgeleme ise aynı isimle yeni tipte bir kutu açar",
+]
+dogru = 3
+aciklama = """
+Tam isabet! Değişkenler (Ders 3) ve Veri Tipleri (Ders 4) birleştiğinde ortaya çıkan en önemli kural budur: `mut` değeri günceller ama tipi sabit tutar; tip değişecekse `let` ile gölgeleme yapılır!
+"""
+[adim.yanlis]
+1 = "`mut` her veri tipinde çalışır (`x = \"20\";` yazsaydık metin olarak güncellenirdi); engel olan şey tipin metinden sayıya değişmesidir."
+2 = "Gölgeleme (`let x = ...`) sayesinde aynı değişken adını yeni bir türle tekrar güvenle kullanabiliriz."

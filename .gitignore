@@ -1,0 +1,12 @@
+/target
+/kaydedilen_kodlar
+TUM_PROJE_TEK_DOSYA_AI_ICIN.md
+TUM_PROJE_ZIP_PAKETI_AI_ICIN.zip
+AI_INCELEME_VE_HATA_AYIKLAMA_REHBERI.md
+**/*.rs.bk
+*.pdb
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

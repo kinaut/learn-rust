@@ -1,0 +1,163 @@
+# Ders 18 — Kapanışlar (|x|), Yineleyiciler (iter) ve Otomatik Testler
+# Kaynak: Rust Programlama Dili kitabı — Bölüm 11 "Otomatik Testler" & Bölüm 13 "Yineleyiciler ve Kapanışlar"
+
+baslik = "Kapanışlar, Yineleyiciler ve Test"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Tek Satırlık İsimsiz Fonksiyonlar: Kapanışlar (Closures)"
+metin = """
+Bazen sadece tek bir yerde, bir listenin elemanlarını dönüştürürken ya da filtrelerken küçücük bir işleme ihtiyaç duyarız. Bunun için yukarı çıkıp koca bir `fn ...` tanımlamak yerine, olduğu yerde **kapanış (`closure`)** adı verilen isimsiz mini fonksiyonlar yazarız!
+
+Normal fonksiyonda `fn ekle(x: i32) -> i32 { x + 1 }` yazarken, kapanışta parametreleri iki dikey çizgi **`| |`** arasına yazarız:
+
+  let bir_ekle = |x| x + 1;
+  println!("{}", bir_ekle(5));   // 6 yazdırır!
+
+Kapanışların iki süper özelliği vardır:
+  1. Parametre tiplerini çoğu zaman yazman gerekmez; derleyici kullanımından otomatik anlar!
+  2. İçinde bulunduğu ortamdaki değişkenleri yakalayıp kullanabilirler!
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Veri Boru Hatları: Yineleyiciler (Iterators)"
+metin = """
+Modern Rust kodlarını okuduğunda iç içe `for` döngüleri yerine bir fabrika bandı gibi zincirleme akan çok şık satırlar görürsün. Buna **Yineleyici (`Iterator`)** zinciri denir:
+
+  let sayilar = vec![1, 2, 3, 4, 5];
+  let toplam: i32 = sayilar
+      .iter()                 // 1. Elemanları tek tek referans (&i32) olarak banda çıkar
+      .filter(|&&x| x > 2)    // 2. filter da referans verdiği için &&x açılır; sadece 2'den büyükleri geçir (3, 4, 5)
+      .map(|x| x * 10)        // 3. Her birini 10 ile çarp (30, 40, 50)
+      .sum();                 // 4. Hepsini topla (120)!
+
+En güzel yanı nedir biliyor musun? Kitabın Bölüm 13.4'te gösterdiği gibi, Rust derleyicisi bu zinciri elle yazılmış en hızlı döngüden bile daha verimli makine koduna çevirir (**sıfır maliyetli soyutlama**)!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "map ve sum ile veri dönüştür"
+gorev = """
+`fiyatlar` vektöründe `[10, 20, 30]` var. Her fiyatı `2` ile çarpan bir `.map(|x| x * 2)` adımı ekleyip `.sum()` ile toplatmak istiyoruz!
+
+Boş `▸` satırına `.map(|x| x * 2)` yazarak zinciri tamamla ki `Yeni toplam: 120` çıktısını alalım!
+"""
+kod = """
+fn main() {
+    let fiyatlar = vec![10, 20, 30];
+    let yeni_toplam: i32 = fiyatlar
+        .iter()
+>>        
+        .sum();
+    println!("Yeni toplam: {yeni_toplam}");
+}
+"""
+beklenen_cikti = "Yeni toplam: 120"
+basari = """
+Harika! `.iter()` -> `.map(|x| x * 2)` -> `.sum()` zinciriyle hem okunaklı hem de son derece hızlı bir fonksiyonel Rust boru hattı kurdun!
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Kodunun Doğruluğunu Kanıtlamak: Otomatik Testler ve assert_eq!"
+metin = """
+Bir programı bugün yazdın ve çalıştı; peki 3 ay sonra yeni bir özellik eklediğinde eski bir yeri yanlışlıkla bozmadığından nasıl emin olacaksın?
+
+Kitabın 11. bölümü **Otomatik Testler** yazmayı öğretir! Gerçek bir Cargo projesinde bir fonksiyonun üstüne `#[test]` etiketi koyduğunda ve terminalde `cargo test` komutunu çalıştırdığında Rust tüm testlerini saniyeler içinde otomatik dener.
+
+Testlerin kalbinde **`assert_eq!(sol, sag)`** (*eşit olduğunu doğrula*) makrosu yatar:
+  • İki değer birbirine **eşitse** sessizce onaylar ve devam eder.
+  • İki değer **farklıysa** beklenen ve bulunan değerleri göstererek anında `panic!` ile testi başarısız sayar ve hatayı yakalar!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Bozuk fonksiyonu assert_eq! ile yakala ve onar!"
+gorev = """
+Aşağıdaki `indirim_uygula` fonksiyonu fiyattan indirimi **çıkarması** gerekirken yanlışlıkla **toplamış** (`fiyat + indirim`)! Alttaki `assert_eq!` kontrolü bu hatayı anında yakalayacak.
+
+1. Önce `[Enter]` tuşuna bas ve `assertion left == right failed` mesajının hatayı nasıl yakaladığını gör!
+2. Sonra `▸` satırındaki `+` işaretini `-` yaparak hatayı düzelt!
+"""
+kod = """
+fn indirim_uygula(fiyat: i32, indirim: i32) -> i32 {
+>>    fiyat + indirim
+}
+
+fn main() {
+    assert_eq!(indirim_uygula(100, 20), 80);
+    println!("Tüm doğrulamalar başarıyla geçti!");
+}
+"""
+beklenen_cikti = "Tüm doğrulamalar başarıyla geçti!"
+cikti_neden = """
+Yukarıdaki çıktıya dikkat et: Kodda yazım hatası olmadığı için program derlendi ve çalıştı; ama `assert_eq!` kontrolü `left: 120` (fonksiyonun ürettiği) ile `right: 80` (beklenen doğru cevap) birbirine eşit olmadığı için `panic` üreterek mantık hatasını anında yakaladı!
+"""
+cikti_cozum = """
+`indirim_uygula` fonksiyonunun içindeki `▸` satırında fiyattan indirimi çıkarmak için `fiyat + indirim` ifadesini `fiyat - indirim` olarak değiştir ve tekrar `[Enter]` tuşuna bas!
+"""
+basari = """
+İşte gerçek yazılım mühendisliği! `assert_eq!` önce `120` ile `80`'in eşit olmadığını yakaladı, sen de hatayı düzelterek doğrulamadan geçirdin!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "filter ve collect ile yeni liste süz!"
+gorev = """
+Yineleyicilerde `.sum()` sayıları toplarken, **`.collect()`** kalan elemanları yepyeni bir `Vec` listesi halinde paketler!
+
+`notlar` listesinden sadece `50` ve üzeri olanları süzmek için (üst satırda `.copied()` elemanları zaten `i32` kopyasına çevirdi!) `▸` satırına `.filter(|&n| n >= 50)` (veya `.filter(|n| *n >= 50)`) yazarak `gecenler` vektörünü oluştur!
+"""
+kod = """
+fn main() {
+    let notlar = vec![35, 70, 40, 90, 50];
+    let gecenler: Vec<i32> = notlar
+        .iter()
+        .copied()
+>>        
+        .collect();
+
+    assert_eq!(gecenler, vec![70, 90, 50]);
+    println!("Geçen not sayısı: {}", gecenler.len());
+}
+"""
+beklenen_cikti = "Geçen not sayısı: 3"
+basari = """
+Mükemmel! `.iter().copied().filter(|&n| n >= 50).collect()` zinciriyle süzülmüş yepyeni bir vektör ürettin ve `assert_eq!` ile birebir doğruladın!
+"""
+
+[[adim.hata]]
+kod = "E0308"
+neden = """
+Üst satırda `.copied()` zaten elemanları `i32` kopyasına dönüştürdüğü için `.filter` kapanışına çift referans (`&&n`) değil tek referans (`&n`) gelir!
+"""
+cozum = """
+`▸` satırına `.filter(|&n| n >= 50)` (veya `.filter(|n| *n >= 50)`) yaz.
+"""
+
+[[adim.hata]]
+kod = "E0277"
+neden = """
+`.filter` kapanışı elemanları referans (`&i32`) olarak verir; `&i32` ile düz `50` doğrudan karşılaştırılamaz (ya da üst satırda zaten `.copied()` varken tekrar `.copied()` çağırmış olabilirsin).
+"""
+cozum = """
+`▸` satırına `.filter(|&n| n >= 50)` veya `.filter(|n| *n >= 50)` yaz.
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Kendini dene"
+soru = "`|sayi| sayi * 3` söz dizimi Rust'ta neyi ifade eder?"
+secenekler = [
+  "Mutlak değer işlemini",
+  "Bir yorum satırını",
+  "Aldığı `sayi` parametresini 3 ile çarpıp döndüren bir kapanışı (`closure` / isimsiz fonksiyon)",
+]
+dogru = 3
+aciklama = """
+Doğru! Dikey çizgiler `|...|` kapanışların parametre listesidir; yanındaki ifade ise ürettiği sonuçtur.
+"""
+[adim.yanlis]
+1 = "Rust'ta mutlak değer `.abs()` metoduyla alınır (`(-5_i32).abs()` gibi); `|x|` kapanış parametresidir."
+2 = "Rust'ta yorum satırları `//` ile başlar."

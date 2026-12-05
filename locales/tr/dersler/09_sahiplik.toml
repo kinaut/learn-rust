@@ -1,0 +1,166 @@
+# Ders 9 — Sahiplik (Ownership): Yığıt, Yığın ve Taşıma
+# Kaynak: Rust Programlama Dili kitabı — Bölüm 4.1 "Sahiplik (Ownership) Nedir?"
+
+baslik = "Sahiplik (Ownership)"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Belleğin iki yüzü: Yığıt (Stack) ve Yığın (Heap)"
+metin = """
+İlk derste RAM'i çalışma masamıza benzetmiştik. Artık veri tiplerini ve fonksiyonları bildiğine göre bu masanın iki farklı bölümünü tam olarak anlayabiliriz. Kitap bunları harika iki benzetmeyle anlatır:
+
+  1. Yığıt (`Stack`) — **Tabak Yığını**:
+     Yeni tabağı hep en üste koyarsın, alırken de en üsttekini alırsın (*son giren ilk çıkar*). Yer aramak gerekmediği için yıldırım hızındadır!
+     **Şartı:** Buraya konacak her verinin boyutu derleme zamanında sabit ve belli olmalıdır (`i32`, `u32`, `f64`, `bool`, `char` gibi).
+
+  2. Yığın (`Heap`) — **Restoran Salonu**:
+     Boyutu önceden bilinmeyen ya da sonradan uzayıp kısalabilen veriler (örneğin kullanıcının klavyeden gireceği bir metin) tabak yığınına sığmaz.
+     Bunun için bellek ayırıcıdan yer istersin; görevli salonda boş bir masa bulur, orayı ayırır ve sana masanın adresini gösteren bir fiş — yani **`işaretçi` (`pointer`)** — verir. Fiş küçük olduğu için Yığıtta durur, asıl büyük veri ise Yığındadır.
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Sahipliğin 3 Altın Kuralı ve drop"
+metin = """
+Restoranda masa ayırdığında kritik bir soru ortaya çıkar: **İşimiz bittiğinde o masayı kim temizleyecek?**
+  • C/C++ gibi dillerde temizliği programcı elle yapar: Unutursan bellek dolar; aynı masayı yanlışlıkla iki kez silersen (`double free`) program çöker veya güvenlik açığı doğar.
+  • Java/Python/Go gibi dillerde arkada sürekli dolaşan bir "çöp toplayıcı" (`Garbage Collector`) çalışır ama bu da programı anlık yavaşlatabilir.
+
+Rust ise çalışma zamanını hiç yavaşlatmayan **3 Sahiplik Kuralı** koyar:
+  1. Rust'taki her değerin bir **`sahibi` (`owner`)** vardır.
+  2. Aynı anda **yalnızca bir sahip** olabilir.
+  3. Sahip kendi kapsam (`{ }`) odasından dışarı çıktığında, değer otomatik olarak düşürülür (**`drop`**) ve yığındaki bellek anında iade edilir!
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "String::from ve Taşıma (Move) Neden Olur?"
+metin = """
+Sabit metinler (`"selam"`) derlenmiş dosyanın içine gömülüdür ve büyüyemez. Yığında (`Heap`) yaşayan ve sonradan büyüyebilen metinler için `String` türünü kullanırız:
+  `let s1 = String::from("merhaba");`  *(Buradaki `::` operatörü, `from` fonksiyonunun `String` tipine ait olduğunu söyler.)*
+
+Şimdi dikkatle izle! Sayılarda `let x = 5; let y = x;` yaptığımızda `5` yığıtta olduğu için anında kopyalanır; hem `x` hem `y` geçerlidir (`Copy` özelliği).
+
+Peki `String` ile aynısını yaparsak ne olur?
+  `let s1 = String::from("merhaba");`
+  `let s2 = s1;`
+
+Eğer Rust yığındaki dev metni gizlice kopyalasaydı program çok yavaşlardı. Sadece adres fişini kopyalayıp hem `s1`'i hem `s2`'yi geçerli bıraksaydı, bu kez `{ }` odası kapanırken **ikisi de aynı masayı silmeye kalkardı (`double free`)!**
+
+Rust'ın dahice çözümü: `let s2 = s1;` dediğin anda sahiplik `s1`'den `s2`'ye **TAŞINIR (`move`)** ve **`s1` artık geçersiz kılınır!** Aynı durum bir `String`'i başka bir fonksiyona parametre olarak verdiğinde de gerçekleşir.
+*(Not: `mut` tanımlı bir `String`'in sonuna metin eklemek için `.push_str("...")`, yığındaki verinin gerçek bir kopyasını çıkarmak için ise `.clone()` metodu kullanılır.)*
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Meşhur E0382 hatasıyla tanış ve çöz!"
+gorev = """
+Aşağıdaki kodda `mesaj1` oluşturulup `let mesaj2 = mesaj1;` ile `mesaj2`'ye atanmış, ardından ikisi birden yazdırılmak isteniyor.
+
+1. Hiçbir şeye dokunmadan önce `[Enter]` tuşuna bas; soldaki `E0382` mesajını ve sağdaki neden açıklamasını oku.
+2. Ardından `[Tab]` ile çözüm yollarına bak ve `▸` satırını düzelterek iki mesajın da ekrana yazılmasını sağla!
+"""
+kod = """
+fn main() {
+    let mesaj1 = String::from("merhaba");
+>>    let mesaj2 = mesaj1;
+    println!("1: {mesaj1}, 2: {mesaj2}");
+}
+"""
+beklenen_cikti = "1: merhaba, 2: merhaba"
+basari = """
+Harika! `.clone()` (veya `&mesaj1`) kullanarak `mesaj1`'in sahipliğini kaybetmesini önledin. Artık `E0382` gördüğünde korkmak yerine "Demek ki sahipliği başka yere taşımışım!" diyeceksin!
+"""
+
+[[adim.hata]]
+kod = "E0382"
+neden = """
+Derleyici `borrow of moved value: mesaj1` (taşınmış değer `mesaj1` kullanılmaya çalışıldı) diyor!
+
+Sol taraftaki İngilizce satırların her biri aslında hikâyeyi adım adım anlatır:
+  • `move occurs because mesaj1 has type String, which does not implement the Copy trait` → `String` yığında yaşadığı için sayılar gibi otomatik kopyalanmaz.
+  • `value moved here` → 3. satırda sahiplik `mesaj2`'ye taşındı (`mesaj1` artık boş/geçersiz).
+  • `value borrowed here after move` → 4. satırda geçersizleşmiş `mesaj1`'i okumaya çalıştın!
+"""
+cozum = """
+Bu durumu çözmek için iki yol vardır:
+  1. **Klonlama (`.clone()`):** `let mesaj2 = mesaj1.clone();` yazarsan yığındaki metnin gerçekten ikinci bir kopyası oluşturulur. İki değişkenin de kendi bağımsız masası olur! (Sol panelde derleyicinin `help:` satırında önerdiği yol budur.)
+  2. **Ödünç Verme (`&` — Sıradaki ders!):** `let mesaj2 = &mesaj1;` yazarak kopyalamadan sadece adresini ödünç verebilirsin.
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Fonksiyona gönderince ne olur?"
+gorev = """
+Bir `String`'i başka bir değişkene atamak gibi, bir fonksiyona doğrudan parametre olarak göndermek de sahipliğini o fonksiyona TAŞIR!
+
+Aşağıdaki kodda `yazdir(isim);` satırı yüzünden `isim` fonksiyonun içine taşınıp orada yok oluyor (`drop`). Satırı `.clone()` kullanarak öyle düzelt ki `isim` değişkeni `main` içinde de yaşamaya devam etsin!
+"""
+kod = """
+fn yazdir(metin: String) {
+    println!("Fonksiyon aldı: {metin}");
+}
+
+fn main() {
+    let isim = String::from("Ferris");
+>>    yazdir(isim);
+    println!("Ana fonksiyonda hâlâ var: {isim}");
+}
+"""
+beklenen_cikti = "Fonksiyon aldı: Ferris\nAna fonksiyonda hâlâ var: Ferris"
+basari = """
+Süper! `yazdir(isim.clone());` dediğinde fonksiyona kopyası gitti, asıl `isim` ise `main` içinde güvende kaldı. Peki her seferinde `.clone()` ile bellek kopyalamadan bu işi yapmanın daha hızlı bir yolu var mı? Sıradaki derste tam olarak onu öğreniyoruz!
+"""
+
+[[adim.hata]]
+kod = "E0382"
+neden = """
+`yazdir(isim)` çağırdığın anda `isim` değişkeninin sahipliği `yazdir` fonksiyonunun `metin` parametresine taşındı! `yazdir` fonksiyonunun `}` parantezi kapandığında `metin` bellekten temizlendi (`drop`). Bu yüzden 8. satıra gelindiğinde `isim` artık bellekte yok!
+"""
+cozum = """
+`yazdir` fonksiyonu `String` beklediği için ona `isim`'in bir kopyasını gönderebilirsin: `yazdir(isim.clone());`
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Sahipliği geri döndürmek (-> String)"
+gorev = """
+Kitabın "Sahiplik ve Fonksiyonlar" alt başlığında gösterdiği bir diğer önemli yol da şudur: Bir fonksiyon aldığı `String`'in sahipliğini işini bitirdikten sonra **dönüş değeri olarak (`-> String`) geri verebilir!**
+
+Aşağıdaki `unvan_ekle` fonksiyonu `mut ad: String` parametresinin sahipliğini alıyor ve sonuna `" Usta"` ekliyor.
+1. İlk `▸` satırında güncellenen `ad` değişkeninin sahipliğini noktalı virgülsüz ifadeyle geri döndür,
+2. `main` içindeki ikinci `▸` satırında `unvan_ekle(oyuncu)` çağrısından dönen sahipliği `let oyuncu = ...` ile yakala!
+"""
+kod = """
+fn unvan_ekle(mut ad: String) -> String {
+    ad.push_str(" Usta");
+>>    
+}
+
+fn main() {
+    let oyuncu = String::from("Demirci");
+>>    let oyuncu = 
+    println!("Son isim: {oyuncu}");
+}
+"""
+beklenen_cikti = "Son isim: Demirci Usta"
+basari = """
+Harika! Sahiplik önce `main`'den `unvan_ekle` fonksiyonuna taşındı, orada metin büyütüldü ve `ad` dönüş ifadesiyle sahiplik tekrar `main`'e teslim edildi!
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Kendini dene"
+soru = "Bir `String` değişkeninin içinde bulunduğu `{ }` kapsamı sona erdiğinde Rust belleği nasıl temizler?"
+secenekler = [
+  "Programcının elle `free(s)` yazmasını bekler",
+  "Program kapanana kadar belleği hiç temizlemez",
+  "Kapanış parantezinde (`}`) otomatik olarak `drop` fonksiyonunu çağırıp yığındaki belleği anında iade eder",
+]
+dogru = 3
+aciklama = """
+Doğru! Sahipliğin 3. kuralı budur: Sahip kapsam dışına çıktığında Rust derleyicisi otomatik olarak `drop` çağrısını oraya yerleştirir; ne bellek sızıntısı olur ne de çöp toplayıcı gerekir!
+"""
+[adim.yanlis]
+1 = "Elle `free` çağırmak C dilinin yaklaşımıdır; Rust bunu kapsam sonlarında otomatik ve hatasız yapar."
+2 = "Program kapanana kadar beklemek belleğin hızla dolmasına (bellek sızıntısına) yol açardı; Rust iş biter bitmez `{ }` sonunda temizler."

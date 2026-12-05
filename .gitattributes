@@ -1,0 +1,13 @@
+* text=auto
+
+# Windows cmd, sadece LF içeren .bat dosyalarında blok/etiket hatası verebilir
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Kaynak kod, betik ve ders dosyaları tüm platformlarda tutarlı LF satır sonuyla kalsın
+*.sh   text eol=lf
+*.toml text eol=lf
+*.rs   text eol=lf
+*.md   text eol=lf
+*.yml  text eol=lf
+Cargo.lock text eol=lf

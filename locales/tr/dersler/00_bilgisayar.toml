@@ -1,0 +1,140 @@
+# Ders 0 — Bilgisayar: Varlık ve Yokluk
+# Kaynak: Rust Programlama Dili kitabı — "Giriş" ve "Merhaba, Dünya! / Derleme ve Çalıştırma"
+
+baslik = "Bilgisayar: Varlık ve Yokluk"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Hoş geldin"
+metin = """
+Burada sana bir sürü kod ezberletip "şimdilik boş ver, ileride anlarsın" demeyeceğiz. Ekranda gördüğün tek bir parantez ya da noktalama işareti bile havada kalmayacak.
+
+Her konuyu hep aynı 4 adımla öğreneceksin:
+
+  1. Önce o kavramın NE İŞE YARADIĞINI, gerçek dünyada NEREDE ve NASIL kullanıldığını konuşacağız.
+  2. Sonra sıra sana gelecek: Kodu ya da komutu KENDİN YAZACAKSIN.
+  3. Bir hata çıkarsa sana ezbere "şunu yapıştır" demeyeceğiz; önce hatanın NEDEN çıktığını anlayacaksın.
+  4. Nedeni kavradıktan sonra `[Tab]` tuşuna basarak hatayı çözmenin YOLLARINI göreceksin.
+
+Unuttuğun bir kavram olursa da dersi terk etmene gerek yok: Sağ üstteki arama kutusuna (`/` veya `Ctrl+F`) yazman yeterli; senin için hemen bir sonraki adıma kısa bir tekrar ekleyeceğiz.
+
+Şimdi ilk satır koda geçmeden önce en temel soruyla başlayalım: Bir bilgisayar aslında ne bilir? ([Enter] ile devam et.)
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Varlık (1) ve Yokluk (0)"
+metin = """
+Odanın ışık düğmesini düşün. Düğmenin ara bir hali yoktur: Işık YA VARDIR ya da YOKTUR.
+
+Bilgisayarın işlemcisinin ve belleğinin içinde, bu ışık düğmesinin milyarlarca mikroskobik kopyası bulunur. Bunlara `transistör` denir. Her biri, üzerinden elektrik akımı geçmesine izin veren ya da akımı kesen minicik bir anahtardır:
+
+  • Elektrik VAR  →  bunu `1` rakamıyla temsil ederiz.
+  • Elektrik YOK  →  bunu `0` rakamıyla temsil ederiz.
+
+İşte bu en küçük bilgi parçasına — yani tek bir "var mı, yok mu?" cevabına — `bit` adı verilir.
+
+Telefondaki fotoğraflar, dinlediğin müzikler, oynadığın oyunlar ve şu an okuduğun bu cümleler... Fiziksel dünyada hepsi, bilgisayarın içinde milyarlarca kez yan yana dizilmiş elektrik varlıkları (`1`) ve yokluklarından (`0`) ibarettir.
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Kendini dene"
+soru = "Tek bir `bit`, fiziksel olarak kaç farklı durumu temsil edebilir?"
+secenekler = ["Sadece 1 durum", "2 durum (varlık veya yokluk)", "10 durum (0'dan 9'a kadar)"]
+dogru = 2
+aciklama = """
+Kesinlikle! Tek bir bit ya `1`'dir (elektrik var) ya da `0`'dır (elektrik yok). Bilgisayarın bütün mucizesi, bu iki sade durumu saniyede milyarlarca kez bir araya getirebilmesinden doğar.
+"""
+[adim.yanlis]
+1 = "Sadece tek bir durumu olsaydı değişemezdi ve hiçbir bilgi taşıyamazdı. Odanın ışık düğmesini düşün: açık ve kapalı olmak üzere kaç hali var?"
+3 = "0'dan 9'a kadar olan rakamlar insanların parmaklarıyla saymak için kullandığı 10'luk sistemdir. Bilgisayarın içindeki elektrik anahtarının ise sadece açık ve kapalı hali vardır."
+
+[[adim]]
+tur = "anlatim"
+baslik = "1 ve 0'lardan harfler ve sayılar nasıl çıkar?"
+metin = """
+Tek bir ışık düğmesiyle sadece "evet" ya da "hayır" diyebilirsin. Ama yan yana 8 tane ışık düğmesi koyarsan 256 farklı kombinasyon elde edersin!
+
+İşte yan yana gelmiş 8 bite `bayt` (byte) denir. İnsanlar yıllar önce bir araya gelip bir sözleşme yapmışlardır: "Hangi 1-0 dizilimi hangi harfi veya sayıyı temsil etsin?" Örneğin:
+
+  • `01000001`  →  sayı olarak bakarsak `65`, metin olarak bakarsak büyük `'A'` harfi demektir!
+
+Buradaki kritik sır şudur: Bilgisayar "A harfi" diye bir şey tanımaz; sadece o 8 anahtarın açık/kapalı sırasını tutar. O dizilime "bu bir sayıdır" ya da "bu bir harftir" anlamını yükleyen şey **yazdığımız programdır**. (İleride "Veri Tipleri" dersinde Rust'a neden bir verinin sayı mı metin mi olduğunu söylediğimizi tam olarak bu sayede çok rahat anlayacaksın!)
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Bilgisayarın bileşenleri nasıl birlikte çalışır?"
+metin = """
+Program yazmak, bilgisayarın içindeki donanım parçalarını yönetmektir. Gel bu parçaları bir mutfak ekibi gibi tanıyalım:
+
+  • İşlemci (`CPU`) — Aşçıbaşı (Beyin). Toplama yapar, iki sayıyı karşılaştırır, "eğer şöyleyse şunu yap" diye karar verir. Çok hızlıdır ama kendi başına inisiyatif alamaz; eline tarif verilmezse hiçbir iş yapmaz.
+
+  • Bellek (`RAM`) — Mutfak tezgâhı / Çalışma masası. İşlemcinin o an üzerinde çalıştığı tüm sayılar, metinler ve değişkenler burada durur. Çok hızlıdır ama **geçicidir**: Bilgisayar kapanınca veya program bitince tezgâhtaki her şey silinir (YOK olur).
+
+  • Depolama (`SSD / Disk`) — Kiler dolabı. Tezgâha göre daha yavaştır ama **kalıcıdır**. Kaydettiğin dosyalar elektrik kesilse bile burada durmaya devam eder.
+
+  • Giriş / Çıkış (`Klavye, Ekran, Ağ`) — Dış dünyayla konuşulan servis pencereleridir.
+
+Rust öğrenirken gözümüz hep çalışma masasında, yani `RAM`'de olacak. Çünkü bir programın hızlı ve hatasız çalışması, o masaya neyin ne zaman konduğunu (VARLIK) ve işi bitince ne zaman kaldırıldığını (YOKLUK) ne kadar iyi yönettiğine bağlıdır.
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Kendini dene"
+soru = "Bir program çalışırken oluşturduğu geçici sayıları ve metinleri üzerinde işlem yapmak için hangi parçaya koyar?"
+secenekler = ["Depolama birimine (SSD / Kiler)", "Klavyenin içine", "Belleğe (RAM / Çalışma masası)"]
+dogru = 3
+aciklama = """
+Doğru! İşlemci o an kullandığı tüm canlı verileri hızlı erişebilmek için RAM'e (çalışma masasına) koyar. Elektrik kesilirse veya program kapanırsa RAM'deki bu geçici veriler yok olur.
+"""
+[adim.yanlis]
+1 = "SSD kalıcı dosyaları sakladığımız kilerdir; işlemcinin her saniye milyonlarca kez okuyup değiştirdiği anlık veriler için fazla yavaştır. Hızlı çalışma masamız hangisiydi?"
+2 = "Klavye sadece senin bastığın tuşları içeri ileten bir giriş kapısıdır; üzerinde veri saklayamaz."
+
+[[adim]]
+tur = "anlatim"
+baslik = "Programlamanın gerçek amacı nedir?"
+metin = """
+Dünyanın en güçlü işlemcisini, en geniş RAM'ini ve en parlak ekranını masana koyduğumuzu hayal et. Ama içinde hiçbir yazılım, hiçbir program yok.
+
+Tuşa basarsın ve... koca bir hiçlik. İşlemci neyi hesaplayacağını, RAM neyi saklayacağını, ekran hangi pikseli yakacağını bilmez.
+
+İşte `programlama`, "kod yazmak" demek değildir. Programlama; **bir işi veya problemi, kendi başına düşünemeyen bu donanım parçalarının adım adım uygulayabileceği net emirlere dönüştürme sanatıdır:**
+  1. Klavyeden gelen veriyi al ve RAM'de bir kutuya koy.
+  2. İşlemciyle o veriyi kontrol et ve dönüştür.
+  3. Sonucu ekrana gönder, işi biten kutuyu da RAM'den temizle.
+
+`Kod` ise sadece bu emirleri kâğıda dökerken kullandığımız araçtır. Amacı kavradığında kod satırları gözüne yabancı semboller gibi değil, donanıma verdiğin mantıklı emirler gibi görünmeye başlayacak.
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Derleyici (`rustc`): Çevirmen ve Koruyucu"
+metin = """
+Küçük bir engelimiz var: İşlemci yalnızca `1` ve `0`'lardan oluşan makine dilini anlar; biz insanlar ise milyonlarca 1 ve 0 yazamayız.
+
+Bu yüzden **Rust** gibi insanların okuyabileceği kelimelerden oluşan diller geliştirildi. Biz Rust dilinde yazarız; ardından `derleyici` (compiler) adı verilen özel bir program devreye girer ve yazdıklarımızı işlemcinin anlayacağı makine diline (çalıştırılabilir dosyaya — Windows'ta `.exe`) çevirir. Rust'ın derleyicisinin adı `rustc`'dir.
+
+Rust kitabının vurguladığı çok önemli iki özellik vardır:
+  1. Rust **önceden derlenen** (`ahead-of-time compiled`) bir dildir: Programını kendi bilgisayarında bir kez derleyip oluşan çalıştırılabilir dosyayı aynı işletim sistemini kullanan arkadaşına gönderirsen, arkadaşının bilgisayarında Rust kurulu olmasa bile o program doğrudan çalışır!
+  2. `rustc` sadece çeviri yapmaz; kodunu çalıştırmadan önce bellek ve güvenlik kurallarına göre denetler. Tehlikeli bir durum görürse programı üretmeyi reddeder ve nedenini açıklar. Yani derleyici sana kızan bir öğretmen değil, programın gerçek hayatta çökmesini önleyen yardımcı pilotundur.
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Kendini dene"
+soru = "Rust'ın 'önceden derlenen' (`ahead-of-time compiled`) bir dil olması pratikte ne işe yarar?"
+secenekler = [
+  "Yazdığımız kodu derledikten sonra oluşan çalıştırılabilir dosyayı, Rust kurulu olmayan aynı işletim sistemindeki başka bilgisayarlarda bile doğrudan çalıştırabiliriz",
+  "Kodumuzu hiç derlemeden işlemci doğrudan Türkçe/İngilizce metin olarak okur",
+  "Program sadece internete bağlıyken çalışır",
+]
+dogru = 1
+aciklama = """
+Tam isabet! `rustc` senin yazdığın kaynak kodu doğrudan işlemcinin anladığı makine diline çevirip bağımsız bir çalıştırılabilir dosya üretir. Böylece hem çok hızlı çalışır hem de başka bilgisayarlarda ek bir kurulum gerektirmez.
+"""
+[adim.yanlis]
+2 = "İşlemciler insan dillerini doğrudan okuyamaz, yalnızca 1 ve 0'ları çalıştırabilir. `rustc` tam da bu çeviriyi önceden yaptığı için buna 'önceden derlenen' diyoruz."
+3 = "Derlenmiş bir Rust programının çalışmak için internete hiçbir ihtiyacı yoktur; kendi başına makine dilinde çalışır."

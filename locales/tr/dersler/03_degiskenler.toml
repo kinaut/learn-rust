@@ -1,0 +1,185 @@
+# Ders 3 — Değişkenler, mut, Sabitler ve Gölgeleme
+# Kaynak: Rust Programlama Dili kitabı — Bölüm 3.1 "Değişkenler ve Değiştirilebilirlik"
+
+baslik = "Değişkenler ve Değiştirilebilirlik"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Bellekteki kutulara etiket yapıştırmak: let"
+metin = """
+Bir oyun yaptığını düşün: Oyuncunun canını, puanını veya adını program boyunca aklında tutman gerekir. Bunun için RAM'de (çalışma masasında) bir yer açıp oraya bir değer koyar ve ona bir **isim** veririz. Buna `değişken` (variable) denir.
+
+Rust'ta yeni bir değişken oluşturmak için `let` anahtar kelimesi kullanılır:
+
+  let puan = 100;
+
+Bu satırı soldan sağa şöyle okuyabilirsin:
+  • `let` → "Bellekte yeni bir isim bağlantısı kuruyorum."
+  • `puan` → Kutunun üstüne yapıştırdığımız etiket (istediğimiz anlamlı ismi verebiliriz).
+  • `= 100` → Kutunun içine koyduğumuz başlangıç değeri (`=` matematikteki eşitlik değil, "sağdaki değeri soldaki isme bağla/ata" demektir!).
+  • `;` → Talimat tamamlandı.
+
+Peki bu kutunun içindeki değeri ekrana nasıl yazdırırız? `println!` içindeki tırnaklı metne `{puan}` yazmamız yeterlidir:
+  `println!("Mevcut puan: {puan}");`  →  Ekrana `Mevcut puan: 100` basar!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "İlk değişkenini oluştur"
+gorev = """
+`main` içinde `seviye` adında bir değişken oluştur ve değerini `3` yap.
+
+Alttaki hazır `println!` satırı süslü parantez içinde `{seviye}` diyerek senin oluşturacağın değişkeni ekrana yazdırmayı bekliyor. (İstersen önce boş bırakıp `[Enter]`'a basarak değişken olmadığında ne hatası çıktığını gör!)
+"""
+kod = """
+fn main() {
+>>    
+    println!("Oyuncu seviyesi: {seviye}");
+}
+"""
+beklenen_cikti = "Oyuncu seviyesi: 3"
+basari = """
+Süper! `let seviye = 3;` satırıyla RAM'de `3` değerini var ettin ve `println!` içindeki `{seviye}` ifadesi o kutunun içindeki değeri okuyup ekrana yazdı.
+"""
+
+[[adim.hata]]
+kod = "E0425"
+neden = """
+Derleyici `cannot find value seviye in this scope` — yani "bu kapsamın (odanın) içinde `seviye` adında bir değer bulamıyorum" diyor!
+
+3. satırdaki `println!`, bellekte `seviye` etiketli bir kutu aradı ama üst satırda öyle bir kutu henüz oluşturulmadı (veya adı farklı yazıldı). Rust var olmayan bir veriyi okumana asla izin vermez.
+"""
+cozum = """
+`println!` satırından önce `let` anahtar kelimesini kullanarak `seviye` adında bir değişken tanımla ve `=` ile `3` değerini ata. Satırın sonuna `;` koymayı ve değişken adını birebir `seviye` yazmayı unutma!
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Neden değişkenler varsayılan olarak değiştirilemez?"
+metin = """
+Şimdi diğer dillerden gelenleri en çok şaşırtan ama Rust'ı çok güvenli yapan bir özelliğe geldik:
+Rust'ta `let x = 5;` yazdığında, `x`'in değerini sonradan `x = 6;` diyerek **değiştiremezsin!** Değişkenler varsayılan olarak **değiştirilemezdir** (`immutable`).
+
+Peki neden? Kitap bunu çok gerçekçi bir senaryoyla açıklar:
+Büyük bir programda kodun bir bölümü bir ayarın (örneğin vergi oranının veya ekran genişliğinin) sabit kalacağına güvenerek hesap yapıyor olsun. Kodun başka bir köşesi bu değişkeni yanlışlıkla değiştirirse, ilk bölüm sessizce yanlış sonuç üretmeye başlar ve bu hatayı bulmak saatler sürer!
+
+Rust'ta ise kural şudur:
+  • Değişmeyecekse düz `let x = 5;` yazarsın; derleyici kimsenin onu değiştiremeyeceğini garanti eder.
+  • Gerçekten zamanla değişecek bir değer tutuyorsan (örneğin artan bir sayaç veya oyuncu canı), `let` kelimesinin yanına açıkça **`mut`** (*mutable* = değiştirilebilir) eklersin:
+    `let mut can = 100;`
+    `can = 80;`  →  Artık hem derleyici izin verir, hem de kodu okuyan herkes bu değerin değişebileceğini ilk bakışta anlar!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Değiştirilemezlik kuralını deneyimle"
+gorev = """
+Aşağıdaki kodda `enerji` önce `50` olarak tanımlanmış, ekrana yazdırılmış, sonra boş satırda `enerji = 90;` yapılarak güncellenmek isteniyor.
+
+1. Önce boş `▸` satırına `enerji = 90;` yazıp `[Enter]`'a bas ve `E0384` hatasını gör.
+2. Sonra yukarı ok (`↑`) tuşuyla 2. satıra çıkıp veya kendi seçtiğin yöntemle kodu düzelt ki son çıktıda `Enerji: 90` yazsın!
+"""
+kod = """
+fn main() {
+>>    let enerji = 50;
+    println!("Başlangıç: {enerji}");
+>>    
+    println!("Enerji: {enerji}");
+}
+"""
+beklenen_cikti = "Başlangıç: 50\nEnerji: 90"
+basari = """
+Mükemmel! `let mut enerji = 50;` kullanarak (ya da bir sonraki adımda öğreneceğimiz gölgeleme yöntemiyle) değerin güvenli ve bilinçli bir şekilde güncellenmesini sağladın.
+"""
+
+[[adim.hata]]
+kod = "E0384"
+neden = """
+Derleyici `cannot assign twice to immutable variable enerji` diyor; yani "değiştirilemez olarak tanımlanmış `enerji` değişkenine ikinci kez değer atayamazsın!"
+
+Sol paneldeki İngilizce çıktıya dikkatle bak:
+  • `first assignment to enerji` → İlk atamanın 2. satırda düz `let` ile yapıldığını gösteriyor.
+  • `cannot assign twice to immutable variable` → İkinci kez `=` ile değer vermenin kuralı bozduğunu söylüyor.
+"""
+cozum = """
+Bu sorunu çözmek için Rust kitabında öğretilen 2 farklı yol vardır (`[Tab]` açıkken `↑` ve `↓` tuşlarıyla iki `▸` satırı arasında gezebilirsin):
+
+  1. Değiştirilebilir yapmak (`mut`): Yukarı ok (`↑`) ile 2. satıra çıkıp `let enerji = 50;` satırını `let mut enerji = 50;` haline getirirsin. Böylece aynı kutunun içindeki sayı 50'den 90'a güncellenir. (Sol paneldeki `help: consider making this binding mutable` önerisi de bunu gösterir!)
+  2. Gölgeleme (`shadowing` — Bir sonraki adımda öğreneceğiz!): 4. satırda `enerji = 90;` yerine `let enerji = 90;` yazarak eskisini gölgeleyen yeni bir değişken açabilirsin.
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Sabitler (const) ve Gölgeleme (Shadowing)"
+metin = """
+Kitap bu bölümü iki çok pratik kavramla tamamlar:
+
+**1. Sabitler (`const`):**
+Hiçbir koşulda değişmeyecek evrensel kurallar için (örneğin bir oyundaki maksimum oyuncu sayısı veya 1 saatin saniye karşılığı) `let` yerine `const` kullanılır:
+  `const MAKS_OYUNCU: u32 = 4;`
+Sabitlerde `mut` kullanılması yasaktır, isimleri BÜYÜK_HARFLE yazılır ve veri tipi (`: u32` = pozitif tam sayı, bir sonraki derste ayrıntılı göreceğiz) her zaman açıkça belirtilir.
+
+**2. Gölgeleme (`Shadowing`):**
+Aynı değişken adını başında tekrar `let` yazarak yeniden tanımlayabilirsin:
+  `let bosluklar = "   ";`          *(önce bir metin)*
+  `let bosluklar = bosluklar.len();` *(şimdi aynı isimle metnin uzunluğu olan `3` sayısı! `.len()` metnin uzunluğunu verir.)*
+
+`mut` ile gölgeleme arasındaki büyük fark şudur: `mut` kullandığında aynı kutunun içindeki değeri değiştirirsin ama **türünü değiştiremezsin** (metin kutusuna sayı koyamazsın). Gölgelemede ise `let` diyerek yepyeni bir kutu açtığın için `bosluklar_metin`, `bosluklar_sayi` gibi isimler uydurmak zorunda kalmadan aynı temiz ismi yeni bir türle kullanmaya devam edebilirsin!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Gölgeleme (Shadowing) ve const uygula"
+gorev = """
+Şimdi öğrendiğimiz iki kavramı birlikte ellerinle yaz:
+1. En üstteki `▸` satırında `BONUS` adında, tipi `: usize` (pozitif tam sayı) ve değeri `10` olan bir **`const`** sabit tanımla.
+2. `main` içinde `girdi` değişkeni önce `"   "` (3 boşluklu metin) olarak tanımlanmış. Alttaki `▸` satırında **gölgeleme** (`let girdi = ...`) kullanarak `girdi.len()` uzunluğu ile `BONUS` sabitini toplayıp aynı `girdi` ismine ata ki sonuç `13` çıksın!
+"""
+kod = """
+>>
+fn main() {
+    let girdi = "   ";
+>>    
+    println!("Bonus ({BONUS}) dahil değer: {girdi}");
+}
+"""
+beklenen_cikti = "Bonus (10) dahil değer: 13"
+basari = """
+Mükemmel! Hem genel kapsamda `const` sabit tanımladın hem de `let girdi = girdi.len() + BONUS;` ile metin tipindeki değişkeni sayı tipine gölgeleyerek dönüştürdün!
+"""
+
+[[adim.hata]]
+desen = "missing type for `const`"
+neden = """
+`const` sabitlerinde veri tipini (`: usize` gibi) açıkça yazmayı unuttun! Sabitlerde Rust tip tahmini yapmaz.
+"""
+cozum = """
+İlk `▸` satırına tipiyle birlikte yaz: `const BONUS: usize = 10;`
+"""
+
+[[adim.hata]]
+kod = "E0425"
+desen = "BONUS"
+neden = """
+Alttaki `println!` satırı `BONUS` adında bir sabit arıyor ama en üstteki `▸` satırında henüz tanımlanmamış!
+"""
+cozum = """
+En üstteki `▸` satırına `const BONUS: usize = 10;` yaz, alttaki `▸` satırına ise `let girdi = girdi.len() + BONUS;` ekle.
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Kendini dene"
+soru = "Bir metin olarak aldığın kullanıcı girdisini sayıya dönüştürüp **aynı değişken adıyla** ama değiştirilemez (`immutable`) kalacak şekilde saklamak istiyorsun. Hangisini kullanırsın?"
+secenekler = [
+  "`let mut girdi = ...` yazıp sonra `girdi = ...` ile sayı atarım",
+  "`const girdi = ...` kullanırım",
+  "Tekrar `let girdi = ...` yazarak gölgeleme (`shadowing`) yaparım",
+]
+dogru = 3
+aciklama = """
+Harika yakaladın! `mut` bir değişkenin değerini değiştirmeye izin verir ama türünü (metinden sayıya) değiştirmeye izin vermez (`E0308` hatası verir). Tekrar `let` kullanarak gölgeleme yaptığında ise hem türü dönüştürebilirsin hem de yeni değişken yine değiştirilemez (güvenli) kalır!
+"""
+[adim.yanlis]
+1 = "Çok önemli bir tuzak! `let mut` kullandığında kutunun içindeki metni başka bir metinle değiştirebilirsin ama o kutuya bir SAYI koyamazsın; çünkü Rust bir kutunun türünü sonradan değiştirmene izin vermez."
+2 = "`const` sadece program çalışmadan önce belli olan sabit değerler içindir; kullanıcının çalışma sırasında girdiği bir değer `const` olamaz."

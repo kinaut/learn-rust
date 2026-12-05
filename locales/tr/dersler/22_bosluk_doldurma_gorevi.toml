@@ -1,0 +1,172 @@
+# Ders 22 — Tüm Konular: Boşluk Doldurma Atölyesi
+# Tüm konuları içeren bir programda ne gelmesi gerektiği çok açık olan 6 temel boşluğu (`___`)
+# doldurarak Büyük Bitirme Projesi öncesi son kas hafızası pratiğini yapar.
+
+baslik = "✏️ Boşluk Doldurma: Tüm Konular"
+ara_ders = true
+
+[[adim]]
+tur = "anlatim"
+baslik = "Büyük Final Öncesi Son Isınma: Boşlukları Tamamla! ✏️"
+metin = """
+Hata Avı'nda derleyici mesajlarını okuyarak bozuk satırları onardın. Şimdi Büyük Bitirme Projesi'ne girmeden önce tüm konuların yer aldığı temiz bir mimaride **6 küçük anahtar boşluğu (`___`)** dolduracağız!
+
+Hiçbir boşluk bulmaca gibi gizli değil; her `▸` satırının hemen üstündeki yorum satırında **o boşluğa hangi kavramın geleceği açıkça tarif ediliyor**:
+  • Sabit tanımlayan kelime (`const`),
+  • Ortak davranış sözleşmesi kelimesi (`trait`),
+  • Yapıyı okuma izniyle ödünç alan metot parametresi (`&self`),
+  • `Option` içinde "değer yok" varyantı (`None`),
+  • `Result` hatasını yukarı ileten tek karakterlik operatör (`?`),
+  • Yineleyicideki sayıları toplayan metot (`.sum()`).
+
+`↑` ve `↓` tuşlarıyla 6 satır arasında gez, `___` işaretlerini silip yerlerine doğru Rust taşlarını yerleştir!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "6 Boşluğu (___) Doldur ve Sistemi Çalıştır!"
+gorev = """
+Her `▸` satırındaki `___` yer tutucusunu silip üstündeki yorumda belirtilen anahtar kelimeyi/sembolü yaz (`↑` ve `↓` ile 6 satır arasında kolayca geçebilirsin):
+  `[1]` `const`   ·   `[2]` `trait`   ·   `[3]` `&self`   ·   `[4]` `None`   ·   `[5]` `?`   ·   `[6]` `.sum()`
+"""
+kod = """
+use std::collections::HashMap;
+use std::num::ParseIntError;
+
+mod sera {
+    use super::*;
+    // [Boşluk 1] Sabit tanımlamak için ___ yerine `const` anahtar kelimesini yaz:
+>>    pub ___ HEDEF_NEM: u32 = 50;
+
+    // [Boşluk 2] Ortak davranış sözleşmesi tanımlamak için ___ yerine `trait` yaz:
+>>    pub ___ Rapor {
+        fn durum_metni(&self) -> String;
+    }
+
+    pub enum Bolge {
+        Kuzey,
+        Guney,
+    }
+
+    pub struct Sensor {
+        pub ad: String,
+        pub bolge: Bolge,
+        pub nem: u32,
+        pub uyari: Option<String>,
+    }
+
+    impl Rapor for Sensor {
+        // [Boşluk 3] Yapıyı okuma referansıyla ödünç almak için ___ yerine `&self` yaz:
+>>        fn durum_metni(___) -> String {
+            let bolge_adi = match self.bolge {
+                Bolge::Kuzey => "Kuzey",
+                Bolge::Guney => "Güney",
+            };
+            let not = match &self.uyari {
+                Some(mesaj) => mesaj.as_str(),
+                // [Boşluk 4] Option içinde "değer yok" varyantı olarak ___ yerine `None` yaz:
+>>                Option::___ => "Normal",
+            };
+            format!("{} [{bolge_adi}]: %{} ({not})", self.ad, self.nem)
+        }
+    }
+
+    pub fn nem_oku(ham: &str) -> Result<u32, ParseIntError> {
+        // [Boşluk 5] Ok değerini çıkarıp Err varsa yukarı ileten tek karakterlik operatörü (`?`) ___ yerine yaz:
+>>        let deger: u32 = ham.parse()___;
+        Ok(deger)
+    }
+}
+
+use sera::{Bolge, Rapor, Sensor};
+
+fn main() {
+    let mut sorumlular: HashMap<&str, &str> = HashMap::new();
+    sorumlular.insert("Kuzey", "Mühendis Elif");
+
+    let sensorler = vec![
+        Sensor { ad: String::from("S-1"), bolge: Bolge::Kuzey, nem: sera::nem_oku("60").unwrap(), uyari: None },
+        Sensor { ad: String::from("S-2"), bolge: Bolge::Guney, nem: sera::nem_oku("40").unwrap(), uyari: Some(String::from("Sulama gerekli")) },
+    ];
+
+    for s in &sensorler {
+        println!("{}", s.durum_metni());
+    }
+
+    let yeterli_nem_toplami: u32 = sensorler
+        .iter()
+        .filter(|s| s.nem >= sera::HEDEF_NEM)
+        // [Boşluk 6] Sayıları toplamak için ___ yerine `.sum()` metodunu yaz:
+>>        .map(|s| s.nem)___;
+
+    assert_eq!(yeterli_nem_toplami, 60);
+    println!("Sera kontrolü tamam ({}) -> Uygun nem toplamı: {yeterli_nem_toplami}", sorumlular["Kuzey"]);
+}
+"""
+beklenen_cikti = "Uygun nem toplamı: 60"
+basari = """
+Mükemmel! `const`, `trait`, `&self`, `None`, `?` ve `.sum()` taşlarının tamamı yerli yerine oturdu ve sistem tek seferde çalıştı. Şimdi gerçek ustalığını göstereceğin **Büyük Bitirme Projesi** seni bekliyor! 🚀
+"""
+
+[[adim.hata]]
+desen = "pub ___ HEDEF_NEM"
+neden = """
+`[Boşluk 1]` (`Satır 1/6`) henüz doldurulmadı: `HEDEF_NEM` sabiti için `___` yerinde anahtar kelime eksik!
+"""
+cozum = """
+1. `▸` satırında `___` yerine `const` yaz: `pub const HEDEF_NEM: u32 = 50;`
+"""
+
+[[adim.hata]]
+desen = "pub ___ Rapor"
+neden = """
+`[Boşluk 2]` (`Satır 2/6`) henüz doldurulmadı: `Rapor` sözleşmesi için `___` yerinde anahtar kelime eksik!
+"""
+cozum = """
+2. `▸` satırında `___` yerine `trait` yaz: `pub trait Rapor {`
+"""
+
+[[adim.hata]]
+desen = "durum_metni(___)"
+neden = """
+`[Boşluk 3]` (`Satır 3/6`) henüz doldurulmadı: `durum_metni` metodunun yapıyı ödünç alan parametresi eksik!
+"""
+cozum = """
+3. `▸` satırında `___` yerine `&self` yaz: `fn durum_metni(&self) -> String {`
+"""
+
+[[adim.hata]]
+desen = "Option::___"
+neden = """
+`[Boşluk 4]` (`Satır 4/6`) henüz doldurulmadı: `Option` içinde "değer yok" varyantı eksik!
+"""
+cozum = """
+4. `▸` satırında `___` yerine `None` yaz: `Option::None => "Normal",` (veya `None => "Normal",`).
+"""
+
+[[adim.hata]]
+desen = "ham.parse()___"
+neden = """
+`[Boşluk 5]` (`Satır 5/6`) henüz doldurulmadı: `Result` kutusunu açıp hatayı yukarı ileten operatör eksik!
+"""
+cozum = """
+5. `▸` satırında `___` yerine `?` yaz: `let deger: u32 = ham.parse()?;`
+"""
+
+[[adim.hata]]
+desen = ".map(|s| s.nem)___"
+neden = """
+`[Boşluk 6]` (`Satır 6/6`) henüz doldurulmadı: Yineleyicideki sayıları toplayan metot eksik!
+"""
+cozum = """
+6. `▸` satırında `___` yerine `.sum()` yaz: `.map(|s| s.nem).sum();`
+"""
+
+[[adim.hata]]
+desen = "___"
+neden = """
+Satırlardan en az birinde henüz doldurulmamış `___` boşluğu duruyor! Rust derleyicisi `___` işaretini geçerli bir anahtar kelime veya operatör olarak tanımaz.
+"""
+cozum = """
+`↑` ve `↓` tuşlarıyla 6 `▸` satırını tek tek kontrol et; kalan `___` işaretlerini silip üstlerindeki yorumda yazan ifadeyi (`const`, `trait`, `&self`, `None`, `?`, `.sum()`) yerleştir.
+"""

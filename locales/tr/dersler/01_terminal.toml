@@ -1,0 +1,132 @@
+# Ders 1 — Terminal, Komut ve Bayrak
+# Kaynak: Rust Programlama Dili kitabı — "Kurulum", "Merhaba, Dünya!" (komut satırı notları)
+
+baslik = "Terminal, Komut ve Bayrak"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Terminal: bilgisayarla yazışmak"
+metin = """
+Bilgisayarı genelde fareyle, pencerelere ve simgelere tıklayarak kullanırız. Ama bilgisayarla konuşmanın daha eski ve çok daha güçlü bir yolu var: ona YAZARAK emir vermek.
+
+Bunu yaptığımız pencereye `terminal` (uçbirim) denir. Şu an içinde olduğun bu program da bir terminalde çalışıyor.
+
+Peki neden tıklamak yerine yazalım?
+  • Yazılı bir emri kaydedebilir, tekrar tekrar ve aynen çalıştırabilirsin.
+  • Programcıların kullandığı araçların çoğunun (Rust'ın derleyicisi dahil) tıklanacak bir düğmesi yoktur; sadece terminalden çalışırlar.
+  • Sunuculara, yani internetteki uzak bilgisayarlara genelde sadece terminalden bağlanılır.
+
+Kitap da Rust öğrenmeye terminalle başlar ve senin terminali temel düzeyde kullanabildiğini varsayar. O temeli şimdi birlikte atıyoruz.
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "İstem (prompt): \"Seni dinliyorum\""
+metin = """
+Bir terminal açtığında, satırın başında yanıp sönen imlecin önünde bir işaret görürsün. Windows PowerShell'de genelde şöyle görünür:
+
+  PS C:\\Users\\sen>
+
+Linux ya da macOS'ta ise genelde böyle:
+
+  $
+
+Buna `istem` (prompt) denir. Terminalin sana "Hazırım, seni dinliyorum, bir emir yaz" deme şeklidir.
+
+Önemli bir ipucu: Kitapta (ve internetteki çoğu rehberde) komutlar `$ rustc main.rs` şeklinde yazılır. Baştaki `$` işaretini sen YAZMAZSIN. O sadece "bu bir terminal komutudur" demek için oradadır. Sen sadece arkasından gelen `rustc main.rs` kısmını yazarsın.
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Komut, argüman ve bayrak"
+metin = """
+Kitaptaki ilk derleme komutuna bakalım:
+
+  rustc main.rs
+
+Bu satır iki parçadan oluşur:
+  • `rustc` → KOMUT. Çalıştırılacak programın adıdır. "Rust derleyicisi, uyan!" demektir.
+  • `main.rs` → ARGÜMAN. Komuta "neyin üzerinde çalışacağını" söyler. Burada "şu dosyayı derle" demektir.
+
+Bir de üçüncü bir parça türü var:
+
+  rustc --version
+
+  • `--version` → BAYRAK (flag). Komutun DAVRANIŞINI değiştirir. Bu bayrak derleyiciye "bir şey derleme, sadece kaç numaralı sürüm olduğunu söyle" der.
+
+Bayraklar genelde iki tireyle (`--version`, `--help`) ya da kısaltma olarak tek tireyle (`-V`, `-h`) yazılır. Bayraklar ve komutlar her zaman İngilizcedir; dünyanın her yerinde aynı şekilde karşına çıkarlar. Bu yüzden onları burada da orijinal halleriyle öğreniyoruz.
+"""
+
+[[adim]]
+tur = "komut"
+baslik = "İlk komutun"
+gorev = """
+Şimdi gerçek bir komut çalıştıracaksın. Bu, senin bilgisayarında GERÇEKTEN çalışacak.
+
+Rust derleyicisine, hangi sürümünün kurulu olduğunu sor. Komutun adı `rustc`, sürümü soran bayrak ise `--version`.
+
+Aşağıdaki istemin yanına komutu yaz ve [Enter]'a bas.
+"""
+kabul = ["rustc --version", "rustc -V", "rustc -vV"]
+basari = """
+İşte bilgisayarın sana cevabı! Ekrandaki `rustc 1.xx.x` kısmı, kurulu derleyicinin sürüm numarasıdır. Parantez içindeki tarih ve kod ise o sürümün ne zaman ve hangi kaynak koddan üretildiğini gösterir.
+
+Bunu az önce sadece YAZARAK yaptın; hiçbir yere tıklamadın.
+"""
+yanlis_neden = """
+Bilgisayar, yazdığın şeyi harfi harfine okur ve tahmin yürütmez. Komutun adı, aradaki boşluk ya da bayraktaki tireler birebir doğru olmazsa, terminal ya o programı bulamaz ya da bayrağı tanımaz.
+"""
+yanlis_cozum = """
+Komutu üç parçaya ayırarak düşün: önce komutun adı (`rustc`), sonra bir BOŞLUK, en son da iki tireyle başlayan bayrak (`--version`). Tireler bitişik olmalı, aralarında boşluk olmamalı.
+"""
+
+[[adim]]
+tur = "komut"
+baslik = "Cargo ile tanış"
+gorev = """
+Rust ile birlikte bir araç daha kurulur: `cargo`. Kitap onu, Rust'ın "inşa sistemi ve paket yöneticisi" olarak tanıtır. Projeyi oluşturmak, derlemek, çalıştırmak ve başkalarının yazdığı kütüphaneleri indirmek gibi işleri o yapar. Gerçek dünyadaki Rust projelerinin neredeyse hepsi Cargo ile yönetilir.
+
+Aynı mantıkla, bu kez `cargo`'nun sürümünü sor.
+"""
+kabul = ["cargo --version", "cargo -V", "cargo -vV", "cargo version"]
+basari = """
+Fark ettin mi? Bayrak aynı kaldı, sadece komut değişti. `--version` bayrağı pek çok programda aynı anlama gelir. Bayrakları bir kere öğrendiğinde, farklı araçlarda tekrar tekrar karşına çıkacaklar.
+"""
+yanlis_neden = """
+Az önceki komutla aynı yapıyı kullanmalısın ama bu sefer komutun adı farklı. Terminal, tanımadığı bir isim görürse "böyle bir program bulamadım" der.
+"""
+yanlis_cozum = """
+Bir önceki adımda `rustc` yazdığın yere bu kez `cargo` yaz; bayrak aynı kalsın.
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Kendini dene"
+soru = "`rustc --help` komutundaki `--help` nedir?"
+secenekler = ["Bir komut", "Bir dosya adı (argüman)", "Bir bayrak (flag)"]
+dogru = 3
+aciklama = """
+Doğru! `--help` bir bayraktır. Komutun davranışını değiştirir: "Bir şey yapma, bana nasıl kullanıldığını anlat." Takıldığın neredeyse her terminal programında `--help` bayrağı seni kurtarır.
+"""
+[adim.yanlis]
+1 = "Komut, satırın en başındaki program adıdır; burada o `rustc`. Peki iki tireyle başlayan ve komutun ne yapacağını değiştiren parçaya ne diyorduk?"
+2 = "Argüman genelde komutun üzerinde çalışacağı şeydir, `main.rs` gibi. İki tireyle başlayan parçaların özel bir adı vardı, hatırladın mı?"
+
+[[adim]]
+tur = "komut"
+baslik = "Derleyiciye hata kodunu sor (--explain)"
+gorev = """
+Rust derleyicisinin harika bir özelliği daha vardır: Her hata türünün `E` ile başlayan bir kimlik numarası bulunur (örneğin `E0384`) ve `--explain` bayrağıyla derleyiciden o hatanın resmi açıklamasını isteyebilirsin!
+
+Şimdi `rustc` komutuna `--explain E0384` bayrağını ve kodunu vererek gerçek derleyici ansiklopedisini çalıştır!
+"""
+kabul = ["rustc --explain E0384", "rustc --explain E0382", "rustc --explain E0308"]
+basari = """
+Gördün mü? İnternetin olmasa bile Rust derleyicisinin kendi içinde her hata kodunu örnekleriyle anlatan dev bir rehber var! Sıradaki derste ilk Rust programımızı yazmaya başlıyoruz.
+"""
+yanlis_neden = """
+Terminal, komutun adını, bayrağını ve argümanını aralarında birer boşluk olacak şekilde harfi harfine (büyük-küçük harf duyarlı olarak) bekler. Tirelerde, boşluklarda ya da hata kodundaki `0` rakamında ufak bir fark bile komutun tanınmamasına yol açar.
+"""
+yanlis_cozum = """
+İstemin yanına tam olarak `rustc --explain E0384` yazıp `[Enter]` tuşuna bas.
+"""

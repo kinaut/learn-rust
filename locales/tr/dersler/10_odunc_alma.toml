@@ -1,0 +1,184 @@
+# Ders 10 — Referanslar (&), Ödünç Alma ve Dilimler (&str)
+# Kaynak: Rust Programlama Dili kitabı — Bölüm 4.2 & 4.3 "Referanslar ve Ödünç Alma" & "Dilim Türü"
+
+baslik = "Referanslar ve Ödünç Alma"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Tapusunu verme, Ödünç ver! (&)"
+metin = """
+Bir önceki dersin sonunda çok önemli bir soru sormuştuk: Bir fonksiyonun elimizdeki `String`'i sadece **okumasını** istiyorsak neden sahipliğini verelim ya da her seferinde `.clone()` ile belleği kopyalayalım?
+
+Kitap bunu günlük hayattan çok tanıdık bir örnekle çözer: **Ödünç Alma (`Borrowing`)**.
+Bir arkadaşın defterindeki bir nota bakmak istediğinde defteri ona temelli hediye etmezsin, fotokopi de çektirmezsin; sadece ödünç verirsin. Arkadaşın okur, işi bitince defteri yırtıp atmaz (`drop` etmez), çünkü sahibi hâlâ sensin!
+
+Rust'ta bir değerin sahipliğini vermeden **referansını** oluşturmak için `&` (ve işareti) kullanılır:
+  • Fonksiyon tanımında: `fn uzunluk_bul(s: &String) -> usize`  *("Bana String'in kendisini değil, referansını ver")*
+  • Çağırırken: `uzunluk_bul(&mesaj)`  *("`mesaj` bende kalsın, al adresinden oku")*
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Referans (&) göndererek sahipliği koru"
+gorev = """
+`uzunluk_yazdir` fonksiyonu parametre olarak `metin: &String` (bir referans) istiyor. Ama `main` içinde yanlışlıkla `uzunluk_yazdir(kitap);` yazılmış!
+
+Önce `[Enter]` ile hatayı gör, sonra tek bir karakter ekleyerek `kitap` değişkenini ödünç ver!
+"""
+kod = """
+fn uzunluk_yazdir(metin: &String) {
+    let boy = metin.len();
+    println!("Harf/bayt sayısı: {boy}");
+}
+
+fn main() {
+    let kitap = String::from("Rust");
+>>    uzunluk_yazdir(kitap);
+    println!("Kitap hâlâ benim: {kitap}");
+}
+"""
+beklenen_cikti = "Harf/bayt sayısı: 4\nKitap hâlâ benim: Rust"
+basari = """
+Mükemmel! `&kitap` diyerek sıfır kopyalama maliyetiyle referans gönderdin. `uzunluk_yazdir` bittiğinde `kitap` silinmedi çünkü sahibi hiç değişmedi!
+"""
+
+[[adim.hata]]
+kod = "E0308"
+neden = """
+Derleyici `mismatched types` (türler uyuşmuyor) diyor ve ekliyor:
+  `expected &String, found String` → "Fonksiyon bir referans (`&String`) bekliyordu ama sen değerin kendisini (`String`) gönderdin!"
+"""
+cozum = """
+Fonksiyon çağrısındaki `kitap` argümanının hemen önüne `&` koyarak referans gönder: `uzunluk_yazdir(&kitap);`
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Değiştirilebilir Referanslar (&mut) ve Veri Yarışı Kuralı"
+metin = """
+Tıpkı değişkenler gibi referanslar da varsayılan olarak **değiştirilemezdir** (`&`). Ödünç aldığın bir verinin içeriğini değiştirmek istiyorsan **`&mut`** (değiştirilebilir referans) kullanırsın:
+  1. Asıl değişken `let mut s = ...` olmalı,
+  2. Fonksiyon `s: &mut String` beklemeli,
+  3. Çağırırken `&mut s` gönderilmeli.
+
+**Borrow Checker'ın Altın Kuralı (Neden aynı anda tek `&mut`?):**
+Rust'ta aynı anda bir veriye:
+  • İstediğin kadar **okuyucu (`&`)** bakabilir (sadece okudukları için kimse kimseyi bozmaz), **VEYA**
+  • Yalnızca **TEK BİR değiştirici (`&mut`)** erişebilir (ve o sırada başka hiçbir okuyucu `&` bile olamaz!).
+
+Neden? Çünkü biri bir metni okurken başka biri aynı anda o metni silip büyütmeye kalkarsa bellek kayar ve **veri yarışı (`data race`)** oluşur. Rust bu kural sayesinde en karmaşık çok iş parçacıklı programlarda bile veri yarışlarını daha derleme aşamasında (`E0499` / `E0502`) imkânsız kılar!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Değiştirilebilir referansla (&mut) metni güncelle"
+gorev = """
+`unlem_ekle` fonksiyonu aldığı metnin sonuna `"!"` eklemek (`push_str`) istiyor. Ama düz `&String` ile ödünç aldığı için derleyici `E0596` hatası veriyor!
+
+Önce `[Enter]` ile hatayı incele, sonra `↑` ve `↓` ok tuşlarını kullanarak her iki `▸` satırını da `&mut` kullanacak şekilde düzelt!
+"""
+kod = """
+>>fn unlem_ekle(metin: &String) {
+    metin.push_str("!");
+}
+
+fn main() {
+    let mut duyuru = String::from("Dikkat");
+>>    unlem_ekle(&duyuru);
+    println!("{duyuru}");
+}
+"""
+beklenen_cikti = "Dikkat!"
+basari = """
+Harika! Hem fonksiyon imzasında `&mut String` hem çağrıda `&mut duyuru` yazarak derleyiciye ve kodu okuyan herkese "bu fonksiyon veriyi değiştirecek" bilgisini tertemiz ilettin!
+"""
+
+[[adim.hata]]
+kod = "E0596"
+neden = """
+Derleyici `cannot borrow *metin as mutable, as it is behind a & reference` diyor.
+Çünkü `&String` sadece "okuma izni" verir; `push_str` ise metni büyütüp değiştirmeye çalışan bir metottur!
+"""
+cozum = """
+Her iki `▸` satırında da düz `&` yerine değiştirilebilir referans `&mut` kullan:
+  1. Üst satırda: `fn unlem_ekle(metin: &mut String) {`
+  2. Alt satırda (`↓` tuşuyla in): `unlem_ekle(&mut duyuru);`
+"""
+
+[[adim.hata]]
+kod = "E0308"
+neden = """
+Satırlardan sadece birini `&mut` yaptın! Fonksiyonun istediği referans türü ile gönderdiğin referans türü birbiriyle aynı olmalı.
+"""
+cozum = """
+`↑` ve `↓` ok tuşlarıyla her iki `▸` satırını kontrol et: İkisinde de `&mut` yazılı olduğundan emin ol.
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Dilimler (Slices): &str Nedir?"
+metin = """
+Kitabın 4. bölümünün son parçası **Dilimler (`Slices`)** konusudur ve Rust kodlarında sürekli gördüğün `&str` tipinin sırrını açıklar!
+
+`Dilim`, bir koleksiyonun tamamına sahip olmak yerine onun içindeki **bitişik bir parçaya** işaret eden referanstır:
+  `let cumle = String::from("Merhaba Rust");`
+  `let ilk_kelime: &str = &cumle[0..7];`  →  `cumle`'nin 0'dan 7. baytına kadar olan `"Merhaba"` penceresi!
+
+İşte bu yüzden:
+  • `String` → Yığında (Heap) yaşayan, sahibi olunan ve büyütülebilen metin kutusudur.
+  • `&str` (*string slice* / metin dilimi) → İster bir `String`'in parçasına, ister `"selam"` gibi sabit bir metne bakan hafif bir **okuma penceresidir**!
+Gerçek Rust projelerinde sadece metin okuyacak bir fonksiyon yazarken `&String` yerine **`&str`** parametresi yazmak çok daha esnektir; çünkü hem `&String` hem de düz `"metin"` kabul eder!
+
+*(İki kritik güvenlik notu: 1) Dilim indeksleri karakter değil **bayt** sırasıdır; `ç, ğ, ı, İ, ö, ş, ü` gibi Türkçe harfler UTF-8'de 2 bayt tutar, bir harfin ortasından dilimlemek panik verir. 2) Rust, kapsamı bitip silinmiş bir veriye bakan "sallanan referans" (`dangling reference`) oluşturmana da derleme aşamasında engel olur!)*
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Metin Dilimi (&str) oluştur!"
+gorev = """
+Şimdi öğrendiğimiz metin dilimini (`&str`) bizzat yazalım!
+`bolge_kodu` değişkeninde `"TR-34-IST"` yazıyor. Bellekte hiç yeni `String` kopyalamadan:
+  • İlk `▸` satırında başındaki 2 harflik ülke kodunu (`"TR"`) dilimleyip `ulke` değişkenine ver,
+  • İkinci `▸` satırında ise sondaki 3 harflik şehir kodunu (`"IST"`) dilimleyip `sehir` değişkenine ver!
+"""
+kod = """
+fn main() {
+    let bolge_kodu = String::from("TR-34-IST");
+>>    let ulke: &str = 
+>>    let sehir: &str = 
+    println!("Ülke: {ulke}, Şehir: {sehir}");
+}
+"""
+beklenen_cikti = "Ülke: TR, Şehir: IST"
+basari = """
+Süper! `&bolge_kodu[0..2]` ve `&bolge_kodu[6..9]` dilimleriyle yığındaki tek bir metnin farklı pencerelerine sıfır bellek maliyetiyle baktın!
+"""
+
+[[adim.hata]]
+kod = "E0277"
+desen = "size for values of type"
+neden = """
+Metin dilimini başındaki `&` referans işareti olmadan yazdın! Dilimler her zaman referans (`&`) ile ödünç alınmalıdır.
+"""
+cozum = """
+Dilimlerin başına `&` koy:
+  1. `let ulke: &str = &bolge_kodu[0..2];`
+  2. `let sehir: &str = &bolge_kodu[6..9];`
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Kendini dene"
+soru = "Aynı kapsam içinde bir `mut` değişkene aynı anda hem bir okuma referansı (`&x`) hem de bir değiştirme referansı (`&mut x`) aktif olarak tutulabilir mi?"
+secenekler = [
+  "Hayır (`E0502` hatası verir); birisi veriyi okurken başka birinin aynı anda veriyi değiştirmesi yasaktır",
+  "Evet, ikisi farklı türde olduğu için sorun olmaz",
+  "Sadece `String` dışındaki tiplerde tutulabilir",
+]
+dogru = 1
+aciklama = """
+Tam isabet! Bir okuyucu verinin sabit kalacağına güvenir. Okuma referanslarının son kullanımı bitmeden `&mut` oluşturmaya çalışırsan Borrow Checker `E0502` hatasıyla seni korur.
+"""
+[adim.yanlis]
+2 = "Tam tersine! Birisi okurken diğerinin değiştirmesi verinin okuma ortasında bozulmasına yol açabileceği için Rust buna izin vermez."
+3 = "Borrow Checker kuralları sayı, metin veya kendi oluşturduğun tipler fark etmeksizin tüm Rust tiplerinde aynı şekilde çalışır."

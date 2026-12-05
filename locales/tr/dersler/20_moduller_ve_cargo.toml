@@ -1,0 +1,129 @@
+# Ders 20 — Modüller (mod, pub, use) ve Cargo Dünyası
+# Kaynak: Rust Programlama Dili kitabı — Bölüm 7 "Paketler, Sandıklar ve Modüller"
+
+baslik = "Modüller (mod, pub, use) ve Cargo"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Büyüyen Projeleri Düzenlemek: mod, pub ve use"
+metin = """
+Tek bir `main.rs` dosyası birkaç yüz satırı geçtiğinde her şeyi tek odada tutmak zorlaşır. Kitabın 7. bölümü kodu düzenli bölmelere ayırmayı öğretir:
+
+  1. **`mod`** (*module* / modül): İlgili fonksiyonları ve yapıları kendi isim alanı içinde gruplar (ister aynı dosyada `mod mutfak { ... }`, ister ayrı bir `mutfak.rs` dosyasında!).
+  2. **Varsayılan Gizlilik ve `pub`** (*public* / herkese açık): Tıpkı değişkenlerin varsayılan olarak değiştirilemez olması gibi, bir modülün içindeki her şey varsayılan olarak dışarıya **GİZLİDİR** (`private`)! Dışarıdan çağrılmasını istediğin öğelerin (ve `struct` içindeki alanların!) başına açıkça **`pub`** yazarsın.
+  3. **`use`**: Uzun yolları (`mutfak::icecekler::kahve_yap()`) her seferinde tekrar tekrar yazmamak için kapsamın içine kısayol olarak getirir: `use mutfak::icecekler::kahve_yap;`
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Gizli fonksiyonu dışarıya aç (E0603)"
+gorev = """
+`hesap` modülünün içindeki `kare` fonksiyonu dışarıdaki `main` fonksiyonundan çağrılmak isteniyor ama başında `pub` olmadığı için derleyici `E0603` gizlilik hatası veriyor!
+
+1. Önce `[Enter]` ile `function kare is private` hatasını gör,
+2. Sonra `▸` satırına `pub` ekleyerek fonksiyonu dışarıya aç!
+"""
+kod = """
+mod hesap {
+>>    fn kare(x: i32) -> i32 {
+        x * x
+    }
+}
+
+fn main() {
+    let sonuc = hesap::kare(6);
+    println!("6'nın karesi: {sonuc}");
+}
+"""
+beklenen_cikti = "6'nın karesi: 36"
+basari = """
+Harika! `pub fn kare` yazdığında modülün iç mekanizmalarını koruyarak sadece istediğin kapıyı dış dünyaya açmış oldun.
+"""
+
+[[adim.hata]]
+kod = "E0603"
+neden = """
+Derleyici `function kare is private` (yani "`kare` fonksiyonu gizlidir") diyor!
+Rust'ta bir `mod` bloğunun içindeki öğeler varsayılan olarak sadece o modülün içinden görülebilir; dışarıdaki `main` fonksiyonu gizli bir öğeye erişemez.
+"""
+cozum = """
+`fn kare` ifadesinin başına `pub` anahtar kelimesini ekle:
+  `pub fn kare(x: i32) -> i32 {`
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "İç içe modülden use ile kısayol getir!"
+gorev = """
+`araclar::metin::buyuk_baslik` fonksiyonunu her seferinde uzun yoluyla yazmak istemiyoruz.
+
+`▸` satırında `use araclar::metin::buyuk_baslik;` yazarak fonksiyonu doğrudan `main` kapsamına dahil et!
+"""
+kod = """
+mod araclar {
+    pub mod metin {
+        pub fn buyuk_baslik(ad: &str) {
+            println!("=== {ad} ===");
+        }
+    }
+}
+
+>>
+
+fn main() {
+    buyuk_baslik("RUST PROJESİ");
+}
+"""
+beklenen_cikti = "=== RUST PROJESİ ==="
+basari = """
+Süper! `use` anahtar kelimesi sayesinde derin modül ağaçlarındaki öğeleri tertemiz ve kısa isimlerle kullanabilirsin!
+"""
+
+[[adim.hata]]
+kod = "E0425"
+desen = "buyuk_baslik"
+neden = """
+`main` içinde `buyuk_baslik(...)` çağrılıyor ama henüz `use` ile `araclar::metin` modülünden içeri alınmadığı için bu kapsamda görünmüyor!
+"""
+cozum = """
+`▸` satırına `use araclar::metin::buyuk_baslik;` yaz.
+"""
+
+[[adim.hata]]
+kod = "E0432"
+neden = """
+`use` ile içeri almaya çalıştığın modül veya fonksiyon yolunda bir yazım hatası var (`unresolved import`).
+"""
+cozum = """
+Modül ve fonksiyon adını birebir kontrol ederek yaz: `use araclar::metin::buyuk_baslik;`
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Gerçek Hayatta Kendi Rust Projeni Başlatmak (Cargo Rehberi)"
+metin = """
+Büyük Bitirme Projesi'ne geçmeden önce, kendi bilgisayarında sıfırdan gerçek bir Rust projesini nasıl kurup yöneteceğini cebine koyalım:
+
+  • `cargo new proje_adi`  →  İçinde `Cargo.toml` (ayar ve paket dosyası) ile `src/main.rs` bulunan yepyeni bir proje klasörü oluşturur.
+  • `cargo check`  →  Çalıştırılabilir dosya üretmeden kodunda derleme hatası var mı diye çok hızlı kontrol eder (geliştirirken en sık kullanılan komuttur!).
+  • `cargo run`  →  Projeni derler ve hemen çalıştırır.
+  • `cargo test`  →  Yazdığın tüm `#[test]` doğrulamalarını çalıştırır.
+  • `cargo build --release`  →  Programın bittiğinde en yüksek hız optimizasyonlarıyla yayın sürümünü üretir!
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Kendini dene"
+soru = "Bir `mod` bloğunun içinde tanımladığımız bir `struct` veya `fn`'in varsayılan erişim durumu nedir?"
+secenekler = [
+  "Her yerden açıktır (`public`), gizlemek için `private` yazılır",
+  "Varsayılan olarak gizlidir (`private`); dışarıdan erişilebilmesi için başına `pub` yazılır",
+  "Sadece `cargo build --release` bayrağıyla görünür olur",
+]
+dogru = 2
+aciklama = """
+Doğru! Tıpkı değişkenlerin varsayılan olarak değiştirilemez olması gibi, modül öğeleri de varsayılan olarak gizlidir; sadece dışarıya açmak istediklerinin başına `pub` koyarsın. Şimdi Büyük Bitirme Projesi zamanı!
+"""
+[adim.yanlis]
+1 = "Rust'ta `private` diye bir anahtar kelime bile yoktur; çünkü hiçbir şey yazmadığında zaten gizlidir!"
+3 = "`--release` sadece hız optimizasyonu yapar, modül gizlilik kurallarını değiştirmez."

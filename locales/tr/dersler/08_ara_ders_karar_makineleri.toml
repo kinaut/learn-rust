@@ -1,0 +1,132 @@
+# Ara Ders 2 (Ders 8) — Etkileşim Atölyesi: Karar Veren Fonksiyonlar ve Döngüler
+# Birleşen Dersler:
+#   • Ders 3 (mut sayaç ve const sabit) + Ders 4 (Dizi [i32; 5], bool)
+#   • Ders 6 (Fonksiyon parametreleri ve noktalı virgülsüz ifade dönüşü ->)
+#   • Ders 7 (for döngüsü ve değer üreten if / else ifadeleri)
+
+baslik = "Ara Ders: Karar Makineleri"
+ara_ders = true
+
+[[adim]]
+tur = "anlatim"
+baslik = "Fonksiyonlar + Diziler + Döngüler + Koşullar Bir Arada! 🧩"
+metin = """
+6. derste fonksiyonların nasıl dışarıdan parametre alıp noktalı virgülsüz son ifadeyle sonuç döndürdüğünü (`->`), 7. derste ise `if` kararlarını ve `for` döngülerini öğrendin.
+
+Şimdi bu dört dersi (`mut`/`const` + `Dizi` + `Fonksiyon` + `for`/`if`) tek bir makinede birleştirelim! Gerçek dünyada yazdığın neredeyse her hesaplama fonksiyonu tam olarak şu iskelete sahiptir:
+  1. Dışarıdan bir veri dizisi alır (`fn analiz_et(veriler: [i32; 4]) -> u32`),
+  2. İçeride `let mut sayac = 0;` ile başlangıç kutusunu kurar,
+  3. `for` döngüsüyle her elemanı gezip `if` ile şartı kontrol eder,
+  4. En sonda ürettiği sonucu **noktalı virgül koymadan** çağıran yere geri döndürür!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Sınav Analizcisi: Dizi + for + if + Fonksiyon Dönüşü"
+gorev = """
+`gecenleri_say` fonksiyonu 5 öğrencinin sınav notlarını (`[i32; 5]`) alıyor ve `BARAJ` (`60`) puanına eşit veya büyük olanların sayısını hesaplayıp `main`'e döndürmek istiyor!
+
+İki eksik/hatalı `▸` satırını tamamla:
+  1. `if` satırında `puan` değerinin `BARAJ` sabitinden büyük veya eşit (`puan >= BARAJ`) olup olmadığını kontrol et,
+  2. Fonksiyonun son `▸` satırında hesaplanan `gecen_sayisi` değerini fonksiyonun sonucu olarak döndür *(Fonksiyonlar dersindeki noktalı virgül kuralına dikkat!)*
+"""
+kod = """
+const BARAJ: i32 = 60;
+
+fn gecenleri_say(notlar: [i32; 5]) -> u32 {
+    let mut gecen_sayisi: u32 = 0;
+    for puan in notlar {
+>>        if 
+            gecen_sayisi = gecen_sayisi + 1;
+        }
+    }
+>>    
+}
+
+fn main() {
+    let sinif = [45, 80, 60, 30, 95];
+    let sonuc = gecenleri_say(sinif);
+    println!("Geçen öğrenci sayısı: {sonuc}");
+}
+"""
+beklenen_cikti = "Geçen öğrenci sayısı: 3"
+basari = """
+Harika! `80`, `60` ve `95` barajı geçtiği için döngü sayacı `3` yaptı ve noktalı virgülsüz `gecen_sayisi` ifadesi bu sonucu `main` fonksiyonuna tertemiz taşıdı!
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "found `()`"
+neden = """
+Fonksiyonun son satırında `gecen_sayisi` değerini hiç döndürmedin ya da sonuna yanlışlıkla noktalı virgül (`;`) koydun!
+Hatırla (Ders 6): Fonksiyon `-> u32` sözü verdi; sonuna `;` koyarsan ifade deyime dönüşür ve geriye boş `()` döner!
+"""
+cozum = """
+`↓` ok tuşuyla fonksiyonun en sonundaki `▸` satırına in ve noktalı virgül KOYMADAN sadece `gecen_sayisi` yaz!
+"""
+
+[[adim.hata]]
+kod = "E0308"
+desen = "expected `bool`"
+neden = """
+`if` kelimesinin yanına `true` veya `false` (`bool`) üreten bir karşılaştırma yazmadın!
+"""
+cozum = """
+İlk `▸` satırını `if puan >= BARAJ {` şeklinde tamamla (`>=` büyük veya eşittir anlamına gelir).
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "if İfadesini Doğrudan Fonksiyon Dönüşü Yapmak!"
+gorev = """
+Şimdi Ders 6 (İfadeler) ile Ders 7 (`if / else`) birleştiğinde Rust kodunun ne kadar şıklaştığını gör!
+
+Rust'ta `if / else` kendi başına değer üreten bir **ifade** olduğu için, bir fonksiyonun içinde ekstra `let` değişkeni bile açmadan doğrudan `if ... { ... } else { ... }` bloğunu fonksiyonun dönüş değeri yapabiliriz!
+
+`kargo_ucreti` fonksiyonunu tamamla: `sepet_tutari >= 500` ise kargo ücreti `0`, değilse (`else`) `45` döndürsün! *(Dikkat: Kolların içindeki sayıların sonuna `;` koyma ki değer üretsin!)*
+"""
+kod = """
+fn kargo_ucreti(sepet_tutari: i32) -> i32 {
+    if sepet_tutari >= 500 {
+        0
+    } else {
+>>        
+    }
+}
+
+fn main() {
+    let ucret1 = kargo_ucreti(600);
+    let ucret2 = kargo_ucreti(250);
+    println!("600 TL için kargo: {ucret1}, 250 TL için kargo: {ucret2}");
+}
+"""
+beklenen_cikti = "600 TL için kargo: 0, 250 TL için kargo: 45"
+basari = """
+İşte gerçek Rust stili! `if` kolunda `0`, `else` kolunda noktalı virgülsüz `45` yazdığında tüm `if/else` bloğu tek bir `i32` ifadesi olarak çalıştı ve sonucu doğrudan döndürdü!
+"""
+
+[[adim.hata]]
+kod = "E0308"
+neden = """
+`if` kolu `0` (`i32`) üretirken `else` kolu boş kaldı ya da sonuna `;` konduğu için `()` üretti! Bir `if / else` ifadesinin her iki kolu da **aynı veri tipini** üretmek zorundadır.
+"""
+cozum = """
+`else` bloğunun içindeki `▸` satırına noktalı virgül koymadan sadece `45` yaz!
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Etkileşim Sorusu"
+soru = "`let mesaj = if derece < 0 { \"Donuyor\" } else { 15 };` satırı derlendiğinde ne olur?"
+secenekler = [
+  "`derece` sıfırdan küçükse metin, değilse sayı kaydeder",
+  "`E0308` hatası verir; çünkü `if` ve `else` kolları farklı veri tipleri (`&str` ve tam sayı) üretemez, değişkenin tek ve kesin bir tipi olmalıdır",
+  "Sadece `else` kolunu çalıştırır",
+]
+dogru = 2
+aciklama = """
+Kesinlikle! Ders 4'te öğrendiğimiz statik tip kuralı ile Ders 7'deki `if` ifadesi burada kesişir: `mesaj` değişkeninin derleme zamanında tek bir tipi olmak zorunda olduğu için `if` ve `else` kolları aynı tipi döndürmelidir!
+"""
+[adim.yanlis]
+1 = "Rust statik tipli bir dildir; tek bir değişken duruma göre bazen metin bazen tam sayı tipine bürünemez."
+3 = "Hangi kolun çalışacağı çalışma zamanında belli olur ama derleyici daha program çalışmadan iki kolun da tip uyumunu denetler."

@@ -1,0 +1,24 @@
+[package]
+name = "rust-ogrenme"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Terminal icinde gercek rustc derleyicisiyle sifirdan ileri seviyeye interaktif Rust ogrenme uygulamasi"
+license = "MIT"
+readme = "README.md"
+keywords = ["rust", "education", "tui", "interactive", "tutorial"]
+categories = ["command-line-utilities", "development-tools"]
+
+[dependencies]
+crossterm = "0.28"
+include_dir = "0.7"
+ratatui = "0.29"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "1.2"
+unicode-width = "0.2"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

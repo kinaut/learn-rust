@@ -1,0 +1,177 @@
+# Ders 13 — Numaralandırmalar (enum), Option ve match
+# Kaynak: Rust Programlama Dili kitabı — Bölüm 6 "Numaralandırmalar ve Desen Eşleştirme"
+
+baslik = "Enum, Option ve match"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Olasılıkları Listelemek: enum"
+metin = """
+`struct`, bir oyuncunun *hem* ismi *hem* puanı olması gibi parçaları bir araya getiriyordu. Peki bir şeyin aynı anda yalnızca **birkaç olasılıktan BİRİ** olabileceği durumları nasıl modelleriz? (Örneğin bir trafik ışığı *ya* Kırmızı *ya* Sarı *ya* Yeşil'dir; üçü birden olamaz!)
+
+İşte bu olasılıkları tek tek sıraladığımız tipe **`enum`** (*enumeration* = numaralandırma) denir:
+
+  enum TrafikIsigi {
+      Kirmizi,
+      Sari,
+      Yesil,
+  }
+
+Varyantlara `::` ile erişiriz: `let isik = TrafikIsigi::Yesil;`. Üstelik Rust'ın `enum`'ları süper güçlüdür; her varyant kendi içinde veri bile taşıyabilir: `Mesaj::Metin(String)` veya `Mesaj::Konum(i32, i32)` gibi!
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Varlık ve Yokluğun Koddaki Karşılığı: Option<T>"
+metin = """
+İlk derste konuştuğumuz **Varlık ve Yokluk** felsefesinin Rust'taki en parlak meyvesine geldik!
+
+Çoğu dilde "değer yok" demek için `null` kullanılır. Sorun şudur: Programcı bir değişkenin `null` olabileceğini unutup onu normal bir sayı/metin gibi kullanmaya kalktığında program çalışma anında patlar! (`Null`'u icat eden Tony Hoare buna *"milyar dolarlık hatam"* demiştir.)
+
+Rust'ta **`null` diye bir şey YOKTUR!** Onun yerine standart kütüphanede hazır gelen **`Option<T>`** adında bir `enum` vardır:
+
+  enum Option<T> {
+      Some(T),   // VARLIK: İçinde T tipinde bir değer VAR! (Örn: Some(42))
+      None,      // YOKLUK: İçinde hiçbir değer YOK!
+  }
+
+Neden dahicedir? Çünkü `Option<i32>` ile düz `i32` farklı tiplerdir! Derleyici, `Option` kutusunun "boş (`None`) olma ihtimalini" kontrol etmeden içindeki sayıyı kullanmana asla izin vermez. Yani unutmak imkânsızdır!
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Her İhtimali Kucaklayan Karar Mekanizması: match"
+metin = """
+Bir `enum` veya `Option` kutusunun içinde ne olduğunu güvenle açmanın yolu **`match`** (eşleştir) kontrol yapısıdır. Bunu bozuk para ayıklama makinesine benzetebilirsin; değer yukarıdan düşer ve ilk uyduğu kolu çalıştırır:
+
+  match kutu {
+      Some(deger) => println!("İçinden {deger} çıktı!"),
+      None => println!("Kutu boşmuş!"),
+  }
+
+`match`'in en büyük gücü **kapsayıcılık (`exhaustiveness`)** kuralıdır:
+Olası varyantlardan tek bir tanesini bile yazmayı unutursan (örneğin `Some` yazıp `None` durumunu unutursan), derleyici `E0004: non-exhaustive patterns` hatası vererek *"Ya kutu boş çıkarsa ne yapacağım? O ihtimali unuttun!"* der!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Unutulan ihtimali (E0004) tamamla!"
+gorev = """
+Aşağıdaki `bolum` değişkeni `Option<i32>` tipinde (`Some(10)`). `match` bloğunda `Some(sayi)` durumu yazılmış ama kutunun boş olma ihtimali (`None`) unutulmuş!
+
+1. Önce `[Enter]` tuşuna bas ve derleyicinin `E0004` ile eksik ihtimali nasıl yakaladığını gör!
+2. Sonra boş `▸` satırına `None => println!("Değer yok"),` kolunu ekleyerek programı çalıştır!
+"""
+kod = """
+fn main() {
+    let bolum: Option<i32> = Some(10);
+
+    match bolum {
+        Some(sayi) => println!("Değer var: {sayi}"),
+>>        
+    }
+}
+"""
+beklenen_cikti = "Değer var: 10"
+basari = """
+Mükemmel! Hem varlık (`Some`) hem yokluk (`None`) durumunu ele aldığın anda derleyici programın her koşulda güvenli olduğuna ikna oldu ve çalıştırdı!
+"""
+
+[[adim.hata]]
+kod = "E0004"
+neden = """
+Derleyici `non-exhaustive patterns: None not covered` diyor!
+Yani: "`bolum` bir `Option<i32>` olduğu için ya `Some` ya da `None` olabilir. Sen sadece `Some` durumunu yazdın, `None` (yokluk) ihtimalini açıkta bıraktın!"
+"""
+cozum = """
+`match` bloğunun içindeki `▸` satırına `None` durumunu karşılama kolunu ekle:
+  `None => println!("Değer yok"),`
+*(İpucu: Ok işareti `=` ve `>` karakterlerinden oluşur: `=>`)*
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Kendi enum'unu eşleştir"
+gorev = """
+Bir oyundaki `Komut` numaralandırması tanımlanmış. `Ziplama` ve `Durma` kolları hazır; `▸` satırında `Komut::Kosma(hiz)` varyantını eşleştirip ekrana `"Hız: {hiz}"` yazdıracak kolu sen yaz!
+"""
+kod = """
+enum Komut {
+    Durma,
+    Ziplama,
+    Kosma(u32),
+}
+
+fn main() {
+    let hareket = Komut::Kosma(25);
+    match hareket {
+        Komut::Durma => println!("Durdu"),
+        Komut::Ziplama => println!("Zıpladı"),
+>>        
+    }
+}
+"""
+beklenen_cikti = "Hız: 25"
+alternatif_ciktilar = ["Koşuyor: 25", "Kosma: 25", "25"]
+basari = """
+Harika! Bir `enum` varyantının içindeki veriyi (`25`) desen eşleştirmeyle (`Komut::Kosma(hiz) => ...`) çekip çıkardın. (Not: Sadece tek bir ihtimalle ilgilendiğin kısa durumlarda `if let Some(x) = kutu { ... }` kısayolunun da kullanıldığını bilmende fayda var!)
+"""
+
+[[adim.hata]]
+kod = "E0004"
+neden = """
+`Komut` numaralandırmasının 3 varyantı var (`Durma`, `Ziplama`, `Kosma`), ama `Kosma` varyantı henüz `match` içinde karşılanmadı!
+"""
+cozum = """
+`▸` satırına 3. varyantı içindeki sayıyı bir isme bağlayarak ekle:
+  `Komut::Kosma(hiz) => println!("Hız: {hiz}"),`
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Güvenli Bölme: Option<i32> Üretmek ve if let"
+gorev = """
+Matematikte bir sayıyı `0`'a bölmeye çalışırsan program çöker! Rust'ta bunu önlemek için `guvenli_bol(bolunen: i32, bolen: i32) -> Option<i32>` yazarız:
+  • Eğer `bolen == 0` ise `None` (yokluk) döndürürüz,
+  • Değilse `Some(bolunen / bolen)` (varlık) döndürürüz!
+
+1. İlk `▸` satırında `else` koluna `Some(bolunen / bolen)` yazarak sonucu sar,
+2. `main` içindeki ikinci `▸` satırında yalnızca `Some` durumuyla ilgilenirken kullanılan `if let Some(sonuc) = guvenli_bol(20, 4) {` kalıbını tamamla! *(Koddaki `assert_eq!(a, b);` iki değerin eşit olduğunu doğrulayan yerleşik bir kontrol makrosudur.)*
+"""
+kod = """
+fn guvenli_bol(bolunen: i32, bolen: i32) -> Option<i32> {
+    if bolen == 0 {
+        None
+    } else {
+>>        
+    }
+}
+
+fn main() {
+    assert_eq!(guvenli_bol(10, 0), None);
+>>    if let 
+        println!("Bölüm sonucu: {sonuc}");
+    }
+}
+"""
+beklenen_cikti = "Bölüm sonucu: 5"
+basari = """
+Müthiş! Hem sıfıra bölünme çökmesini `Option<i32>` ile imkânsız hale getirdin, hem de sadece dolu kutuyla ilgilendiğin yerde `if let Some(...)` kısayolunu kullandın!
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Kendini dene"
+soru = "Rust'ta diğer birçok dildeki `null` yerine neden `Option<T>` (`Some` / `None`) kullanılır?"
+secenekler = [
+  "Daha az bellek harcadığı için",
+  "Sadece sayılarla çalışabildiği için",
+  "Bir değerin 'yok olma ihtimalini (`None`)' tip sistemine dahil edip derleyicinin her kullanımda bu ihtimali kontrol ettirmesini zorunlu kılmak için",
+]
+dogru = 3
+aciklama = """
+Tam isabet! `Option<T>` sayesinde "varlık" ve "yokluk" program çalışırken sürpriz şekilde patlamaz; derleyici daha kodu yazarken seni her iki durumu da düşünmeye yönlendirir.
+"""
+[adim.yanlis]
+1 = "Asıl amaç bellek tasarrufu değil, çalışma zamanındaki 'null referans' çökmelerini tamamen ortadan kaldırmaktır."
+2 = "`Option<T>` içindeki `<T>` genel tiptir; sayı, metin, `struct` dahil her türlü veriyi sarabilir!"

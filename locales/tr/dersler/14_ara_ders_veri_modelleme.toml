@@ -1,0 +1,160 @@
+# Ara Ders 4 (Ders 14) — Etkileşim Atölyesi: Akıllı Veri Modelleme
+# Birleşen Dersler:
+#   • Sahiplik ve Ödünç Alma (&self, &mut self, &Option) (Ders 9–10)
+#   • Yapılar (struct) ve impl Metotları (Ders 12)
+#   • Numaralandırmalar (enum), Option<T> ve match + if Koşulları (Ders 7 & 13)
+
+baslik = "Ara Ders: Veri Modelleme"
+ara_ders = true
+
+[[adim]]
+tur = "anlatim"
+baslik = "struct + enum + Option + Ödünç Alma Birleştiğinde! 🧩"
+metin = """
+Gerçek dünyadaki bir Rust uygulamasının kalbine baktığında neredeyse her zaman şu dörtlünün birlikte dans ettiğini görürsün:
+  1. Veriyi tutan bir **`struct`** (`Kitap`, `Siparis`, `Oyuncu`),
+  2. Bu yapının içinde bazen dolu bazen boş olabilen **`Option<String>`** alanı veya durumu belirten bir **`enum`**,
+  3. Yapının üzerinde çalışan **`impl`** metotları (`&self` ile okuyan, `&mut self` ile güncelleyen),
+  4. Ve içeride tüm ihtimalleri güvenle yöneten **`match`**!
+
+**Çok Önemli Bir Etkileşim Püf Noktası (`&self` + `Option<String>`):**
+Bir metodun parametresi `&self` ise yapıya sadece **okuma referansıyla** bakıyorsundur. Eğer içeride `match self.odunc_alan` yazıp `Some(isim)` dersen, Rust `isim` (`String`) değerini yapının içinden söküp taşımaya (`move`) çalışır ve `E0507` hatasıyla seni uyarır!
+Çözümü çok basittir: **`match &self.odunc_alan`** yazarsın; böylece içindeki metni söküp almak yerine sadece referansla (`&String`) ödünç okursun!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Kütüphane Sistemi: struct + Option<String> + &self + match"
+gorev = """
+`Kitap` yapısının içinde `odunc_alan: Option<String>` alanı var (kitap raftaysa `None`, birindeyse `Some(isim)`).
+
+`durum_raporu(&self)` metodunda:
+  1. Önce 2. `▸` satırına kitap kimseye verilmemişse (`None`) ekrana `"{} -> Şu an rafta"` yazdıracak kolu yaz ve `[Enter]`'a basarak `E0507` etkileşim hatasını tanı!
+  2. Ardından 1. `▸` satırında `self.odunc_alan` alanının sahipliğini sökmeden (`&self.odunc_alan`) ödünç alarak hatayı çöz!
+"""
+kod = """
+struct Kitap {
+    ad: String,
+    odunc_alan: Option<String>,
+}
+
+impl Kitap {
+    fn durum_raporu(&self) {
+>>        match self.odunc_alan {
+            Some(kisi) => println!("{} -> Ödünç alan: {kisi}", self.ad),
+>>            
+        }
+    }
+}
+
+fn main() {
+    let k1 = Kitap { ad: String::from("Simyacı"), odunc_alan: None };
+    let k2 = Kitap { ad: String::from("Rust Kitabı"), odunc_alan: Some(String::from("Zeynep")) };
+    k1.durum_raporu();
+    k2.durum_raporu();
+}
+"""
+beklenen_cikti = "Simyacı -> Şu an rafta"
+alternatif_ciktilar = ["Simyacı: Rafta", "Simyacı rafta", "Rafta", "Müsait"]
+basari = """
+Harika! Hem `match &self.odunc_alan` diyerek yapının içindeki `String`'in sahipliğini korudun (E0507'yi çözdün), hem de `None` kolunu tamamlayarak `Option` + `struct` + `&self` üçlüsünü ustaca konuşturdun!
+"""
+
+[[adim.hata]]
+kod = "E0004"
+neden = """
+`Option<String>` iki varyanta sahiptir: `Some` ve `None`. İkinci `▸` satırında `None` kolu henüz yazılmadığı için `match` tüm ihtimalleri kapsamıyor!
+"""
+cozum = """
+İkinci `▸` satırına `None` kolunu yaz: `None => println!("{} -> Şu an rafta", self.ad),`
+Ardından `[Enter]` tuşuna basıp `E0507` sahiplik etkileşimini gör!
+"""
+
+[[adim.hata]]
+kod = "E0507"
+neden = """
+İşte gerçek projelerde en çok karşılaşılan etkileşim hatası: `cannot move out of self.odunc_alan which is behind a shared reference`!
+
+`durum_raporu(&self)` metodu kitabı sadece **ödünç** aldı (`&self`). Ödünç aldığın bir kitabın içindeki `odunc_alan` (`String`) parçasını `Some(kisi)` diyerek yerinden söküp (`move`) alamazsın!
+"""
+cozum = """
+Üstteki `▸` satırında `self.odunc_alan` önüne `&` koyarak sadece referansını eşleştir:
+  `match &self.odunc_alan {`
+(Derleyicinin Mesajı kutusundaki `help: consider borrowing the Option's content` önerisine de bakabilirsin!)
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Dijital Cüzdan: struct + enum + &mut self + match + if"
+gorev = """
+Şimdi dört dersi birden tek bir metotta birleştiriyoruz!
+`Islem` numaralandırması para yatırmayı (`Yatir(u32)`) veya çekmeyi (`Cek(u32)`) temsil ediyor. `Cuzdan` yapısının `uygula(&mut self, islem: Islem)` metodunda `Islem::Yatir` kolu hazır.
+
+Eksik bırakılan `▸` satırında `Islem::Cek(miktar)` kolunu yaz: Eğer `self.bakiye >= miktar` ise bakiyeden `miktar`'ı düş (`self.bakiye -= miktar;`)!
+"""
+kod = """
+enum Islem {
+    Yatir(u32),
+    Cek(u32),
+}
+
+struct Cuzdan {
+    bakiye: u32,
+}
+
+impl Cuzdan {
+    fn uygula(&mut self, islem: Islem) {
+        match islem {
+            Islem::Yatir(miktar) => self.bakiye += miktar,
+>>            
+        }
+    }
+}
+
+fn main() {
+    let mut c = Cuzdan { bakiye: 100 };
+    c.uygula(Islem::Yatir(50));
+    c.uygula(Islem::Cek(40));
+    c.uygula(Islem::Cek(500)); // Bakiye yetmediği için düşmemeli!
+    println!("Güncel bakiye: {}", c.bakiye);
+}
+"""
+beklenen_cikti = "Güncel bakiye: 110"
+cikti_neden = """
+Program çalıştı ama bakiye `110` çıkmadı!
+`100 + 50 = 150` oldu, sonra `40` çekilince `110` kaldı, en son `500` çekilmek istendiğinde `self.bakiye >= miktar` şartı sağlanmadığı için bakiye `110` olarak korunmalıydı!
+"""
+cikti_cozum = """
+`▸` satırında `if` kontrolüyle birlikte kolu şöyle yazabilirsin:
+  `Islem::Cek(miktar) => if self.bakiye >= miktar { self.bakiye -= miktar; },`
+"""
+basari = """
+Şapka çıkartılacak iş! `enum` içinden veriyi çıkardın (`Cek(miktar)`), `if` koşuluyla bakiye güvenliğini sağladın ve `&mut self` üzerinden `struct` alanını güncelledin!
+"""
+
+[[adim.hata]]
+kod = "E0004"
+neden = """
+`match islem` içinde `Islem::Yatir` var ama `Islem::Cek` varyantı henüz eklenmedi!
+"""
+cozum = """
+`▸` satırına `Islem::Cek(miktar)` kolunu ve `if` kontrolünü ekle:
+  `Islem::Cek(miktar) => if self.bakiye >= miktar { self.bakiye -= miktar; },`
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Etkileşim Sorusu"
+soru = "Bir `struct` içindeki `Option<String>` alanını `&self` alan bir metotta okurken neden `match self.alan` yerine `match &self.alan` yazarız?"
+secenekler = [
+  "Çünkü `&self` yapıyı sadece ödünç alır; ödünç alınan bir yapının içindeki `String` değerini söküp taşımamak (`E0507`) ve sadece referansla okumak için `&` kullanırız",
+  "Çünkü `Option` sadece referanslarla çalışır",
+  "Daha hızlı derlenmesi için",
+]
+dogru = 1
+aciklama = """
+Kesinlikle! Sahiplik (Ders 9), Referanslar (Ders 10), Yapılar (Ders 12) ve Option/match (Ders 13) birleştiğinde karşına çıkacak en önemli kalıp budur. Bunu şimdiden cebine koydun!
+"""
+[adim.yanlis]
+2 = "`Option` doğrudan değerlerle de çalışır (`self` sahipliği alınsaydı taşınırdı); burada belirleyici olan metodun `&self` ile ödünç almasıdır."
+3 = "Derleme hızıyla ilgisi yoktur; tamamen bellek sahipliğini koruma kuralıdır."

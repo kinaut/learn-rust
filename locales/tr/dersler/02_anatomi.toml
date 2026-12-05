@@ -1,0 +1,165 @@
+# Ders 2 — Bir Rust Programının Anatomisi
+# Kaynak: Rust Programlama Dili kitabı — "Merhaba, Dünya! / Bir Rust Programının Anatomisi"
+
+baslik = "Bir Rust Programının Anatomisi"
+
+[[adim]]
+tur = "anlatim"
+baslik = "Kod ekranımızı tanıyalım"
+metin = """
+Birazdan ilk gerçek Rust kodunu yazacaksın! Ekranda karşına çıkacak kutuların ne işe yaradığını baştan netleştirelim:
+
+  • `Görevin` (Üst kutu) — O adımda neyi denemen veya tamamlaman gerektiğini anlatır.
+  • `Kod Alanı` (Orta kutu) — Yazdığın programın tamamıdır.
+      – Soluk gri satırlar programın hazır çerçevesidir; onlara dokunmana gerek yoktur.
+      – Başında `▸` oku olan parlak satırlar **senin oyun alanındır**; doğrudan klavyenle oraya yazarsın. (Birden fazla `▸` satırı olan görevlerde `↑` ve `↓` ok tuşlarıyla aralarında gezebilirsin.)
+  • `[Enter]` tuşu — Yazdığın kodu arka planda bilgisayarındaki gerçek `rustc` derleyicisine gönderir, derler ve çalıştırır!
+  • Hata çıkarsa ekranın altı ikiye ayrılır:
+      – Solda derleyicinin gerçek hayatta da göreceğin **İngilizce orijinal mesajı**,
+      – Sağda ise önce **"Neden bu hata çıktı?"** açıklaması yer alır. Nedeni okuduktan sonra **`[Tab]`** tuşuna bastığında aynı kutuda **"Çözüm yolları"** açılır!
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Programın Ana Kapısı: fn main() { }"
+metin = """
+Rust kitabındaki en küçük çalışan program iskeleti şöyledir:
+
+  fn main() {
+  }
+
+Buradaki tek bir harf bile rastgele değildir; gel her parçanın görevini tanıyalım:
+
+  • `fn` → İngilizce *function* (fonksiyon) kelimesinin kısaltmasıdır. Bilgisayara "Şimdi belirli bir işi yapacak yeni bir talimat paketi tanımlıyorum" der.
+  • `main` → Bu fonksiyonun ismidir ve Rust'ta çok özel bir anlamı vardır: Çalıştırılabilir her Rust programında bilgisayarın **ilk çaldığı ana kapıdır**. Dosyada yüz tane fonksiyon olsa bile program her zaman `main`'den başlar.
+  • `()` → Normal parantezler fonksiyonun "giriş penceresidir". Fonksiyona dışarıdan bir bilgi göndereceksek bu parantezin içine yazarız; `main` başlangıçta dışarıdan bilgi almadığı için içi boştur `()`.
+  • `{ }` → Süslü parantezler fonksiyonun gövdesini, yani sınırlarını çizer. Bunu bir **odanın duvarları** gibi düşün: `{` odayı açar, içindeki talimatlar sırayla çalışır, `}` ise odayı kapatır. O odada oluşturulan veriler, oda kapandığında bellekten temizlenir!
+"""
+
+[[adim]]
+tur = "anlatim"
+baslik = "Ekrana Yazdırmak: println!(\"...\");"
+metin = """
+Şimdi `main` odasının içine koyacağımız ilk gerçek talimata bakalım:
+
+  println!("Merhaba, dünya!");
+
+Kitap bu tek satırda dört kritik detaya dikkat çeker:
+
+  1. `println` kelimesi *print line* (satır yazdır) ifadesinden gelir; ekrana yazıyı yazar ve alt satıra geçer.
+  2. Sonundaki ünlem işareti `!` çok önemlidir: Bu sembol, çağırdığımız şeyin sıradan bir fonksiyon değil, bir **makro** olduğunu söyler. Makrolar derleme sırasında bizim yerimize arka planda ek Rust kodu üreten akıllı yardımcılardır. (Örneğin `println!` ekrana hem düz yazı, hem sayı, hem değişken basabilmeyi bu sayede başarır.) Ünlemi unutursan derleyici seni hemen uyarır!
+  3. `"Merhaba, dünya!"` → Çift tırnak işaretleri (`"..."`) derleyiciye şunu söyler: *"İçerideki kelimeleri kod komutu sanma; bu olduğu gibi ekrana basılacak bir metindir (`dizge` / `string`)."*
+  4. `;` → Noktalı virgül, Türkçedeki nokta gibidir: *"Bu talimat burada bitti, bir sonraki satırdaki işe geçebilirsin"* anlamına gelir.
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "İlk satırını yaz"
+gorev = """
+Sıra sende! `main` fonksiyonunun içindeki `▸` işaretli satıra, ekrana tam olarak şu cümleyi yazdıracak kodu yaz ve `[Enter]` tuşuna bas:
+
+  Merhaba, Rust!
+
+(İstersen önce bilerek `!` işaretini veya kapanış tırnağını `"` eksik bırakıp `[Enter]`'a basarak hata rehberinin ve `[Tab]` tuşunun nasıl çalıştığını da test edebilirsin!)
+"""
+kod = """
+fn main() {
+>>    
+}
+"""
+beklenen_cikti = "Merhaba, Rust!"
+alternatif_ciktilar = ["Merhaba, dünya!", "Merhaba dünya", "Hello, world!", "Selam Rust", "Merhaba"]
+basari = """
+Harika! Yazdığın satır `rustc` tarafından makine koduna çevrildi, çalıştırıldı ve ekrana çıktısını verdi. Artık çalışan ilk Rust programını kendi ellerinle yazdın!
+"""
+
+[[adim.hata]]
+kod = "E0423"
+neden = """
+Derleyici İngilizce olarak `expected function, found macro println` benzeri bir uyarı verdi; yani `println` adında normal bir fonksiyon aradı ama bulamadı!
+Çünkü `println` normal bir fonksiyon değil, bir makrodur ve Rust makroları fonksiyonlardan ayırmak için isimlerinin sonunda `!` işaretini şart koşar.
+"""
+cozum = """
+`println` kelimesi ile açılış parantezi `(` arasına hiç boşluk bırakmadan ünlem işaretini ekle: `println!("Merhaba, Rust!");`
+Derleyicinin sol taraftaki `help: use ! to invoke the macro` satırında da tam olarak bunu önerdiğini görebilirsin!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Ana kapıyı onar"
+gorev = """
+Aşağıdaki kodu yeni başlayan biri yazmış ama çalıştırmak istediğinde derleyici programı üretmeyi reddediyor.
+
+Hiçbir şeyi değiştirmeden önce bir kez `[Enter]` tuşuna bas; soldaki İngilizce `E0601` mesajını ve sağdaki nedeni oku, ardından `[Tab]` ile çözüm yollarına bakıp hatayı düzelt!
+"""
+kod = """
+>>fn basla() {
+    println!("Sistem çalışıyor!");
+}
+"""
+beklenen_cikti = "Sistem çalışıyor!"
+basari = """
+Tam isabet! Bilgisayar bir programı çalıştırırken her zaman `main` adındaki ana kapıyı arar. Fonksiyon adını `main` yaptığın anda giriş kapısı açıldı ve içerideki talimat çalıştı.
+"""
+
+[[adim.hata]]
+kod = "E0601"
+neden = """
+Derleyici `main function not found in crate`, yani "bu programın içinde `main` fonksiyonu bulunamadı" diyor.
+
+Dikkat et: `fn basla()` satırında hiçbir yazım yanlışı yok! Ama işletim sistemi derlenmiş bir programı başlatırken "İlk hangi fonksiyonu çalıştıracağım?" sorusunun cevabı olarak yalnızca `main` ismini arar. `main` YOKSA programın başlangıç noktası da yoktur.
+"""
+cozum = """
+Bu durumu çözmenin iki mantıklı yolu vardır:
+  1. Doğrudan `basla` fonksiyonunun adını bilgisayarın aradığı ana kapı ismi olan `main` ile değiştirmek: `fn main() {`
+  2. Gerçek projelerde ise bir `fn main()` tanımlayıp onun içinden `basla();` fonksiyonunu çağırırız. Burada tek satırı düzenlediğimiz için 1. yolu uygula!
+"""
+
+[[adim]]
+tur = "kod"
+baslik = "Yer tutucular ({}) ve noktalı virgül (;)"
+gorev = """
+`println!` makrosunun çok pratik bir yeteneği vardır: Çift tırnak içindeki her `{}` süslü parantez çifti bir **yer tutucudur** ve virgülden sonra yazdığın değerleri sırayla oraya yerleştirir! Ayrıca `//` ile başlayan satırlar **yorum satırıdır**; derleyici onları okumaz, sadece insanların not alması içindir.
+
+Aşağıdaki programda ilk `▸` satırının sonundaki `;` unutulmuş. İkinci `▸` satırına ise iki `{}` yer tutucusu kullanarak `7` ve `10000` sayılarını `"7 günde 10000 adım!"` çıktısı verecek şekilde yazdır!
+"""
+kod = """
+fn main() {
+    // İlk satırda noktalı virgül eksik bırakılmış:
+>>    println!("Takip başlıyor")
+    // Şimdi iki yer tutuculu satırı yaz:
+>>    
+}
+"""
+beklenen_cikti = "Takip başlıyor\n7 günde 10000 adım!"
+alternatif_ciktilar = ["Takip başlıyor\n7 10000"]
+basari = """
+Harika! Hem unutulan noktalı virgülü (`;`) onardın hem de `{}` yer tutucularıyla metin ve sayıları tek bir `println!` içinde birleştirdin!
+"""
+
+[[adim.hata]]
+desen = "expected one of"
+neden = """
+İlk `println!` satırının sonundaki noktalı virgül (`;`) eksik olduğu için derleyici 2. talimata geçemedi!
+"""
+cozum = """
+Yukarı ok (`↑`) ile ilk `▸` satırına çık ve sonuna `;` ekle: `println!("Takip başlıyor");`
+Alttaki `▸` satırına ise `println!("{} günde {} adım!", 7, 10000);` yaz.
+"""
+
+[[adim]]
+tur = "secim"
+baslik = "Kendini dene"
+soru = "`println!(\"Selam\");` satırındaki ünlem (`!`) ve noktalı virgül (`;`) sırasıyla ne anlama gelir?"
+secenekler = [
+  "`!` bunun bir makro olduğunu belirtir, `;` ise bu talimatın bittiğini gösterir",
+  "`!` metni kalın yazar, `;` ise programı kapatır",
+  "İkisi de isteğe bağlıdır, yazılmasa da olur",
+]
+dogru = 1
+aciklama = """
+Doğru! `!` işareti bir fonksiyon değil makro çağırdığımızı anlatır; `;` ise cümlenin sonundaki nokta gibi o talimatın tamamlandığını derleyiciye bildirir.
+"""
+[adim.yanlis]
+2 = "Terminal çıktısında kalın yazmak ünlemle yapılmaz ve `;` programı kapatmaz; alt satırda başka talimatlar varsa program onlarla devam eder."
+3 = "Az önce gördüğümüz gibi Rust kurallar konusunda çok nettir: `!` unutulursa `E0423`, takip eden satırlardan önce `;` unutulursa söz dizimi hatası verir."
